@@ -1,0 +1,11 @@
+======================================================================
+WIN-SWEEP (win = clear all 48 bricks; competence NOT necessity), n=10/cell
+======================================================================
+  ball 3.0 | act_ticks 3 (~12px) | CLEARING RATE (bricks/1000 ticks):  WM 10.0±0.2  REACTIVE 12.0±1.0  RANDOM 11.5±3.1   [win-rate WM 0.00 REA 0.00]
+  ball 3.0 | act_ticks 2 (~8px) | CLEARING RATE (bricks/1000 ticks):  WM 10.9±0.2  REACTIVE 11.3±0.5  RANDOM 9.7±0.8   [win-rate WM 0.00 REA 0.00]
+  ball 3.0 | act_ticks 1 (~4px) | CLEARING RATE (bricks/1000 ticks):  WM 13.9±2.5  REACTIVE 9.9±0.5  RANDOM 12.2±3.2   [win-rate WM 0.00 REA 0.00]
+======================================================================
+  BASELINE metric = clearing rate (bricks/1000 ticks), continuous + cap-independent.
+  This is the reproducibility reference for the scaffold-removal ladder (match after each removal).
+  (win-rate is cap/survival-dependent and binary -> secondary.)
+  self-play records -> data/records_selfplay/  (43 games)

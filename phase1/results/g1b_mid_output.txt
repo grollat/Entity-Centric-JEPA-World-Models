@@ -1,0 +1,34 @@
+==================================================================
+GATE 1 — no-model data check (act_ticks=2/3 -> SLOW paddle)
+==================================================================
+  config: endless, lives=1, paddle_width 32, paddle_speed 4, ball_speed 3, stride 3
+  catch tolerance |ball_x - paddle_x| < 18.5px (paddle half 16 + ball r 2.5)
+
+  REALIZED paddle reach per control step (action held 3 ticks):
+    mean 4.0px  median 0.0  max 8.0   (ideal held = 12px; clamping/at-target reduce it)
+
+  episode length (ticks survived), 100 episodes each:
+    tracker:  mean   4500  median   4500  p10  4500  p90   4500
+    random :  mean    184  median    106  p10   106  p90    368
+    tracker / random = 24.4x
+==================================================================
+  GATE 1 PASS — the sim's own tracker keeps the ball alive 24x random.
+  Test setup valid. Realized reach 4.0px/step is the conditional the
+  model-planner is scored against (NOT an idealized full-speed paddle).
+==================================================================
+
+==================================================================
+GATES 2-4 — model MPC keep-alive (20 eps, cap 400, act_ticks=2/3)
+==================================================================
+  episode length (ticks):
+    random      : mean    184  median    184  p10   184  p90    184  (~184)
+    CV-planner  : mean   1200  median   1200  p10  1200  p90   1200
+    MODEL MPC   : mean   1200  median   1200  p10  1200  p90   1200
+    tracker     : ~1200 (ceiling)
+  MODEL vs random   = 6.5x   (gate2: >=10x)
+  MODEL vs CV-planner = 1.00x  bootstrap95 [1.00,1.00]  (gate3: CI excludes 1)
+  MODEL / tracker   = 100%   (gate4: >=80%)
+  ball forecast: 7900 decisions; mean predicted crossing-x 82px  (sanity: in [0,200])
+==================================================================
+  GATE2 beats-random FAIL | GATE3 beats-CV(CI>1) FAIL | GATE4 approaches-tracker PASS
+==================================================================

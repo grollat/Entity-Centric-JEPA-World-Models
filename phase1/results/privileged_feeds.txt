@@ -1,0 +1,235 @@
+
+===== INFERENCE  (15 hits) =====
+  g2b_v21.py:36  _replay_sparse()  | obs, info = env.reset(seed=int(d["seed"])); env.core.bricks = d["mask"].copy()  [allowed: rung-2/baseline]
+  g2b_v21.py:40  _replay_sparse()  | frames = [env._frame()[0]]; states = [info]; grids = [env.core.bricks.reshape(-1).astype(n  [allowed: rung-2/baseline]
+  g2b_v21.py:44  _replay_sparse()  | grids.append(env.core.bricks.reshape(-1).astype(np.float32).copy())  [allowed: rung-2/baseline]
+  g3b_winsweep.py:76  act()  | O = torch.from_numpy(core.bricks.reshape(ROWS, COLS).astype(np.float32))[None].to(self.dev  [allowed: rung-2/baseline]
+  g3b_winsweep.py:101  run_game()  | steps = 0; last_brick_step = 0; prev = int(core.bricks.sum()); actions = []; frames = []  [allowed: rung-2/baseline]
+  g3b_winsweep.py:109  run_game()  | st = core.info()                                    # BASELINE (reaction baseline reads tr  [allowed: rung-2/baseline]
+  g3b_winsweep.py:112  run_game()  | st = core.info()                                    # BASELINE (random)  [allowed: rung-2/baseline]
+  g3b_winsweep.py:118  run_game()  | nb = int(core.bricks.sum())  [allowed: rung-2/baseline]
+  g3b_winsweep.py:132  run_game()  | win = int(core.bricks.sum()) == 0  [allowed: rung-2/baseline]
+  g3b_winsweep.py:133  run_game()  | cleared = (ROWS * COLS) - int(core.bricks.sum())  [allowed: rung-2/baseline]
+  viz_game_rollout.py:78  play()  | frames = []; cleared0 = int(core.bricks.sum())  [allowed: rung-2/baseline]
+  viz_game_rollout.py:101  play()  | _dot(dr, bxs * SX, bys * SY, 6, outline=COL["ball"], wdt=2)       # VIZ: bxs/bys = pixels-  [allowed: rung-2/baseline]
+  viz_game_rollout.py:102  play()  | _dot(dr, pxs * SX, 220 * SY, 6, outline=COL["paddle"], wdt=2)     # VIZ: pxs = pixels-only  [allowed: rung-2/baseline]
+  viz_game_rollout.py:103  play()  | cleared = cleared0 - int(core.bricks.sum())  [allowed: rung-2/baseline]
+  viz_game_rollout.py:118  play()  | print(f"saved {out}  ({len(ims)} frames, {len(frames)} ticks, {cleared0-int(core.bricks.su  [allowed: rung-2/baseline]
+
+===== TRAIN  (7 hits) =====
+  bfo_probe.py:163  build_dataset()  | BALLXY.append([st["ball"]["x"], st["ball"]["y"]]); OFF.append(st["ball"]["x"] - st["paddle
+  g2_events.py:41  _replay_with_bricks()  | frames = [obs[0]]; states = [info]; grids = [env.core.bricks.reshape(-1).astype(np.float32  [allowed: rung-2/baseline]
+  g2_events.py:45  _replay_with_bricks()  | grids.append(env.core.bricks.reshape(-1).astype(np.float32).copy())  [allowed: rung-2/baseline]
+  g2b_precheck0.py:64  materialize()  | Ogr.append(g[t]); bxy.append([st[t]["ball"]["x"], st[t]["ball"]["y"]]); vyc.append(st[t]["
+  g2b_v21.py:71  build_cases()  | b = s[t]["ball"]; bx, by, vy = b["x"], b["y"], b["vy"]
+  g2b_v21.py:79  build_cases()  | bp = s[t - 1]["ball"]
+  g3b_english.py:59  materialize()  | OFF.append(off); BY.append(s[t]["ball"]["y"])
+
+===== EVAL-ONLY  (86 hits) =====
+  g1b_keepalive.py:65  tracker()  | bx, px = state["ball"]["x"], state["paddle"]["x"]
+  g1b_keepalive.py:293  watch_pred()  | st = core.info(); b = st["ball"]
+  g1b_keepalive.py:304  watch_pred()  | a, cross_x = controller(z0, z1, st["paddle"]["x"])
+  g1b_keepalive.py:326  watch_pred()  | if "paddle_bounce" in info["events"]:
+  g1b_keepalive.py:364  watch()  | st = core.info()
+  g1b_keepalive.py:373  watch()  | a, _ = controller(z0, z1, st["paddle"]["x"])
+  g1b_keepalive.py:377  watch()  | if "paddle_bounce" in info["events"]:
+  g2b_focus.py:201  evaluate()  | true_cell = (HD["row"] * COLS + HD["col"]).long()
+  g2b_focus.py:202  evaluate()  | mass_true = att_b[nidx, true_cell].cpu().numpy()      # focus mass on the TRUE collision c
+  g2b_v2.py:109  evaluate()  | true_coll_correct = []                        # gate2 on TRUE collisions
+  g2b_v2.py:139  evaluate()  | true_dy = Rball(z2[:, BALL_SLOT].cpu().numpy())[:, 1] - y_now
+  g2b_v2.py:141  evaluate()  | true_coll_correct += list((pv[flip] < 0))    # v2 bounces up on a real collision
+  g2b_v2.py:152  evaluate()  | if len(true_coll_correct):
+  g2b_v2.py:153  evaluate()  | print(f"   on TRUE collisions: per-case correct {np.mean(true_coll_correct):.2f} (n={len(t
+  g2b_v21_full.py:187  gate4()  | z0 = m.bind_cond(stk(f, ta - stride), posv(s, ta - stride)); z1 = m.bind_cond(stk(f, ta), 
+  g2b_v21_full.py:205  gate4()  | true = np.array([[s[min(ta + k * stride, T)]["ball"]["x"], s[min(ta + k * stride, T)]["bal
+  g2b_v21_full.py:239  watch_control()  | env.reset(seed=seed); env.core.bricks = mask.copy()  [allowed: rung-2/baseline]
+  g2b_v21_full.py:251  watch_control()  | st = env.core.info(); traj, gone, cross_x = None, [], None
+  g2b_v21_full.py:260  watch_control()  | O = torch.from_numpy(env.core.bricks.reshape(ROWS, COLS).astype(np.float32))[None].to(dev)  [allowed: rung-2/baseline]
+  g2b_v21_full.py:272  watch_control()  | a = LEFT if cross_x < st["paddle"]["x"] - 2 else RIGHT if cross_x > st["paddle"]["x"] + 2 
+  g2b_v21_full.py:310  watch()  | env.reset(seed=int(d["seed"])); env.core.bricks = d["mask"].copy()  [allowed: rung-2/baseline]
+  g2b_v21_full.py:329  watch()  | O = torch.from_numpy(env.core.bricks.reshape(ROWS, COLS).astype(np.float32))[None].to(dev)  [allowed: rung-2/baseline]
+  g3b_aiming_full.py:138  _wm_score_offset()  | core = BreakoutCore(cfg); core.reset(0); core.bricks = mask.copy()  [allowed: rung-2/baseline]
+  g3b_winsweep.py:31  tracker()  | bx, px = st["ball"]["x"], st["paddle"]["x"]  # BASELINE  [allowed: rung-2/baseline]
+  g3b_winsweep.py:195  stage5_pixels()  | PixelFieldInit initial O; 'sim' falls back to the legacy core.bricks seed (the eval refere  [allowed: rung-2/baseline]
+  gen1_binding.py:72  gate1_specialization()  | tp = np.array([[st["ball"]["x"] / W * 2 - 1, st["ball"]["y"] / H * 2 - 1],
+  gen1_binding.py:73  gate1_specialization()  | [st["paddle"]["x"] / W * 2 - 1, 220 / H * 2 - 1]], np.float32)
+  gen1_binding.py:77  gate1_specialization()  | Bx.append(st["ball"]["x"]); By.append(st["ball"]["y"]); Px.append(st["paddle"]["x"])
+  gen1_binding.py:103  gate1_specialization()  | ok = sm_["ball-slot"]["ball"] > 0.7 and sm_["ball-slot"]["paddle"] < 0.4 and sm_["paddle-s
+  gen1_binding.py:112  gate1_specialization()  | np.savez("results/gen1_binding.npz", true_spec=st_, motion_spec=sm_, slot_sim=sim, ball_st
+  gen1_binding.py:133  gate_identity()  | truth = np.array([[s[t]["ball"]["x"]/W*84, s[t]["ball"]["y"]/H*84],
+  gen1_binding.py:134  gate_identity()  | [s[t]["paddle"]["x"]/W*84, 220/H*84]], np.float32)
+  gen1_binding.py:144  gate_identity()  | true_assign = np.argmin(np.linalg.norm(assigned[0] - truth, axis=1))  # 0=ball,1=paddle
+  gen1_binding.py:145  gate_identity()  | if prev_truth is not None and true_assign != prev_truth:
+  gen1_binding.py:149  gate_identity()  | tot += 1; prev = assigned; prev_truth = true_assign
+  gen1_binding.py:185  gate3_downstream()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  gen1_binding.py:189  gate3_downstream()  | store.append(np.mean(np.linalg.norm(pred - true_xy, axis=1)))
+  gen1b_keypoints.py:51  stage1()  | BX.append(st["ball"]["x"]); BY.append(st["ball"]["y"]); PX.append(st["paddle"]["x"])
+  gen1b_keypoints.py:124  stage2_static()  | pk.append(kp[0]); px_true.append(s[t]["paddle"]["x"])
+  gen1b_keypoints.py:125  stage2_static()  | moving.append(abs(s[t]["paddle"]["x"] - s[t - stride]["paddle"]["x"]) >= 0.5)
+  gen1b_keypoints.py:164  stage3_gates()  | tb84 = np.array([s[t]["ball"]["x"]/W*84, s[t]["ball"]["y"]/H*84])
+  gen1b_keypoints.py:171  stage3_gates()  | rows.append((obs, kpx, bb, s[t]["ball"]["x"], s[t]["paddle"]["x"]))
+  gen1c_foldin.py:66  stage3()  | tb = np.array([s[t]["ball"]["x"], s[t]["ball"]["y"]]); tp = s[t]["paddle"]["x"]
+  gen1c_foldin.py:135  stage4_budget()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  gen1c_foldin.py:137  stage4_budget()  | v0 = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  gen1c_foldin.py:138  stage4_budget()  | cv = np.array([true_xy[0] + v0 * (i * STRIDE) for i in range(K + 1)])
+  gen1c_foldin.py:139  stage4_budget()  | e = np.mean(np.linalg.norm(pred - true_xy, axis=1)); ecv = np.mean(np.linalg.norm(cv - tru
+  gen1c_foldin.py:198  stage4_readout()  | true.append([s[t]["ball"]["x"], s[t]["ball"]["y"]])                          # eval label
+  gen2_residual.py:76  stage0()  | ball_fr.append([s[t]["ball"]["x"], s[t]["ball"]["y"]]); pad_fr.append(s[t]["paddle"]["x"])
+  gen2_writeability_depletion.py:81  stage12_rollout()  | if not s[t0]["launched"] or s[t0]["ball"]["y"] > 130:
+  gen2_writeability_depletion.py:86  stage12_rollout()  | pos = lambda tt: torch.from_numpy(np.stack([_norm(s[tt]["ball"]["x"], s[tt]["ball"]["y"]),
+  gen2_writeability_depletion.py:87  stage12_rollout()  | _norm(s[tt]["paddle"]["x"], 220)]).astype(np.float32))[None].to(dev)
+  phaseb_rollout.py:65  replay_with_positions()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:66  replay_with_positions()  | _norm(st["paddle"]["x"], py)]) for st in states])  # (T+1,2,2)
+  phaseb_rollout.py:100  find_all_bounces()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:101  find_all_bounces()  | _norm(st["paddle"]["x"], py)]) for st in states])
+  phaseb_rollout.py:113  find_all_bounces()  | vb = states[max(0, tb - stride)]["ball"]; va = states[min(T, tb + stride)]["ball"]
+  phaseb_rollout.py:147  multi_window()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  phaseb_rollout.py:149  multi_window()  | v0 = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  phaseb_rollout.py:150  multi_window()  | cv_xy = np.array([true_xy[0] + v0 * (i * stride) for i in range(K + 1)])
+  phaseb_rollout.py:153  multi_window()  | examples[kind] = (true_xy, pred_xy, cv_xy, bs)
+  phaseb_rollout.py:158  multi_window()  | d = pred_xy - true_xy
+  phaseb_rollout.py:163  multi_window()  | float(np.mean(np.linalg.norm((cv_xy - true_xy)[post], axis=1)))))
+  phaseb_rollout.py:203  multi_window()  | true_xy, pred_xy, cv_xy, bs = examples[t]
+  phaseb_rollout.py:205  multi_window()  | a.plot(true_xy[:, 0], true_xy[:, 1], "o-", color="k", label="truth")
+  phaseb_rollout.py:208  multi_window()  | a.scatter([true_xy[bs, 0]], [true_xy[bs, 1]], s=140, facecolors="none",
+  phaseb_rollout.py:241  chain_rollout()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:242  chain_rollout()  | _norm(st["paddle"]["x"], py)]) for st in states])
+  phaseb_rollout.py:253  chain_rollout()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  phaseb_rollout.py:255  chain_rollout()  | v0 = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  phaseb_rollout.py:256  chain_rollout()  | cv_xy = np.array([true_xy[0] + v0 * (i * stride) for i in range(K + 1)])
+  phaseb_rollout.py:257  chain_rollout()  | e_pred = np.linalg.norm(pred_xy - true_xy, axis=1)
+  phaseb_rollout.py:258  chain_rollout()  | e_cv = np.linalg.norm(cv_xy - true_xy, axis=1)
+  phaseb_rollout.py:264  chain_rollout()  | examples.append((true_xy, pred_xy, cv_xy,
+  phaseb_rollout.py:427  audit_drift()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:428  audit_drift()  | _norm(st["paddle"]["x"], py)]) for st in states])
+  phaseb_rollout.py:443  audit_drift()  | tv = [states[ticks[i]]["ball"]["vx"], states[ticks[i]]["ball"]["vy"]]
+  phaseb_rollout.py:578  predicted_consistency()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:579  predicted_consistency()  | _norm(st["paddle"]["x"], py)]) for st in states])
+  phaseb_rollout.py:603  predicted_consistency()  | vel.append([states[ticks[i]]["ball"]["vx"], states[ticks[i]]["ball"]["vy"]])
+  transporter.py:160  evaluate()  | print(f"  BALL  kp#{ball_info[0]}: corr_x {ball_info[1]:+.2f} corr_y {ball_info[2]:+.2f}  
+  transporter.py:164  evaluate()  | k = pad_info[0]
+  transporter.py:168  evaluate()  | print(f"  PADDLE kp#{k}: corr_x {pad_info[1]:+.2f}  err {pad_info[2]:.1f}px   (AT-REST {np
+  transporter.py:171  evaluate()  | budget = "WITHIN 3px budget" if (ball_info and ball_info[3] < 3 and pad_info and pad_info[
+  viz_slots_gif.py:44  _fit_readouts()  | Zb.append(z[BALL_SLOT]); Yb.append([s[t]["ball"]["x"], s[t]["ball"]["y"]])
+  viz_slots_gif.py:45  _fit_readouts()  | Zp.append(z[PADDLE_SLOT]); Yp.append(s[t]["paddle"]["x"])
+
+===== UNCLASSIFIED  (116 hits) =====
+  data.py:49  <module>()  | """Yields (obs4, action, next_obs4, true_ball, true_paddle).
+  data.py:85  __getitem__()  | ball = np.array([s["ball"]["x"], s["ball"]["y"],
+  data.py:86  __getitem__()  | s["ball"]["vx"], s["ball"]["vy"]], dtype=np.float32)
+  data.py:87  __getitem__()  | paddle = np.array([s["paddle"]["x"], s["paddle"]["vx"]], dtype=np.float32)
+  data.py:95  <module>()  | """Yields (obs_seq[H+1,4,84,84], actions[H], true_ball[4], true_paddle[2]).
+  data.py:99  <module>()  | TransitionDataset. true_* are the privileged probe targets at time t.
+  data.py:134  __getitem__()  | ball = np.array([s["ball"]["x"], s["ball"]["y"],
+  data.py:135  __getitem__()  | s["ball"]["vx"], s["ball"]["vy"]], dtype=np.float32)
+  data.py:136  __getitem__()  | paddle = np.array([s["paddle"]["x"], s["paddle"]["vx"]], dtype=np.float32)
+  g1a_action_paddle.py:133  main()  | true_d = np.concatenate([res[n]["true"] - paddle_true0 for n in ("LEFT", "STAY", "RIGHT")]
+  g1a_action_paddle.py:135  main()  | slope_all = np.polyfit(true_d, pred_d, 1)[0]
+  g1a_action_paddle.py:136  main()  | small = np.abs(true_d) < travel * 0.6
+  g1a_action_paddle.py:137  main()  | sl_s = np.polyfit(true_d[small], pred_d[small], 1)[0] if small.sum() > 20 else float("nan"
+  g1a_action_paddle.py:138  main()  | sl_l = np.polyfit(true_d[~small], pred_d[~small], 1)[0] if (~small).sum() > 20 else float(
+  g1a_action_paddle.py:146  main()  | m = (np.abs(true_d) >= lo) & (np.abs(true_d) < hi)
+  g1a_action_paddle.py:148  main()  | print(f"[{lo:.0f}-{hi:.0f}px]: {np.mean(pred_d[m]*np.sign(true_d[m]))/max(np.mean(np.abs(t
+  g1b_keepalive.py:50  run_episode()  | st = core.info()
+  g1b_keepalive.py:55  run_episode()  | bounces += sum(("bounce" in e or e.startswith("brick_hit")) for e in info["events"])
+  g1b_keepalive.py:132  cv_planner()  | b = state["ball"]; px = state["paddle"]["x"]
+  g1b_keepalive.py:183  snap()  | st = core.info(); pbuf.append(np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  g1b_keepalive.py:184  snap()  | _norm(st["paddle"]["x"], cfg.get("paddle_y", 220))]))
+  g1b_keepalive.py:191  run_model_episode()  | st = core.info()
+  g1b_keepalive.py:204  run_model_episode()  | a, cross_x = controller(z0, z1, st["paddle"]["x"])
+  g1b_keepalive.py:205  run_model_episode()  | margins.append((cross_x, st["ball"]["x"], st["ball"]["y"]))
+  g1b_keepalive.py:208  run_model_episode()  | bounces += sum(("bounce" in e or e.startswith("brick_hit")) for e in info["events"])
+  g1b_keepalive.py:284  snap_in()  | fb.append(gray.render().astype(np.float32) / 255.0); st = core.info()
+  g1b_keepalive.py:285  snap_in()  | pb.append(np.stack([_norm(st["ball"]["x"], st["ball"]["y"]), _norm(st["paddle"]["x"], 220)
+  g1b_keepalive.py:355  snap()  | st = core.info(); pb.append(np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  g1b_keepalive.py:356  snap()  | _norm(st["paddle"]["x"], cfg.get("paddle_y", 220))]))
+  g2_events.py:82  __init__()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  g2_events.py:83  __init__()  | _norm(st["paddle"]["x"], py)]) for st in s])
+  g2b_brickfield.py:105  __init__()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  g2b_brickfield.py:106  __init__()  | _norm(st["paddle"]["x"], py)]) for st in s])
+  g2b_brickfield.py:107  __init__()  | bxy = np.array([[st["ball"]["x"], st["ball"]["y"]] for st in s], np.float32)
+  g2b_precheck0.py:59  pos()  | b = st[tt]["ball"]; pd = st[tt]["paddle"]
+  g2b_v21_full.py:172  posv()  | def posv(s, tt):
+  g2b_v21_full.py:173  posv()  | b = s[tt]["ball"]; pd = s[tt]["paddle"]
+  g2b_v21_full.py:245  snap()  | st = env.core.info(); pb.append(np.stack([_norm(st["ball"]["x"], st["ball"]["y"]), _norm(s
+  g2b_v21_full.py:317  snap()  | st = env.core.info(); pb.append(np.stack([_norm(st["ball"]["x"], st["ball"]["y"]), _norm(s
+  g3b_aiming.py:23  simulate_shot()  | core = BreakoutCore(cfg); core.reset(0); core.bricks = mask.copy()  [allowed: rung-2/baseline]
+  g3b_aiming.py:30  simulate_shot()  | for e in info["events"]:
+  g3b_aiming_full.py:116  _true_shot()  | core = BreakoutCore(cfg); core.reset(0); core.bricks = mask.copy()  [allowed: rung-2/baseline]
+  g3b_aiming_full.py:122  _true_shot()  | for e in info["events"]:
+  g3b_aiming_full.py:143  snap()  | fb.append(rend.render().astype(np.float32) / 255.0); s = core.info()
+  g3b_aiming_full.py:144  snap()  | pb.append(np.stack([_norm(s["ball"]["x"], s["ball"]["y"]), _norm(s["paddle"]["x"], cfg.pad
+  g3b_english.py:36  build_paddle_cases()  | ba = s[t - 1]["ball"]; pa = s[t - 1]["paddle"]
+  g3b_english.py:55  pv()  | b = s[tt]["ball"]; pd = s[tt]["paddle"]; return np.stack([_norm(b["x"], b["y"]), _norm(pd[
+  g3b_winsweep.py:40  <module>()  | last sim read (core.bricks) is de-privileged. pfi=None falls back to the legacy sim seed (  [allowed: rung-2/baseline]
+  gen1_binding.py:40  motion_positions()  | def motion_positions(frame84, true_pad_y=PADDLE_SLOT):
+  gen1_binding.py:204  <module>()  | motion_roll_err=me, true_roll_err=te, seed_err_px=0.5,
+  gen1_binding_v2.py:46  t84()  | return (np.array([st["ball"]["x"] / W * S, st["ball"]["y"] / H * S]),
+  gen1_binding_v2.py:47  t84()  | np.array([st["paddle"]["x"] / W * S, 220 / H * S]))
+  gen1_binding_v2.py:69  detector_coverage()  | moving = abs(s[t]["paddle"]["x"] - s[t - 1]["paddle"]["x"]) >= 0.5
+  gen1_binding_v2.py:129  robustness_curve()  | tp = np.array([[s[t]["ball"]["x"] / W * 2 - 1, s[t]["ball"]["y"] / H * 2 - 1],
+  gen1_binding_v2.py:130  robustness_curve()  | [s[t]["paddle"]["x"] / W * 2 - 1, 220 / H * 2 - 1]], np.float32)
+  gen1_binding_v2.py:131  robustness_curve()  | frames_store.append((obs, tp, s[t]["ball"]["x"], s[t]["paddle"]["x"]))
+  gen1_binding_v2.py:165  robustness_curve()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  gen1_binding_v2.py:167  robustness_curve()  | errs.append(np.mean(np.linalg.norm(pred - true_xy, axis=1)))
+  gen1b_keypoints.py:56  localize()  | def localize(ch_axis_vals, true_vals):
+  gen1b_keypoints.py:58  localize()  | c = np.corrcoef(ch_axis_vals, true_vals)[0, 1]
+  gen1b_keypoints.py:60  localize()  | coef, *_ = np.linalg.lstsq(A, true_vals, rcond=None)
+  gen1b_keypoints.py:61  localize()  | err = np.median(np.abs(A @ coef - true_vals))
+  gen2_coupling_diagnose.py:52  occ_ballcell()  | bx, by = s[t]["ball"]["x"], s[t]["ball"]["y"]
+  gen2_coupling_diagnose.py:62  occ_3x3()  | bx, by = s[t]["ball"]["x"], s[t]["ball"]["y"]
+  gen2_field_factorization.py:67  _precompute()  | bx, by, px = s[t]["ball"]["x"], s[t]["ball"]["y"], s[t]["paddle"]["x"]
+  gen2_field_factorization.py:68  _precompute()  | bxp, byp = s[max(0, t - stride)]["ball"]["x"], s[max(0, t - stride)]["ball"]["y"]
+  gen2_field_factorization.py:73  _precompute()  | tn = s[min(t + stride, len(s) - 1)]["ball"]; nextball.append([tn["x"], tn["y"]]); Ogrid.ap
+  gen2_geometric_read.py:82  _precompute()  | bx, by, px = s[t]["ball"]["x"], s[t]["ball"]["y"], s[t]["paddle"]["x"]
+  gen2_geometric_read.py:176  _routing_if_free()  | bn_list.append([s[t]["ball"]["x"] / W * 2 - 1, s[t]["ball"]["y"] / H * 2 - 1]); pn_list.ap
+  gen2_residual.py:216  _precompute_reads()  | bx, by, px = s[t]["ball"]["x"], s[t]["ball"]["y"], s[t]["paddle"]["x"]
+  gen2_residual.py:217  _precompute_reads()  | bxp, byp, pxp = s[tp]["ball"]["x"], s[tp]["ball"]["y"], s[tp]["paddle"]["x"]
+  gen2_writeability.py:57  measure()  | if s[t0]["ball"]["y"] > 120 and s[t0]["ball"]["vy"] > 0:
+  gen2_writeability.py:62  measure()  | pos = lambda tt: torch.from_numpy(np.stack([_norm(s[tt]["ball"]["x"], s[tt]["ball"]["y"]),
+  gen2_writeability.py:63  measure()  | _norm(s[tt]["paddle"]["x"], 220)]).astype(np.float32))[None].to(dev)
+  gen2_writeability.py:74  measure()  | true_flip = (g[ta] > 0.5) & (g[tb] < 0.5)
+  gen2_writeability.py:75  measure()  | tf = set(map(tuple, np.argwhere(true_flip)))
+  gen2_writeability.py:83  measure()  | tbx, tby = s[ta]["ball"]["x"], s[ta]["ball"]["y"]; ocell = _cell(tbx, tby)
+  gen3_routing.py:59  _precompute()  | bn = [s[t]["ball"]["x"] / W * 2 - 1, s[t]["ball"]["y"] / H * 2 - 1]
+  gen3_routing.py:60  _precompute()  | pn = [s[t]["paddle"]["x"] / W * 2 - 1, 220 / H * 2 - 1]
+  gen3_routing.py:62  _precompute()  | tn = s[min(t + stride, len(s) - 1)]["ball"]; nextball.append([tn["x"], tn["y"]])
+  phasea.py:92  __getitem__()  | ball = np.array([st["ball"]["x"], st["ball"]["y"], st["ball"]["vx"], st["ball"]["vy"]], np
+  phasea.py:93  __getitem__()  | paddle = np.array([st["paddle"]["x"], st["paddle"]["vx"]], np.float32)
+  phaseb.py:57  __init__()  | ball = np.array([[st["ball"]["x"], st["ball"]["y"]] for st in s], np.float32)
+  phaseb.py:58  __init__()  | pad = np.array([[st["paddle"]["x"], py] for st in s], np.float32)
+  phaseb.py:103  __getitem__()  | ball = np.array([st["ball"]["x"], st["ball"]["y"], st["ball"]["vx"], st["ball"]["vy"]], np
+  phaseb.py:104  __getitem__()  | paddle = np.array([st["paddle"]["x"], st["paddle"]["vx"]], np.float32)
+  phaseb_rollout.py:326  oracle_v()  | pos = np.stack([np.stack([_norm(st["ball"]["x"], st["ball"]["y"]),
+  phaseb_rollout.py:327  oracle_v()  | _norm(st["paddle"]["x"], py)]) for st in states])
+  phaseb_rollout.py:368  oracle_v()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  phaseb_rollout.py:369  oracle_v()  | vb = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  phaseb_rollout.py:370  oracle_v()  | cv_xy = np.array([true_xy[0] + vb * (i * stride) for i in range(K + 1)])
+  phaseb_rollout.py:371  oracle_v()  | fe = np.linalg.norm(np.array([R(b.cpu().numpy())[0] for b in free]) - true_xy, axis=1)
+  phaseb_rollout.py:372  oracle_v()  | oe = np.linalg.norm(np.array([R(b.cpu().numpy())[0] for b in orac]) - true_xy, axis=1)
+  phaseb_rollout.py:373  oracle_v()  | te = np.linalg.norm(np.array([R(b.cpu().numpy())[0] for b in tf]) - true_xy, axis=1)
+  phaseb_rollout.py:374  oracle_v()  | ce = np.linalg.norm(cv_xy - true_xy, axis=1)
+  phaseb_rollout.py:530  velocity_reversal()  | sb, sa = states[t0 + (bs - 1) * stride]["ball"], states[t0 + (bs + 1) * stride]["ball"]
+  phaseb_rollout.py:661  main()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  phaseb_rollout.py:663  main()  | v0 = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  phaseb_rollout.py:664  main()  | cv_xy = np.array([true_xy[0] + v0 * (i * stride) for i in range(K + 1)])
+  phaseb_rollout.py:666  main()  | e_pred = np.linalg.norm(pred_xy - true_xy, axis=1)
+  phaseb_rollout.py:667  main()  | e_cv = np.linalg.norm(cv_xy - true_xy, axis=1)
+  phaseb_rollout.py:672  main()  | print(f"{i:>4} {ticks[i]:>5} ({true_xy[i,0]:6.1f},{true_xy[i,1]:6.1f}) "
+  phaseb_rollout.py:692  main()  | ax[0].plot(true_xy[:, 0], true_xy[:, 1], "o-", color="k", label="ground-truth")
+  phaseb_rollout.py:695  main()  | ax[0].scatter([true_xy[bounce_step, 0]], [true_xy[bounce_step, 1]], s=180,
+  rollout.py:207  main()  | true_xy = np.array([[states[t]["ball"]["x"], states[t]["ball"]["y"]] for t in ticks])
+  rollout.py:216  main()  | v0 = np.array([states[t0]["ball"]["vx"], states[t0]["ball"]["vy"]])
+  rollout.py:217  main()  | cv_xy = np.array([true_xy[0] + v0 * (i * stride) for i in range(K + 1)])
+  rollout.py:225  err()  | return np.linalg.norm(a - true_xy, axis=1)
+  rollout.py:230  main()  | print(f"{i:>4} {ticks[i]:>5} ({true_xy[i,0]:6.1f},{true_xy[i,1]:6.1f}) "
+  rollout.py:240  main()  | for a in (true_xy, pred_xy, cv_xy, bind_xy):
+  rollout.py:242  main()  | ax[0].plot(true_xy[:, 0], true_xy[:, 1], "o-", label="true", color="k")
+  rollout.py:247  main()  | ax[0].scatter([true_xy[i, 0]], [true_xy[i, 1]], s=160, facecolors="none",
+  transporter.py:93  _load_frames()  | np.array([[st["ball"]["x"], st["ball"]["y"], st["paddle"]["x"]] for st in s])[idx]))
+  transporter_seed.py:2  <module>()  | STAGE 1 — TransporterSeed: a pixels-only, drop-in replacement for the true-state `posv` se
+  viz_game_rollout.py:49  _legend()  | items = [(COL["ball"], "ball slot (detected, pixels-only)"),
+  viz_game_rollout.py:50  _legend()  | (COL["paddle"], "paddle slot (detected)"),
+
+================================================================
+RUNG-1 INFERENCE-PURITY GATE: 0 blocking inference-path privileged feeds (CLEAN)

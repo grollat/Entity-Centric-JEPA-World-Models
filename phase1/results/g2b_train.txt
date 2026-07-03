@@ -1,0 +1,12 @@
+device=mps; 135466 transitions
+  step    0 | loss 1.0871 | occ 0.7126 | bounce 0.7491
+  step  250 | loss 0.4823 | occ 0.1420 | bounce 0.6807
+  step  500 | loss 0.3294 | occ 0.0672 | bounce 0.5244
+  step  750 | loss 0.3160 | occ 0.0632 | bounce 0.5055
+  step 1000 | loss 0.2514 | occ 0.0408 | bounce 0.4212
+  step 1250 | loss 0.4224 | occ 0.0552 | bounce 0.7344
+  step 1500 | loss 0.3288 | occ 0.0423 | bounce 0.5732
+  step 1750 | loss 0.4355 | occ 0.0157 | bounce 0.8395
+  step 2000 | loss 0.3236 | occ 0.0247 | bounce 0.5980
+  step 2250 | loss 0.3229 | occ 0.0338 | bounce 0.5781
+saved jepa/g2b_brickfield.pt

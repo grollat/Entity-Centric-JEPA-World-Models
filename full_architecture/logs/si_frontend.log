@@ -1,0 +1,14 @@
+====================================================================================
+SPACE INVADERS front-end coverage  (proposer = proposer_si.pt)
+------------------------------------------------------------------------------------
+  [space_invaders @6px]  spurious 15%
+      alien:  37%  (19574 entity-frames)   FIELD (salient-promotion, low is OK)
+       bomb:  88%  (  892 entity-frames)   continuant → must cover
+     bullet:  95%  (  577 entity-frames)   continuant → must cover
+       ship:  34%  (  840 entity-frames)   continuant → must cover
+------------------------------------------------------------------------------------
+NO-REGRESSION (other games, same checkpoint):
+  combat coverage @8px: 99%  spurious 20%  | covered-median err 2.8px, ≤2px 30%
+  pong coverage @6px: 90%  spurious 31%  | covered-median err 2.9px, ≤2px 30%
+  breakout coverage @6px: 85%  spurious 46%  | covered-median err 2.4px, ≤2px 33%
+====================================================================================

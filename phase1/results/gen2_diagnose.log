@@ -1,0 +1,17 @@
+prep…
+==========================================================================
+GEN2 COUPLING DIAGNOSTIC
+--------------------------------------------------------------------------
+PROBE A (routing vs enactment), present-bounce on held-out (bar ~0.75):
+   learned all-slot 0.59 | eval hard-route 0.22 | RETRAIN hard-route(ball-only) 0.53
+   -> ENACTMENT-BOUND
+PROBE C (mutable target density): cells changing/step 0.02%
+   break-loc R² — SPARSE (present-only train) 0.02 | DENSE (all-case train) 0.02
+PROBE B (hard-routed ball-only) present-bounce vs k: k1=0.55 k2=0.34 k4=0.57 k8=0.53 k32=0.59
+   HAND clean read -> SCALAR present-flag 0.68  |  3x3 occ-neighborhood (geometry) 0.74   (v2.1 hand-grid ref 0.79)
+--------------------------------------------------------------------------
+VERDICT: ENACTMENT-BOUND.
+  Bounce fix (NOT implemented this pass): DEEPER: even a perfect 3x3 occupancy read caps ~0.74 in this harness -> mechanism/where-to-read or a harness-vs-v2.1 metric gap; escalate before assuming a coupling wall
+  PROBE C is CONFOUNDED (break-loc regresses the read's own position; a feature vector can't) -> INCONCLUSIVE.
+     proper mutable test = an occ-head writeability probe (v2.1-style next-occ), not built this pass.
+==========================================================================

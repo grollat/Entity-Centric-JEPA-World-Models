@@ -1,0 +1,52 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style   ={draw=blue!45, fill=blue!5,  rounded corners=3pt, align=center,
+                 inner sep=5pt, minimum height=1.15cm, text width=2.55cm},
+  new/.style   ={draw=orange!75, fill=orange!8, rounded corners=3pt, align=center,
+                 inner sep=5pt, minimum height=1.15cm, text width=2.6cm},
+  seed/.style  ={draw=black!50, fill=black!4, rounded corners=3pt, align=center,
+                 inner sep=5pt, minimum height=1.15cm, text width=2.6cm},
+  flow/.style  ={-{Stealth[length=2.6mm]}, thick, blue!60},
+  aux/.style   ={-{Stealth[length=2.6mm]}, thick, black!60},
+  roll/.style  ={-{Stealth[length=2.6mm]}, thick, dashed, black!55},
+]
+% ---- main (top) row : left -> right ----
+\node[box]                         (pix)  {\textbf{Pixels}\\[1pt]$o_t\in\mathbb{R}^{4\times84\times84}$};
+\node[box, right=9mm of pix]       (enc)  {\textbf{Encoder} $f_\theta$\\[1pt]$\varphi^{1}$: RF 8\,px\\$\varphi^{3}$: RF 36\,px};
+\node[box, right=9mm of enc]       (bind) {\textbf{Conditional}\\\textbf{binder}\\[1pt](pos-indexed read)};
+\node[new, right=9mm of bind]      (slot) {\textbf{Slots} $z_t$\\[1pt]\textbf{variable-count}\\{\footnotesize present-mask, $e_\varnothing$}};
+\node[box, right=9mm of slot]      (pred) {\textbf{Relational}\\\textbf{predictor} $P$\\[1pt](self-attn\,+\,MLP)};
+\node[box, right=10mm of pred]     (read) {$\hat z_{t+1}$\\[1pt]readout / MPC};
+
+% ---- bottom row : front-end, pose, conditioning, head ----
+\node[new,  below=15mm of enc]     (fe)   {\textbf{Front-end}\\[1pt]{\footnotesize motion $\oplus$ appearance}\\{\footnotesize $+$ blob-MOT tracker}};
+\node[new,  below=15mm of bind]    (pose) {\textbf{Pose channel}\\[1pt]{\footnotesize proto-object $\theta$}\\{\footnotesize (from pixels)}};
+\node[seed, below=15mm of slot]    (rf)   {\textbf{Residual field} $\rho$\\[1pt]{\footnotesize scene $-$ entities}};
+\node[seed, below=15mm of pred]    (gc)   {\textbf{Gated coupling}\\[1pt]$f(z,r)-f(z,\varnothing)$};
+\node[new,  below=15mm of read]    (head) {\textbf{Orientation head}\\[1pt]{\footnotesize action $\to\Delta\theta$}\\{\footnotesize (efference copy)}};
+
+% ---- main flow ----
+\draw[flow] (pix)  -- (enc);
+\draw[flow] (enc)  -- (bind);
+\draw[flow] (bind) -- (slot);
+\draw[flow] (slot) -- (pred);
+\draw[flow] (pred) -- (read);
+
+% ---- front-end / pose -> binder ; conditioning ; head -> predictor ----
+\draw[aux] (fe)   -- (bind) node[midway,left=1pt,black]{\footnotesize pos.+mask};
+\draw[aux] (pose) -- (bind) node[midway,right=1pt,black]{\footnotesize $\mathbf{o}$};
+\draw[aux] (rf)   -- (gc);
+\draw[aux] (gc)   -- (pred);
+\draw[aux] (head) -- (pred) node[midway,right=1pt,black]{\footnotesize $\Delta\theta$};
+
+% ---- autoregressive rollout (top, dashed) ----
+\draw[roll] (read.north) to[out=120,in=60,looseness=1.3]
+            node[midway,above,black]{\footnotesize rollout $\;\hat z_{t+1}\!\to\! z_t$} (pred.north);
+\end{tikzpicture}
+\end{document}

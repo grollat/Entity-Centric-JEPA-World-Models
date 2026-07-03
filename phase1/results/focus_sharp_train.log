@@ -1,0 +1,27 @@
+=== focal-attention training | locality-prior=False sharp=True -> jepa/g2b_focus_sharp.pt ===
+train 4610 balanced cases | held-out 27612 cases
+  step    0 | pred 1.130 | gate 3.955 | occ 0.924 | att-entropy 1.99/3.87
+  step  300 | pred 0.833 | gate 1.435 | occ 0.072 | att-entropy 2.01/3.87
+  step  600 | pred 0.817 | gate 1.136 | occ 0.075 | att-entropy 2.01/3.87
+  step  900 | pred 0.856 | gate 1.348 | occ 0.056 | att-entropy 2.05/3.87
+  step 1200 | pred 0.871 | gate 1.162 | occ 0.045 | att-entropy 2.15/3.87
+  step 1500 | pred 0.775 | gate 1.088 | occ 0.056 | att-entropy 2.27/3.87
+  step 1800 | pred 0.804 | gate 1.263 | occ 0.040 | att-entropy 2.36/3.87
+  step 2100 | pred 0.853 | gate 1.068 | occ 0.051 | att-entropy 2.35/3.87
+  step 2400 | pred 0.830 | gate 1.113 | occ 0.040 | att-entropy 2.26/3.87
+saved jepa/g2b_focus_sharp.pt
+======================================================================
+FOCAL ATTENTION — learned vs fixed-window v2.1 (27612 held-out cases)
+======================================================================
+  gate                     learned  fixed v2.1
+  present-bounce              0.73        0.79
+  ghost (empty rev)          0.230       0.044
+  present  SLOW               0.74        0.76
+  present  FAST               0.71        0.87   <- upside probe (relevant cell >1 ahead)
+----------------------------------------------------------------------
+  PRECHECK concentration: ball-slot attention entropy 2.40 / uniform 3.87  (DIFFUSE)
+  FOCUS correctness: mass on TRUE collision cell 0.02 (base 1/48=0.021)  -> 1× base
+  GATE-1 localization (MEASURED): irrelevant-inj / relevant-inj = 0.98  (LEAKS (region prior was load-bearing))
+  SPECIALIZATION (per-slot inj at present-bounce): s0=0.36 s1=0.79 s2=0.24 s3=0.27 s4=0.25  -> argmax slot 1 (ball=0)
+======================================================================
+-> results/focus_attention.npz

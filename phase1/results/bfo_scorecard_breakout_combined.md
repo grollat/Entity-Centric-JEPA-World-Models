@@ -1,0 +1,30 @@
+# BFO SCORECARD — breakout (model: combined (base + brick-field + english))
+
+**Completeness: 5/13 encoded+used** (11/13 present: encoded and/or used)
+
+Legend: ✓ encoded+used · ~ encoded(use weak) · ▷ used(decode weak) · ! weak · ✗ absent · — N/A(degenerate)
+
+## CONTINUANTS — 3/3 ✓
+- ✓ **ball** — `ENCODED+USED`  ·  self-decode R²1.00 | sep own/other 17.9×
+- ✓ **paddle** — `ENCODED+USED`  ·  self-decode R²1.00 | sep own/other 6.1×
+- ✓ **brick** — `ENCODED+USED`  ·  occupancy-from-slots bal-acc 0.56 (chance 0.50) over 28 cells | EXPLICIT field — field-ablation Δdynamics 66% (ball-in-brick-region)
+
+## QUALITYS — 2/6 ✓
+- ✓ **ball.position** — `ENCODED+USED`  ·  diag R²1.00 adv +1.00 (vs n/a) | use 1.00
+- ✓ **paddle.position** — `ENCODED+USED`  ·  diag R²1.00 adv +0.56 (vs ball) | use 1.00
+- ~ **ball.velocity** — `ENCODED (use weak)`  ·  diag R²0.80 adv +0.78 (vs paddle) | use n/a
+- ! **paddle.velocity** — `WEAK`  ·  diag R²0.34 adv +0.34 (vs n/a) | use n/a
+- — **paddle.shape** — `N/A-degenerate`  ·  constant in this game
+- — **brick.position** — `N/A-degenerate`  ·  constant in this game
+
+## OCCURRENTS — 0/4 ✓
+- ~ **paddle_bounce** — `ENCODED (use weak)`  ·  AP 0.07 (base 0.003, 24× lift) | participant Δ 0.8×
+- ~ **wall_bounce** — `ENCODED (use weak)`  ·  AP 0.26 (base 0.011, 23× lift) | participant Δ 1.0×
+- ~ **brick_destroy** — `ENCODED (use weak)`  ·  AP 0.11 (base 0.011, 10× lift) | participant Δ 0.5×
+- ✗ **life_lost** — `ABSENT`  ·  AP 0.00 (base 0.000, 0× lift) | participant Δ n/a
+
+## PARTICIPATIONS — 0/1 ✓
+- ~ **brick_destroy:ball+brick** — `ENCODED (use weak)`  ·  participant-loc R²0.98 | ablation ΔAP 0.03
+
+## ROLES — 0/1 ✓
+- ▷ **effector** — `USED (decode weak)`  ·  action-decode paddle 0.45 / other 0.31 (base 0.33) | cf 4.2×

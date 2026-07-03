@@ -1,0 +1,19 @@
+============================================================
+per-slot within-slot std (health; want active slots ~[0.9,1.1]):
+  s0:0.082  s1:0.046  s2:0.001  s3:0.000  s4:0.002
+============================================================
+per-slot POSITION probe — specialization (mlp R^2):
+  slot  ball_x  ball_y  paddle_x
+     0   0.946   0.985     0.151
+     1   0.012   0.011     0.990
+     2  -0.001   0.022     0.074
+     3   0.240   0.032    -0.008
+     4   0.017   0.000     0.019
+  GATE specialization: ball-slot ball=0.97/paddle=0.15, paddle-slot paddle=0.99/ball=0.01 -> DIAGONAL ✓
+============================================================
+ball-slot VELOCITY from dynamics (2-timestep), mlp R^2:
+  single ball-slot: 0.404    two-timestep ball-slot: 0.855
+============================================================
+ball-slot IDENTITY baseline (the key gate):
+  inv_pred = 0.00031   inv_identity = 0.00038   -> predictor BEATS copy
+============================================================

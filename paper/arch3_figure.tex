@@ -1,0 +1,62 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vz}{\mathbf{z}}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style ={draw, thick, rounded corners=4pt, align=center, inner sep=5pt,
+               minimum height=1.45cm, text width=2.25cm, fill=white},
+  b1/.style ={box, draw=blue!60},
+  b2/.style ={box, draw=teal!65},
+  b3/.style ={box, draw=black!45, dashed},
+  game/.style={draw, thick, rounded corners=4pt, align=center, fill=black!5, draw=black!55,
+               minimum height=1.0cm, text width=2.6cm},
+  flow/.style={-{Stealth[length=2.6mm]}, very thick, black!70},
+  loop/.style={-{Stealth[length=2.4mm]}, thick, dashed, orange!75!black},
+  roll/.style={-{Stealth[length=2.4mm]}, thick, dashed, black!55},
+  env/.style ={-{Stealth[length=2.6mm]}, thick, dashed, black!55},
+  lab/.style ={font=\scriptsize\itshape, black!70},
+]
+% ---------- module boxes ----------
+\node[b1]                    (pix)  {\textbf{Pixels}\\[1pt]$o_t\!\in\!\mathbb{R}^{4\times84\times84}$};
+\node[b1, right=7mm of pix]  (m1)   {\textbf{M1 opponency}\\[1pt]{\footnotesize magno $\oplus$ parvo}};
+\node[b1, right=7mm of m1]   (prop) {\textbf{Proposer}\\[1pt]{\footnotesize detect $(\vp,\pi,e)$}};
+\node[b1, right=7mm of prop] (asc)  {\textbf{Associator}\\[1pt]{\footnotesize learned identity}};
+\node[b2, right=14mm of asc] (bind) {\textbf{Binder}\\[1pt]{\footnotesize local read $\to\mathbf z$}};
+\node[b2, right=7mm of bind] (pred) {\textbf{Relational}\\\textbf{predictor}\\[1pt]$\hat{\mathbf z}_{t+1}$};
+\node[b3, right=14mm of pred] (val) {\textbf{Value} $V(s)$\\[1pt]{\footnotesize / curiosity}};
+\node[b3, right=7mm of val]  (mpc)  {\textbf{MPC}\\[1pt]{\footnotesize plan $\to a_t$}};
+
+% ---------- main flow ----------
+\draw[flow] (pix)--(m1);  \draw[flow] (m1)--(prop);  \draw[flow] (prop)--(asc);
+\draw[flow] (asc)--(bind) node[midway,above,lab]{slots $\mathbf z$};
+\draw[flow] (bind)--(pred);
+\draw[flow] (pred)--(val) node[midway,above,lab]{rollout};
+\draw[flow] (val)--(mpc);
+
+% ---------- internal loops in Part II ----------
+\draw[roll] (pred.north) to[out=110,in=70,looseness=1.7]
+      node[midway,above,lab]{$\hat{\mathbf z}_{t+1}\!\to\!\mathbf z_t$} (bind.north);
+\draw[loop] (pred.south) to[out=-110,in=-70,looseness=1.1]
+      node[midway,below,lab,fill=white,inner sep=1pt]{$\varepsilon=\Phi-g(\hat{\mathbf z})$ (read only)} (bind.south);
+
+% ---------- environment loop (clean rectangular routing) ----------
+\node[game, below=16mm of $(prop)!0.5!(bind)$] (gm) {\textbf{Game} (environment)};
+\draw[env] (mpc.south) |- (gm.east) node[pos=0.25,right,lab]{act $a_t$};
+\draw[env] (gm.west) -| (pix.south) node[pos=0.75,left,lab]{observe $o_{t}$};
+
+% ---------- part panels (background) ----------
+\begin{scope}[on background layer]
+  \node[fill=blue!6,  rounded corners=6pt, fit=(pix)(asc), inner sep=10pt] (P1) {};
+  \node[fill=teal!7,  rounded corners=6pt, fit=(bind)(pred), inner sep=10pt] (P2) {};
+  \node[fill=black!4, rounded corners=6pt, fit=(val)(mpc), inner sep=10pt] (P3) {};
+\end{scope}
+\node[above=1pt of P1, font=\bfseries\small, blue!55!black]  {PART I \;\textemdash\; Learned perception};
+\node[above=1pt of P2, font=\bfseries\small, teal!55!black]  {PART II \;\textemdash\; World model (slot JEPA)};
+\node[above=1pt of P3, font=\bfseries\small, black!55]       {PART III \;\textemdash\; Learned planning};
+\end{tikzpicture}
+\end{document}

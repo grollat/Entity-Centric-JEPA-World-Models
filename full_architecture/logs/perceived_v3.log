@@ -1,0 +1,6 @@
+
+===== pong (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=8 Ht=4  (101s data)
+  SCOREBOARD  PERCEIVED WIN 5/24 (21%)  vs random 0%  (1024s)
+
+===== breakout (PERCEIVED, no oracle) =====

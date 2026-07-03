@@ -1,0 +1,32 @@
+==================================================================
+GATE 1 — no-model data check (act_ticks=1/3 -> SLOW paddle)
+==================================================================
+  config: endless, lives=1, paddle_width 32, paddle_speed 4, ball_speed 3, stride 3
+  catch tolerance |ball_x - paddle_x| < 18.5px (paddle half 16 + ball r 2.5)
+
+  REALIZED paddle reach per control step (action held 3 ticks):
+    mean 3.9px  median 4.0  max 4.0   (ideal held = 12px; clamping/at-target reduce it)
+
+  episode length (ticks survived), 100 episodes each:
+    tracker:  mean    245  median    245  p10   245  p90    245
+    random :  mean    198  median    106  p10   106  p90    352
+    tracker / random = 1.2x
+==================================================================
+  GATE 1 FAIL — tracker doesn't keep the ball alive (ratio 1.2); fix setup before model.
+==================================================================
+
+==================================================================
+GATES 2-4 — model MPC keep-alive (20 eps, cap 400, act_ticks=1/3)
+==================================================================
+  episode length (ticks):
+    random      : mean    198  median    198  p10   198  p90    198  (~198)
+    CV-planner  : mean   1200  median   1200  p10  1200  p90   1200
+    MODEL MPC   : mean    961  median   1200  p10   245  p90   1200
+    tracker     : ~245 (ceiling)
+  MODEL vs random   = 4.9x   (gate2: >=10x)
+  MODEL vs CV-planner = 0.80x  bootstrap95 [0.64,0.92]  (gate3: CI excludes 1)
+  MODEL / tracker   = 392%   (gate4: >=80%)
+  ball forecast: 6310 decisions; mean predicted crossing-x 69px  (sanity: in [0,200])
+==================================================================
+  GATE2 beats-random FAIL | GATE3 beats-CV(CI>1) FAIL | GATE4 approaches-tracker PASS
+==================================================================

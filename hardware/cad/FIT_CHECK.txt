@@ -1,0 +1,20 @@
+ELECTRONICS / MECHANICS FIT CHECK (shared-tilt + dual-pan)
+cavity inner semi-axes X72 Y86 Z97 mm; eye baseline 62 mm; MG90S body [22.8, 12.6, 22.5]
+============================================================================
+  Pi 5 board                  [85 56 16]     zone=rear  fits=YES
+  AI HAT+ (stacked)           [65 57 16]     zone=rear  fits=YES
+  PCA9685 (rear standoffs)    [62 12 25]     zone=rear  fits=YES
+  Buck 5V/5A (rear standoffs) [43 12 21]     zone=rear  fits=YES
+  BNO085 IMU (forehead)       [26  6 23]     zone=rear  fits=YES
+  PAN servo L                 [22 12 22]     zone=rear  fits=YES
+  PAN servo R                 [22 12 22]     zone=rear  fits=YES
+  TILT servo (central)        [22 12 22]     zone=rear  fits=YES
+  Eyeball L                   [44 44 44]     zone=front fits=YES
+  Eyeball R                   [44 44 44]     zone=front fits=YES
+  Electronics tray            [86 68  4]     zone=rear  fits=YES
+----------------------------------------------------------------------------
+  Servo vs eyeball (sphere) + servo vs servo:
+    none — every servo clears both eyeballs and the other servos
+  eye-to-eye edge gap = 18 mm; socket clearance = 5 mm dia
+============================================================================
+VERDICT: cavity-fit=PASS   interference=PASS

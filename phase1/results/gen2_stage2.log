@@ -1,0 +1,15 @@
+stage2: 4610 train cases, 6000 held-out
+  step    0 | pred 1.020 | gate 3.210 | brk 18281
+  step  400 | pred 0.815 | gate 1.327 | brk 13129
+  step  800 | pred 0.863 | gate 1.341 | brk 11776
+  step 1200 | pred 0.893 | gate 1.578 | brk 6307
+  step 1600 | pred 0.846 | gate 1.422 | brk 4104
+  step 2000 | pred 0.826 | gate 1.276 | brk 3547
+  step 2400 | pred 0.846 | gate 1.381 | brk 3010
+==========================================================================
+GEN2 STAGE 2 — coupling on the residual field (6000 held-out, 148 present)
+  ENACT  present-bounce 0.59 (ref 0.79, bar ≥0.75)  ·  ghost 0.070 (ref 0.044, bar ≤0.06)
+  ROUTE  per-slot inj at present: s0=0.74 s1=0.75 s2=0.56 s3=0.56 s4=0.56  -> argmax slot 1 (ball=0)  ✗ MIS-ROUTED
+  MUTABLE break-loc R² -0.05 (ref 0.98, bar ≥0.95)
+  -> CHECK  (no region mask, no grid output, dense-residual read)
+==========================================================================

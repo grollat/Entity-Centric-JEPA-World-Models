@@ -1,0 +1,488 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{definition}{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\corr}{corr}
+\DeclareMathOperator{\Sample}{Sample}
+\DeclareMathOperator{\SSM}{SpatialSoftmax}
+
+% Figures live in phase1/figures/ ; pdflatex is run from the repo root.
+\graphicspath{{phase1/figures/}}
+
+\title{\textbf{Entity-Centric JEPA World Models by Scaffold Removal:\\
+A Formal Account of a Pixels-Only, Emergently-Routed Model}}
+\author{Hypertrail World Model --- working draft}
+\date{2026-06-14}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether an entity-centric joint-embedding predictive (JEPA) world model can bind objects,
+learn their \emph{interaction} dynamics, and---crucially---do so from \emph{pixels alone}, with no
+privileged structure on its inference path. Our method is a \emph{scaffold-removal ladder}: build a
+working model with training-only crutches (true-position seeding, a hand-specified field, a wired
+interaction), then delete each crutch and re-measure against pre-registered bars, treating every
+negative as a localization. On a custom deterministic Breakout with privileged ground truth (used for
+evaluation only), we give a formal architecture (\S\ref{sec:arch}), formal definitions of every
+measurement (\S\ref{sec:defs}), and quantitative results (\S\ref{sec:results}). We show: given a clean
+binding, the relational predictor learns bounces, beating constant velocity by $2.7$--$12\times$; a
+five-step decorrelation \emph{recipe} fixes an ``averaged-out fine interaction'' failure mode, with two
+composing instances; the binding crutch is removed by an appearance-free pixels-only seed that
+reproduces the seeded model at parity (rollout error $9.0$px, in a $16.5$px budget); the hand-specified
+field is replaced by a \emph{grid-free residual} certified by a \emph{slot-reliance} probe
+($35\times$); and the last named-entity constant is removed by a shared, field-gated coupling under
+which \emph{which entity interacts with the field emerges} (the ball drives $91\%$ of the
+\emph{functional} interaction). The result has no entity named anywhere on its inference path. Three
+honest negatives (aiming necessity, emergent focus, multi-step write fidelity) converge on one
+architecture-level limit, long-horizon precision, whose \emph{impact} we argue is
+task-structure-dependent. The measurement discipline---per-entity baselines, decode-vs-use,
+magnitude-vs-influence, and recognizing structurally-unmeasurable quantities---is itself a contribution.
+\end{abstract}
+
+\section{Introduction}
+A world model that represents a scene as \emph{entities} and predicts their \emph{interactions}
+promises compositional generalization a holistic pixel predictor lacks. The hard part is not building
+such a model \emph{with} help---true object positions, a hand-drawn interaction region---but showing the
+help is \emph{removable}: a model told where its objects are has not learned to perceive them. We
+organize the work as a \textbf{scaffold-removal ladder}: establish a working, scaffolded model, then
+climb rungs that each delete one privileged ingredient and re-measure. The target end state is a
+pixels-only model with no entity named on the inference path---the precondition for the real test of
+generality, porting the unchanged method to a new game (Phase~2, \S\ref{sec:phase2}).
+
+\noindent\textbf{Contributions.} (i) A formal entity-JEPA architecture and a decorrelation recipe for
+averaged-out fine interactions, with two composing instances. (ii) The removal of three central
+scaffolds---privileged binding, hand-specified field, wired routing---each gated against the seeded
+baseline. (iii) Two reusable instruments with formal definitions: a game-agnostic capability
+\emph{scorecard} and a \emph{slot-reliance} probe; plus methodological rules (decode-vs-use,
+magnitude-vs-influence, recognize-the-unmeasurable). (iv) An oracle-bounded localization of what blocks
+model-based control, with an argument that the limit is a cross-game concern.
+
+\section{Preliminaries and notation}
+\label{sec:prelim}
+The environment is a deterministic game with state $s_t$ and typed events; the agent observes only a
+stack of the last four grayscale frames $o_t \in \R^{4\times 84\times 84}$ and emits actions
+$a_t\in\mathcal{A}$. Privileged true state (entity positions/velocities, collision events) is available
+\emph{only} for evaluation and never enters any model input or training loss. The model maintains a set
+of $K$ \emph{entity slots} $z_t=(z_t^1,\dots,z_t^K)\in\R^{K\times d}$ ($K{=}5$, $d{=}32$); slots
+$1,2$ are dynamic (ball, paddle), slots $3$--$5$ static. Writing $\hat z$ for predicted slots and
+$z^\star$ for the encoder's slots on the realized next frame, the learning objective is latent
+prediction,
+\begin{equation}
+\mathcal{L}_{\text{pred}}=\E_t\,\norm{\hat z_{t+1}-\mathrm{sg}(z^\star_{t+1})}^2,
+\label{eq:pred}
+\end{equation}
+with $\mathrm{sg}$ the stop-gradient on the target slots. Frames are strided ($\Delta t{=}3$ ticks) so a
+four-frame stack spans real motion. We write $\Pi(\cdot)\in[-1,1]^2$ for normalized image coordinates
+and $e\in\{\text{ball},\text{paddle},\text{brick}\}$ for true entities.
+
+\section{Architecture}
+\label{sec:arch}
+The model is encoder $\to$ pixels-only seed $\to$ conditional binder $\to$ relational predictor, with a
+residual \emph{field} coupling injected into the slots (Fig.~\ref{fig:arch}).
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[
+  font=\scriptsize,>=Latex,node distance=5.5mm,
+  blk/.style={draw,rounded corners=2pt,minimum height=8mm,align=center,fill=blue!4,inner sep=2pt},
+  sc/.style={draw,rounded corners=2pt,minimum height=8mm,align=center,fill=gray!8,inner sep=2pt},
+  fl/.style={->,thick,gray!60!black}]
+\node[blk] (pix) {Pixels\\$o_t\in\R^{4\times84\times84}$};
+\node[blk,right=of pix] (enc) {Encoder $f_\theta$\\$\varphi^1{:}\,\text{RF }8$px\\$\varphi^3{:}\,\text{RF }36$px};
+\node[sc,below=7mm of enc] (seed) {Pixels-only seed\\(Transporter + motion)\\$p_t\in[-1,1]^{n\times2}$};
+\node[blk,right=of enc] (bind) {Conditional\\binder\\(pos-indexed read)};
+\node[blk,right=of bind] (slots) {Slots $z_t$\\$\R^{5\times32}$\\ball,paddle,$\times3$ static};
+\node[blk,right=of slots] (pred) {Relational\\predictor $P$\\(self-attn+MLP)};
+\node[blk,right=of pred] (out) {$\hat z_{t+1}$\\readout / MPC};
+\node[sc,below=7mm of slots,xshift=10mm] (field) {Residual field $\rho_t$\\(scene $-$ entities)};
+\node[sc,below=7mm of pred] (gate) {Gated coupling\\$f(z,r){-}f(z,\varnothing)$\\(shared, all slots)};
+\draw[fl] (pix)--(enc); \draw[fl] (enc)--(bind); \draw[fl] (seed)--(bind);
+\draw[fl] (bind)--(slots); \draw[fl] (slots)--(pred); \draw[fl] (pred)--(out);
+\draw[fl] (enc.south) |- (field.west); \draw[fl] (field)--(gate);
+\draw[fl] (gate.north) -- (pred.south);
+\draw[fl,dashed] (out.north) to[bend left=25] node[above]{rollout} (pred.north);
+\end{tikzpicture}
+\caption{Entity-JEPA inference pipeline. Grey = formerly-scaffolded blocks now pixels-derived/emergent
+(the seed, \S\ref{sec:rung1}; the residual field, \S\ref{sec:rung2}; the shared gated coupling,
+\S\ref{sec:rung3}). No block names an entity.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Encoder.} $f_\theta$ maps $o_t$ to convolutional maps; we tap a shallow map
+$\varphi^1\in\R^{32\times20\times20}$ (receptive field $8$px) and a deep map
+$\varphi^3\in\R^{64\times7\times7}$ (RF $36$px). Binding is governed by receptive field, not
+resolution: the median inter-entity spacing is $\approx 37$px, so $\varphi^3$ blends entities while
+$\varphi^1$ is separable.
+
+\paragraph{Pixels-only entity seed.} Unsupervised keypoints are obtained by spatial-softmax over a
+keypoint-head's maps, $\kappa = \SSM(h(o_t))\in[-1,1]^{N\times2}$ \cite{transporter}. Identity is
+assigned \emph{appearance-free} from a short window: the effector (paddle) is the keypoint whose
+horizontal motion correlates with the agent's actions, and the ball is the dominant mover among the
+rest,
+\begin{equation}
+n_{\text{pad}}=\argmax_n \big|\corr(\Delta\kappa_n^x,\,a)\big|,\qquad
+n_{\text{ball}}=\argmax_{n\neq n_{\text{pad}}}\ \E\,\norm{\Delta\kappa_n}.
+\label{eq:identity}
+\end{equation}
+Coordinates are calibrated to the binder's convention against a motion-blob track (pixels-only). The
+seed positions $p_t=(\kappa_{n_{\text{ball}}},\kappa_{n_{\text{pad}}})$ replace true positions.
+
+\paragraph{Conditional binder (position-indexed read).} Let $\Sample_3(\varphi,p)$ denote bilinear
+sampling of a $3\times3$ neighborhood of feature map $\varphi$ at position $p$ (flattened). Each slot is
+seeded at its position and reads \emph{locally}, with no cross-attention:
+\begin{equation}
+z_t^k \;=\; s^k \;+\; g_\psi\!\big(\,\Sample_3(\varphi^1,p_t^k)\ \Vert\ \Sample_3(\varphi^{\text{mot}},p_t^k)\,\big),
+\label{eq:bind}
+\end{equation}
+where $s^k$ is a learned per-slot seed embedding, $\varphi^{\text{mot}}$ a motion (frame-difference)
+map, $\Vert$ concatenation, and static slots use learned positions. Eq.~\eqref{eq:bind} yields clean
+one-slot-per-object specialization (\S\ref{sec:res-bind}).
+
+\paragraph{Relational predictor.} $P$ is a small transformer over the $K$ slots: $L$ blocks of
+multi-head self-attention plus a per-slot MLP, consuming a window of two slot-sets so velocity (the slot
+\emph{difference}) is available. The action embeds onto the effector slot only and coordination emerges
+through attention. The output is a zero-initialized residual,
+\begin{equation}
+\hat z_{t+1} \;=\; z_t \;+\; P\big([z_{t-1},z_t],\,a_t\big),\qquad P(\cdot)\!\mid_{\text{init}}=0 .
+\label{eq:pred-res}
+\end{equation}
+
+\paragraph{Field as residual + gated coupling.} Many-and-spatial entities (bricks) cannot be $K$
+object-slots (they tile space); they are a queried \emph{field}. We define the field as the
+\emph{residual scene}---the convolutional map with the entity neighborhoods explained away,
+\begin{equation}
+\rho_t \;=\; \varphi^1 \ominus \{p_t^k\}_{k\le n_{\text{dyn}}},
+\label{eq:residual}
+\end{equation}
+($\ominus$ = remove/complete entity neighborhoods). A \emph{shared} coupling reads $\rho_t$ locally at
+\emph{every} slot's own position and is gated to vanish on an empty read,
+\begin{equation}
+\mathrm{corr}_t^k \;=\; f_\omega\big(z_t^k,\,\Sample_3(\rho_t,p_t^k)\big)\;-\;f_\omega\big(z_t^k,\varnothing\big),
+\qquad z_t^k \leftarrow z_t^k + \mathrm{corr}_t^k,
+\label{eq:gate}
+\end{equation}
+with $f_\omega$ identical across slots (no slot named) and $\varnothing$ the zero/empty read so
+$\mathrm{corr}=0$ where no field structure is present (``no field $\Rightarrow$ no interaction''). The
+augmented slots feed Eq.~\eqref{eq:pred-res}; which slot is corrected is emergent (\S\ref{sec:rung3}).
+
+\section{Definitions of measurements}
+\label{sec:defs}
+Every claim is scored against a baseline; we define the instruments precisely.
+
+\begin{definition}[Specialization]\label{def:spec}
+For slot $k$ and entity $e$, let $R^2_{k\to e}$ be the coefficient of determination of a probe predicting
+$e$'s true position from $z^k$, on \emph{random-policy} data (the tracking policy makes
+$\corr(\text{ball},\text{paddle}){=}0.999$, a confound). Binding is clean iff the matrix
+$[R^2_{k\to e}]$ is diagonal: $R^2_{k\to e(k)}$ high, off-diagonals $\le\!0.1$.
+\end{definition}
+
+\begin{definition}[Slot-reliance]\label{def:reliance}
+Let $\hat z(z)$ be the prediction from intact slots and $\hat z(z_{\setminus})$ the prediction with the
+entity slots zeroed. The slot-reliance ratio is
+$\;\rho_{\text{slot}}=\E\norm{\hat z(z_{\setminus})-z^\star}\big/\E\norm{\hat z(z)-z^\star}.$
+$\rho_{\text{slot}}\!\gg\!1$ certifies the slots are load-bearing; $\rho_{\text{slot}}\!\approx\!1$ means
+the prediction bypasses the slots (the entity factorization is decorative).
+\end{definition}
+
+\begin{definition}[Functional routing influence]\label{def:influence}
+The functional influence of slot $k$'s field coupling is its committed effect on the prediction,
+$\;I_k=\E\norm{\,\hat z(z+\mathrm{corr}^k\!\cdot e_k)-\hat z(z)\,}$, in contrast to the
+\emph{magnitude} $M_k=\E\norm{\mathrm{corr}^k}$. Routing has emerged iff
+$\argmax_k I_k=\text{ball}$, regardless of $\argmax_k M_k$.
+\end{definition}
+
+\begin{definition}[Dissociation gate]\label{def:diss}
+On contact cases, $D_{\text{brick}}$ is the balanced accuracy of decoding cell occupancy from the field
+read, present-vs-empty \emph{at the same location} (defeating the spatial-partition shortcut), and
+$D_{\text{ent}}=R^2$ of decoding an entity's position from the field. A residual field passes iff
+$D_{\text{brick}}$ stays high while $D_{\text{ent}}$ collapses relative to the full features.
+\end{definition}
+
+\begin{definition}[Decode$\times$Use scorecard]\label{def:bfo}
+For each ontological element $u$, let $\textsc{dec}(u)\in[0,1]$ be a probe value normalized against a
+matched baseline (chance, or the structure's own absence), and let $\textsc{use}(u)$ be the magnitude of
+a counterfactual/ablation effect of $u$ on the predicted dynamics. The status of $u$ lies on a lattice
+over the two axes:
+\[
+\begin{array}{llll}
+\texttt{ENCODED+USED}&\textsc{dec}\!\gg\!\text{base}\,\wedge\,\textsc{use}\!>\!0 &
+\texttt{ENCODED (use-weak)}&\textsc{dec}\!\gg\!\text{base}\,\wedge\,\textsc{use}\!\approx\!0\\
+\texttt{USED (decode-weak)}&\textsc{dec}\!\approx\!\text{base}\,\wedge\,\textsc{use}\!>\!0 &
+\texttt{WEAK}&\textsc{dec}\!\gtrsim\!\text{base}\\
+\texttt{ABSENT}&\textsc{dec}\!\approx\!\text{base}\,\wedge\,\textsc{use}\!\approx\!0 &
+\texttt{N/A}&\text{constant in this game.}
+\end{array}
+\]
+The \texttt{USED (decode-weak)} cell is the converse of the decodability guard: a structure the dynamics
+demonstrably \emph{use} even though a linear probe of it is weak.
+\end{definition}
+
+\paragraph{The BFO scorecard.} We organize the element inventory $\{u\}$ by an upper ontology---Basic
+Formal Ontology~\cite{bfo}---so that ``what does the model represent and use'' is asked in
+game-independent terms. Five BFO categories instantiate per game: \emph{continuants} (persisting
+objects: ball, paddle, brick), \emph{qualities} (their dependent properties: position, velocity, shape),
+\emph{occurrents} (events that unfold: paddle/wall/brick collisions, life-loss), \emph{participations}
+(an object's role in an occurrent: ball-and-brick in a destruction), and \emph{roles} (a function an
+object bears: the paddle as \emph{effector}). The framework is a \emph{probe engine with zero game
+constants} paired with a \emph{declarative, eval-only specification} that lists the expected elements and
+\emph{how to read each from ground truth}; the spec is a yardstick, never a training signal. This
+separation is what makes the instrument portable: \textbf{cross-game evaluation is a one-line spec swap
+and a scorecard diff}---``is the same BFO inventory encoded\,+\,used in game 2?'' becomes a glance-level
+comparison rather than a pile of ad-hoc numbers, i.e.\ the falsifiable form of the generalization claim.
+
+\begin{definition}[Necessity]\label{def:nec}
+For a planning task with a discriminating band (reaction cannot succeed), the hit-rate is
+$h=\Pr(\text{chosen target achieved})$. Necessity of the world model requires $h_{\text{WM}}$ to exceed
+a reactive baseline $h_{\text{react}}$ by a Fisher exact test; an oracle planner rolling the true sim
+bounds the achievable $h$.
+\end{definition}
+
+\paragraph{Prechecks.} Before any long run we apply a model-light triad: an \emph{oracle} probe from true
+state (upper-bounds learnability, rules out a discontinuity), a \emph{coverage/confound} check (the
+variable varies; a classifier on confounding geometry is at chance), and a \emph{counterfactual} (does
+the frozen model's output depend on the variable).
+
+\section{The scaffold-removal ladder and the recipe}
+\label{sec:method}
+A working but heavily-scaffolded model (true-position seed, hand grid, wired ball$\to$field) is the base;
+rungs delete each crutch. A recurring failure---\emph{fine, offset-dependent interactions are averaged
+out}---is fixed on a frozen core by a five-step recipe: \textbf{(1) localize} with the triad;
+\textbf{(2) supply coverage} on the natural manifold (a behavior the policy never produced---sparse
+boards, a full-width strike---not synthetic states); \textbf{(3) condition} by reading the local variable
+at the entity and injecting it into the slot's predictor input; \textbf{(4) make it necessary} by
+decorrelating the variable from its confound until a geometry classifier is at chance (a property of the
+\emph{data}---an explicit gating loss \emph{hurt}, $0.53$ vs.\ $0.79$); \textbf{(5) freeze} the core and
+train only the masked module. Disjoint masks let modules compose by addition.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Binding is a receptive-field problem; dynamics are interactions}
+\label{sec:res-bind}
+Position decodability is not binding (a spatial partition decodes position for free); the unsupervised
+tiled binder collapses (within-slot std $0.002$). The position-indexed shallow read
+(Eq.~\ref{eq:bind}) gives the first clean diagonal (Def.~\ref{def:spec}): ball slot decodes ball $0.97$
+/ paddle $0.12$ (down from $0.86$ under cross-attention). Velocity is temporal ($0.15$ from one slot;
+$0.48$ from two, at the CNN ceiling $0.46$). On crutch-honest rollouts the predicted ball \emph{bends}
+at bounces, beating constant velocity on $7/8$ geometries by $2.7$--$12\times$
+(Fig.~\ref{fig:slots} shows the live slot code; \S\ref{sec:res-control} the rollouts).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.82\textwidth]{fig_slots.png}
+\caption{Live binding (slot-encoding GIF extract). Left: bound entities, with the pixels-only seed
+(hollow) and the slot decode (filled) coinciding on each object. Right: the slot code $z\in\R^{5\times32}$
+--- slots $0$--$1$ (ball, paddle) carry structured, changing values; slots $2$--$4$ are static context.}
+\label{fig:slots}
+\end{figure}
+
+\subsection{Rung 1 --- unsupervised binding (pixels-only seed)}
+\label{sec:rung1}
+Replacing true-position seeding with Eqs.~\eqref{eq:identity}--\eqref{eq:bind}, identity is $100\%$
+stable and every pre-registered bar passes: specialization $1.00/1.00$; the slot$\to$position readout
+retrains on the seed's own pseudo-labels at parity ($0.998{=}0.998$); the english offset is recoverable
+from decoded positions for free ($\corr 1.000$); closed-loop play clears $\sim$$12.5$ bricks/$1000$
+ticks. Crucially the bounce-rollout error under the \emph{real} seed is $9.0$px, inside the $16.5$px
+budget set by the seed-jitter robustness curve (Fig.~\ref{fig:budget}). An automated audit confirms the
+deployed inference path reads no true state.
+
+\begin{figure}[t]\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{fig_seed_budget.pdf}\caption{}\label{fig:budget}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{fig_dissociation.pdf}\caption{}\label{fig:diss}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{fig_slot_reliance.pdf}\caption{}\label{fig:reliance}\end{subfigure}
+\caption{(a) Rung 1: rollout error vs.\ seed error; the pixels-only seed ($3.0$px) achieves $9.0$px, in
+budget. (b) Rung 2 dissociation (Def.~\ref{def:diss}): occupancy survives in the residual ($0.998$ vs.\ a
+$0.56$ base-slot floor) while the paddle is removed ($0.87{\to}0.05$). (c) Slot-reliance
+(Def.~\ref{def:reliance}): zeroing the slots collapses the prediction ($35\times$), so the full-scene
+field keeps the slots load-bearing.}
+\end{figure}
+
+\subsection{Rung 2 --- the field as a grid-free residual}
+\label{sec:rung2}
+We replace the hand-specified $6{\times}8$ grid by the residual scene (Eq.~\ref{eq:residual}). A cheap
+dissociation gate certifies it (Fig.~\ref{fig:diss}): occupancy decodes at $0.998$ (vs.\ a $0.56$
+base-slot floor) while the paddle is removed ($0.87{\to}0.05$); an off-lattice control still reads $0.90$,
+so the construction is position-general. Whether to remove the entity by masking (which destroys the
+field at the contact point) or to keep the full scene was settled by the slot-reliance probe
+(Def.~\ref{def:reliance}, Fig.~\ref{fig:reliance}): the full-scene residual preserves factorization
+($35\times$ vs.\ $33\times$ masked) while removing the contact hole and improving the bounce ($0.91$ vs.\
+$0.88$). The entity$\to$environment \emph{write} is \emph{representable} (Fig.~\ref{fig:write}: erasure
+decodes $0.774$ via the $3\times3$ read; single-step head $R^2\,0.98$) but its multi-step rollout
+fidelity is entangled with the precision limit (\S\ref{sec:neg}) and deferred.
+
+\begin{figure}[t]\centering
+\begin{subfigure}{0.30\textwidth}\includegraphics[width=\linewidth]{fig_writeability.pdf}\caption{}\label{fig:write}\end{subfigure}\hfill
+\begin{subfigure}{0.36\textwidth}\includegraphics[width=\linewidth]{fig_routing.pdf}\caption{}\label{fig:routing}\end{subfigure}\hfill
+\begin{subfigure}{0.30\textwidth}\includegraphics[width=\linewidth]{fig_aiming.pdf}\caption{}\label{fig:aiming}\end{subfigure}
+\caption{(a) Write representability: erasure is decodable but below occupancy ($0.774$ vs.\ $0.998$), and
+the $3\times3$ read beats a single point---geometry carries bounce/erasure direction. (b) Rung 3
+emergent routing (Def.~\ref{def:influence}): by correction \emph{magnitude} the paddle dominates
+(misleading), but by \emph{functional} influence the ball drives $91\%$---magnitude is not influence.
+(c) Aiming necessity (Def.~\ref{def:nec}): the WM planner is indistinguishable from random while the
+oracle solves it---the entire gap is long-horizon precision.}
+\end{figure}
+
+\subsection{Rung 3 --- emergent field routing}
+\label{sec:rung3}
+The last named-entity constant is the wiring that reads the field at the ball and injects into the ball
+slot. The shared gated coupling (Eq.~\ref{eq:gate}) removes it: every slot reads at its own position
+through identical weights, and the gate forces $\mathrm{corr}{=}0$ on empty reads. Routing then emerges
+(Fig.~\ref{fig:routing}): the ball drives $91\%$ of the \emph{functional} field influence
+(Def.~\ref{def:influence}) with no regression (bounce $0.90$, ghost $0.053$, $\rho_{\text{slot}}{=}38$).
+The result corrected a multi-pass error: by magnitude $M_k$ the paddle's correction is largest
+($1.65$ vs.\ ball $0.72$) yet the predictor ignores it. With this rung \emph{no entity is named anywhere
+on the inference path}.
+
+\subsection{Capability scorecard}
+\label{sec:res-bfo}
+The decode$\times$use scorecard (Def.~\ref{def:bfo}, Fig.~\ref{fig:bfo}, Table~\ref{tab:bfo}) reads
+$6/13$ \texttt{encoded+used} ($11/13$ present) on the pixels-only de-scaffolded model. Continuants and
+positions are encoded \emph{and} used; the brick continuant scores via the explicit residual field
+(field-ablation $\Delta$dynamics $61\%$); velocity is encoded but use-weak; occurrents (bounce/break
+events) are readable with large lift ($5$--$17\times$ over base rate) but \emph{not enacted} by the
+smooth predictor (participant $\Delta\!\lesssim\!1$)---the precision/enactment ceiling, localized
+categorically; and the effector role is \texttt{USED (decode-weak)}, the action driving the paddle slot
+$4.1\times$ more than others under a counterfactual while a linear realizer-decode is stride-aliased.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{BFO category} & \textbf{element} & \textbf{status} & \textbf{reading} \\
+\midrule
+Continuant & ball & \texttt{ENC+USED} & self-decode $R^2\,1.00$ $\mid$ sep.\ own/other $17.9\times$ \\
+Continuant & paddle & \texttt{ENC+USED} & self-decode $R^2\,1.00$ $\mid$ sep.\ $5.9\times$ \\
+Continuant & brick & \texttt{ENC+USED} & occ.\ bal-acc $0.56$ $\mid$ field-ablation $\Delta$dyn.\ $61\%$ \\
+\midrule
+Quality & ball.position & \texttt{ENC+USED} & diag $R^2\,1.00$ $\mid$ use $1.00$ \\
+Quality & paddle.position & \texttt{ENC+USED} & diag $R^2\,1.00$ $\mid$ use $1.00$ \\
+Quality & ball.velocity & \texttt{ENC (weak)} & diag $R^2\,0.64$ $\mid$ use $\approx 0$ \\
+Quality & paddle.velocity & \texttt{WEAK} & diag $R^2\,0.32$ (stride-aliased) \\
+Quality & paddle.shape, brick.position & \texttt{N/A} & constant in Breakout \\
+\midrule
+Occurrent & paddle\_bounce & \texttt{ENC (weak)} & AP lift $5\times$ $\mid$ participant $\Delta\,0.8\times$ \\
+Occurrent & wall\_bounce & \texttt{ENC (weak)} & AP lift $15\times$ $\mid$ participant $\Delta\,1.0\times$ \\
+Occurrent & brick\_destroy & \texttt{ENC (weak)} & AP lift $17\times$ $\mid$ participant $\Delta\,0.5\times$ \\
+Occurrent & life\_lost & \texttt{ABSENT} & too rare to evaluate ($\approx 0$ positives) \\
+\midrule
+Participation & brick\_destroy : ball+brick & \texttt{ENC+USED} & loc.\ $R^2\,0.96$ $\mid$ ablation $\Delta$AP $0.12$ \\
+\midrule
+Role & effector ($=$paddle) & \texttt{USED (dec-weak)} & counterfactual $4.1\times$; decode stride-aliased \\
+\bottomrule
+\end{tabular}
+\caption{The Breakout BFO scorecard for the pixels-only de-scaffolded model ($6/13$ encoded+used,
+$11/13$ present). The same engine scores any game; only the (eval-only) specification changes. The
+occurrents row is the standing gap---events are \emph{readable, not enacted}---and is the same
+precision/enactment ceiling that bounds aiming (\S\ref{sec:res-control}).}
+\label{tab:bfo}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{fig_bfo.pdf}\caption{}\label{fig:bfo}\end{subfigure}\hfill
+\begin{subfigure}{0.50\textwidth}\includegraphics[width=\linewidth]{fig_rollout_strip.png}\caption{}\label{fig:rollout}\end{subfigure}
+\caption{(a) Capability scorecard, $6/13$ encoded+used. (b) The pixels-only model playing (GIF extract):
+predicted trajectory (cyan), predicted brick-clears (orange), aim crossing (white) overlaid on real play.}
+\end{figure}
+
+\subsection{Control, and an honest necessity bound}
+\label{sec:res-control}
+Keep-alive is reaction-solvable, so we test \emph{aiming} (route the ball to a chosen brick). At $n=84$
+the WM planner hits $0.05$, indistinguishable from a reactive baseline at $0.00$ (Fisher $p=0.12$),
+while an oracle-model planner solves $1.00$ (Fig.~\ref{fig:aiming}). The oracle decomposition is
+decisive: every component works and the entire gap is long-horizon precision ($\approx 12$px compounds
+to $\approx 50$px over the $\sim 22$-step shot). The model nonetheless plays competently
+(Fig.~\ref{fig:rollout}).
+
+\section{Honest negatives, and why they converge}
+\label{sec:neg}
+Three capabilities resisted, and the value is where they localize. \textbf{Aiming necessity}: the entire
+gap is long-horizon precision. \textbf{Emergent focus}: a learned attention replacing the hand-designed
+local read collapses to an averaging shortcut and never tracks the relevant cell, though position is
+decodable at $R^2\,1.00$ (a loss-landscape, not representational, failure)---and an
+\emph{unmeasurable-here} one, since a small sparse field provides no signal-to-noise pressure.
+\textbf{Write rollout fidelity}: across five probe designs the failure walked from masking to metric to a
+time-resolution mismatch, resolving to the same root---multi-step fidelity of a discrete event under a
+\emph{drifting} trajectory is the precision limit, since ``which brick'' is a distribution over
+candidates and any per-cell metric is confounded by drift, not write error. The convergence is the
+finding: aiming and the write bottom out on the same precision limit; focus on absent SNR. Precision is
+architecture-level, but its \emph{impact} is task-structure-dependent---worst-case for one-shot ballistic
+aiming, a closed-loop \emph{sample-efficiency} question where feedback exists, and irrelevant to reactive
+play (which re-observes each frame).
+
+\section{Methodological contributions}
+Beyond the triad: \textbf{(i) decode $\neq$ use}---decodable structure is scored with an ablation, not a
+probe alone; \textbf{(ii) the slot-reliance probe} (Def.~\ref{def:reliance})---a standing pass/fail that
+``the model is entity-centric, not decorated''; \textbf{(iii) magnitude $\neq$ influence}
+(Def.~\ref{def:influence})---routing measured by committed effect on the prediction, not correction
+magnitude; \textbf{(iv) recognize the unmeasurable}---when a quantity is gated by a shelved ceiling
+(precision) or absent pressure (SNR), name and defer rather than chase.
+
+\section{Phase 2 and beyond: the portability test}
+\label{sec:phase2}
+Phase~1 shows \emph{extensibility} on one game, the \emph{removal} of binding/field/routing scaffolds to
+a pixels-only model with no entity named, transferable principles, and an oracle-bounded localization. It
+does not yet claim a general world model. The real test is \emph{portability}, metric: how much of the
+core survives untouched. \textbf{Part A (done):} a single game-agnostic engine with a game-select front
+end, behind which a game is a plug-in conforming to a generic entity/field schema; Pong is added as a
+second game with a \emph{vertical} effector (stressing Eq.~\ref{eq:identity} and the english machinery on
+a new axis) and a tracking opponent, and the replay/determinism gate passes for both games. \textbf{Part
+B (in progress):} train the architecture on Pong and port the frozen pipeline---a portability ledger
+(target zero core edits), pixels-only seed identity including a non-action-driven opponent mover, binding
+at a new entity count, the predictor on new geometry plus opponent modeling, and a sharp check that the
+gated coupling goes \emph{inert} where there is no field ($\mathrm{corr}{=}0$ everywhere, by
+Eq.~\ref{eq:gate}). Notably the phase-1 rung-2 close-out (de-privileging the initial brick field) does
+not gate this port: it is field-specific, and Pong has no field, so the only un-closed scaffold is
+vacuous for Pong while the parts Pong exercises (seed, binder, predictor, gated coupling) are closed. The
+games then ascend a graded ladder, one new structural demand each. \emph{[Phase~2 Part-B results to
+follow.]}
+
+\section{Related work}
+Object-centric representations: Slot Attention~\cite{slotattn}; SAVi/SAVi++/STEVE~\cite{savi,saviplus,steve}
+(seed-then-maintain, which our rung-1 seed makes pixels-only); Transporter~\cite{transporter}
+(unsupervised keypoints). Relational/field dynamics: Interaction Networks~\cite{in}, Graph-Network
+simulators~\cite{gns}, Neural Relational Inference~\cite{nri} (learned interaction structure, our routing
+target). Self-supervised prediction: I-JEPA/V-JEPA~\cite{ijepa,vjepa}; C-SWM~\cite{cswm} (object-factored
+contrastive transitions). World models for control: Dreamer~\cite{dreamerv3}, IRIS~\cite{iris},
+Genie~\cite{genie}, MuZero~\cite{muzero}.
+
+\section{Conclusion}
+By removing scaffolds one rung at a time, an entity-centric JEPA goes from a model told where its objects
+are to one that binds, fields, and routes interactions from pixels with no entity named on its inference
+path, while learning interaction dynamics, acquiring an unseeded entity class and a control surface via
+one recipe, and composing them on a frozen core. The honest negatives converge on a single, localized
+precision limit that is a cross-game, feedback-structure concern. Whether the model is portable in fact
+is Phase~2.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{slotattn} Locatello et al. Object-Centric Learning with Slot Attention. NeurIPS 2020.
+\bibitem{savi} Kipf et al. Conditional Object-Centric Learning from Video (SAVi). ICLR 2022.
+\bibitem{saviplus} Elsayed et al. SAVi++. NeurIPS 2022.
+\bibitem{steve} Singh et al. Simple Unsupervised Object-Centric Learning for Complex Video (STEVE). 2022.
+\bibitem{transporter} Kulkarni et al. Unsupervised Learning of Object Keypoints for Perception and Control. NeurIPS 2019.
+\bibitem{bfo} Arp, Smith \& Spear. Building Ontologies with Basic Formal Ontology. MIT Press, 2015.
+\bibitem{in} Battaglia et al. Interaction Networks for Learning about Objects, Relations and Physics. NeurIPS 2016.
+\bibitem{gns} Sanchez-Gonzalez et al. Learning to Simulate Complex Physics with Graph Networks. ICML 2020.
+\bibitem{nri} Kipf et al. Neural Relational Inference for Interacting Systems. ICML 2018.
+\bibitem{cswm} Kipf et al. Contrastive Learning of Structured World Models. ICLR 2020.
+\bibitem{ijepa} Assran et al. Self-Supervised Learning from Images with a JEPA. CVPR 2023.
+\bibitem{vjepa} Bardes et al. V-JEPA: Video Joint-Embedding Predictive Architecture. 2024.
+\bibitem{dreamerv3} Hafner et al. Mastering Diverse Domains through World Models (DreamerV3). 2023.
+\bibitem{iris} Micheli et al. Transformers are Sample-Efficient World Models (IRIS). ICLR 2023.
+\bibitem{genie} Bruce et al. Genie: Generative Interactive Environments. ICML 2024.
+\bibitem{muzero} Schrittwieser et al. Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model. Nature 2020.
+\end{thebibliography}
+
+\end{document}

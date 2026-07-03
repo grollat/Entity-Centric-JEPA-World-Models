@@ -1,0 +1,26 @@
+
+>>> 3072 fixed-state counterfactuals tested <<<
+================================================================
+G1a action->paddle (3072 fixed-state counterfactuals; true travel 12px/step)
+================================================================
+(1) DIRECTION correctness (sign of paddle_pred - paddle_before):
+    LEFT : 100.0% correct direction   (mean Δ -2.9px)
+    STAY : 100.0% ~unchanged (|Δ| < 6px)
+    RIGHT:  99.8% correct direction   (mean Δ +3.9px)
+(2) DISCRIMINABILITY  RIGHT_pred - LEFT_pred from identical state (true travel = 24px):
+    distribution px:  min 3.8  p10 5.4  p25 6.2  median 6.9  p75 7.7  p90 8.2  max 8.9
+    RIGHT > LEFT (separated, right sign): 100.0%   separated > 2px: 100.0%   >= full travel: 0.0%
+(3) MAGNITUDE |paddle_pred - paddle_true| px per action (mean / median / p90):
+    LEFT :   8.7 /   8.8 /  12.5
+    STAY :   1.6 /   0.1 /   4.1
+    RIGHT:   7.6 /   7.6 /  11.6
+(4) BY REGION — RIGHT>LEFT direction-correct % and mean separation:
+    center (free)      n=2647  RIGHT>LEFT 100.0%  sep 7.1px
+    near-wall (clamps) n= 425  RIGHT>LEFT 100.0%  sep 5.7px
+================================================================
+VERDICT: action channel WORKS — direction 100%, clusters separated & correctly ordered.
+         MAGNITUDE ATTENUATED to 29% of true (6.9 vs 24px)
+         — a precision refinement (likely the strided action under-determining the 3-tick
+         paddle move), NOT a wiring break. Direction is the property control needs.
+================================================================
+saved results/g1a_action_paddle.png

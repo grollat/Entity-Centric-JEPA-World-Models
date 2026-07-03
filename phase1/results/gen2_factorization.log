@@ -1,0 +1,8 @@
+field-factorization: 4610 train, 6000 held-out
+============================================================================================
+GEN2 FIELD FACTORIZATION — two-axis gate (capability × slot-reliance)
+  slot-reliance baseline (mask) = 33.52  (err_slots0 84px / err_intact 3px)
+  variant             present-bounce   ghost  write-R²  slot-reliance     verdict
+  baseline(mask)                0.88   0.047     -0.00        33.52×   PASS BOTH
+  V3(full,no-mask)              0.91   0.045      0.00        35.10×   PASS BOTH
+============================================================================================

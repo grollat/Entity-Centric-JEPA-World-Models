@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{\textbf{Entity-Centric JEPA World Models on a Custom Breakout:\\
+Compositional Dynamics, a Decorrelation Recipe, and an Honest Necessity Bound}}
+\author{Hypertrail World Model --- working draft}
+\date{2026-06-11}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether an entity-centric joint-embedding predictive (JEPA) world model can learn,
+\emph{compose}, and \emph{use} the dynamics of a simple game. On a custom, deterministic Breakout
+built specifically to expose privileged ground truth for evaluation, we report four things. (1) Given
+a clean object binding, a relational latent predictor learns genuine \emph{interaction} dynamics
+(bounces), beating a constant-velocity baseline by $2.7$--$12\times$ across bounce geometries. (2) We
+isolate a recurring failure mode --- \emph{fine, offset-dependent interactions are averaged out} --- and
+give a five-step recipe (localize, cover, condition, make-necessary, freeze) that fixes it on a frozen
+dynamics core. (3) The recipe transfers across two structurally different interactions --- an unseeded
+entity class (bricks; occupancy-dependent collision) and a fine control surface (paddle ``english'';
+contact-offset $\rightarrow$ outgoing angle) --- and the resulting capabilities \emph{compose} as
+masked, frozen-core modules. (4) On a planning task (aiming at a chosen brick), we report an
+\emph{honest negative}: at a robust sample size the world-model planner is statistically
+indistinguishable from a reactive baseline, and an oracle decomposition localizes the entire gap to
+long-horizon trajectory precision. We argue this precision limit is architecture-level but its
+\emph{impact on control is task-structure-dependent}, and we lay out the scaffold-removal program
+toward cross-game generalization. Throughout, the methodology --- per-entity measurement against
+baselines, negative results read as localizations, cheap prechecks before long runs, and judging
+distributions rather than means --- is itself a contribution.
+\end{abstract}
+
+\section{Introduction}
+A world model that represents a scene as \emph{entities} and predicts their \emph{interactions}
+promises compositional generalization that a holistic pixel predictor lacks. We test this concretely
+on a single, fully-instrumented game and ask a sequence of falsifiable questions: does the model bind
+objects; does it learn interaction (not just linear) dynamics; can it acquire the dynamics of entities
+it was never told about; do those capabilities compose; and is the model \emph{good enough to be
+necessary} for a task a reactive agent cannot do?
+
+Our contributions are: (i) a decorrelation \emph{recipe} for learning averaged-out fine interactions,
+with two within-game instances and a clean compositional structure; (ii) a precise, oracle-bounded
+\emph{localization} of what currently blocks model-based control (long-horizon slot precision); and
+(iii) a methodology for measuring entity world models that repeatedly converted flattering aggregates
+into honest conclusions.
+
+\section{Environment and architecture}
+
+\subsection{A custom Breakout as a data engine}
+We built a deterministic, pure-numpy Breakout (swept collision, angle-on-paddle reflection, brick
+grid, lives, typed events; $13/13$ physics and determinism tests pass). The reason to avoid a stock
+emulator is evaluation: the custom sim exposes \emph{exact} privileged state (ball/paddle/brick
+positions and velocities, collision events) used \emph{only} for probing and scoring, never for
+training. Episodes are stored as tiny seed-plus-action-trace records and replayed deterministically,
+which makes the sim a configurable data engine (entity counts, board layouts, policies). Data comes
+from an expert tracking policy and a random policy; specialization is always judged on the
+\emph{random} policy because expert play makes ball and paddle positions almost perfectly correlated
+(corr $0.999$ vs.\ $0.154$ random), a confound that would otherwise inflate every binding metric.
+
+\subsection{Entity-JEPA}
+The model has three parts.
+
+\paragraph{Encoder.} A convolutional encoder maps a $4$-frame $84{\times}84$ grayscale stack to a
+feature map; the $4$-frame window makes velocity recoverable from the representation.
+
+\paragraph{Conditional slot binding.} Dynamic slots (ball, paddle) are seeded at given positions and
+read by \emph{position-indexed bilinear sampling}: each slot samples a shallow conv layer (small
+receptive field) for local appearance and a deep conv layer for content, at its seeded location, with
+\emph{no} cross-attention. The crucial finding is that binding is governed by \emph{receptive field},
+not resolution: the deep layer's RF ($\approx 36$px) exceeds the median inter-entity spacing
+($\approx 37$px) and blends ball with paddle, whereas the shallow layer's RF ($8$px) is separable.
+The position-indexed shallow read yields the project's first clean one-slot-per-object specialization
+(Section~\ref{sec:binding}). Static, many-and-spatial entities (bricks) are \emph{not} slots: they are
+a queried occupancy \emph{field}.
+
+\paragraph{Relational predictor.} A small transformer over the $K$ slots (self-attention plus a
+per-slot MLP) predicts the next slot-set from a window of $\geq 2$ past slot-sets (so velocity, which
+lives in the slot \emph{difference}, is available). The action is attached to the effector (paddle)
+slot only; coordination with other entities emerges through the relational attention. The output
+projection is zero-initialized so the predictor starts at identity.
+
+\paragraph{Frozen-core conditioning modules.} New interactions are added as small modules that read a
+local interaction variable and inject it into an entity slot's predictor \emph{input}, \emph{masked}
+to the interaction's spatial region, on top of a \emph{frozen} core. Because the masks are disjoint,
+these modules compose by addition without retraining the core (Section~\ref{sec:compose}).
+
+\section{Methodology}
+The discipline that produced every result: measure \emph{per entity}, never pooled; score every number
+against a baseline (constant velocity, an identity predictor, or an oracle); read each negative result
+as a \emph{localization} of the next bottleneck; gate long runs behind cheap controlled prechecks;
+and judge \emph{distributions}, not means. For diagnosing a suspected averaged interaction we use a
+three-probe triad, all model-light and run \emph{before} any long training:
+\begin{enumerate}[itemsep=1pt,topsep=2pt]
+  \item \textbf{Oracle} --- fit a linear probe from the \emph{true} state (including the candidate
+  variable) to the true outcome; this upper-bounds learnability and rules out a discontinuity.
+  \item \textbf{Coverage/confound} --- check that the variable actually varies in the data and that a
+  classifier on \emph{confounding} geometry cannot predict the outcome on a balanced sample
+  (AUC $\approx 0.5$).
+  \item \textbf{Counterfactual} --- run the current (frozen) model and test whether its prediction
+  \emph{depends} on the variable at all (correlation for a continuous variable, an intervention/toggle
+  for a field).
+\end{enumerate}
+This triad repeatedly localized a gap (and occasionally saved a multi-hour build) before commitment.
+
+\section{Results}
+
+\subsection{Binding is a receptive-field problem}
+\label{sec:binding}
+Position decodability is \emph{not} evidence of binding: a spatial partition decodes position for free.
+Judged correctly --- by per-slot decoding on decorrelated data --- the unsupervised tiled binder
+collapses (within-slot std $0.002$; a constant-attention fixed point that variance regularization
+provably cannot escape). Seeding slots and reading them with the shallow, position-indexed conv
+produces the first clean diagonal: on random-policy data the ball slot decodes the ball at $0.97$ and
+the paddle at $0.12$ (down from $0.86$ under cross-attention smearing). Velocity is confirmed to be a
+\emph{temporal} quantity --- $\approx 0.15$ from a single slot but $0.48$ from two consecutive
+slot-sets, at the CNN ceiling ($0.46$).
+
+\subsection{Given binding, the predictor learns interactions, not lines}
+On crutch-honest rollouts (seed two frames, then predict with no future frames), the predicted ball
+\emph{bends} at a bounce and beats a constant-velocity extrapolator on $7/8$ (collision-type, reversed-axis)
+geometries by $2.7$--$12\times$ across $80$ bounce windows; the advantage holds through two bounces
+(pred/cv ratio $0.69$ at one bounce, $0.52$ at two). The limiter is not bounce handling but
+\emph{straight-segment drift}: on zero-bounce steps the predicted-slot velocity is imprecise (worse
+than constant velocity), and it compounds under autoregression. A sub-thread of loss and
+parameterization levers (motion-content read, explicit second-order integration, a direct-velocity
+head, whitened-increment matching) each failed or proved orthogonal; the drift lives in the
+\emph{predicted} slots under free rollout, not in the encoder, and we shelved it under the pivot
+``measure against the task, not the oracle.''
+
+\subsection{The averaged-interaction failure mode and the recipe}
+Three times we found the same shape: an interaction whose outcome depends on a fine, continuous offset
+is collapsed to its \emph{average} over that offset. (1) predicted-slot velocity precision; (2)
+\emph{brick collision} --- a frozen-core additive residual learns an occupancy-\emph{averaged} bounce
+and even the wrong sign at the natural $2.8\%$ collision rate; (3) \emph{paddle english} --- the model
+predicts $\sim$straight-up regardless of where the ball strikes the paddle (held-set corr $-0.24$),
+because expert play keeps the ball centered ($1\%$ edge hits). The common cause is a confound of
+coverage, not a lack of capacity. The fix, on a frozen core, is a five-step recipe:
+\begin{enumerate}[label=\textbf{(\arabic*)},itemsep=2pt,topsep=2pt]
+  \item \textbf{Localize} with the oracle / coverage-confound / counterfactual triad.
+  \item \textbf{Supply coverage} on the natural observation manifold --- a \emph{behavior} the
+  collection policy never produced (legal sparse boards played out naturally; a policy that strikes
+  the ball across the full paddle width), \emph{not} synthetic or forked states.
+  \item \textbf{Condition} the prediction: read the local variable at the entity and inject it into the
+  entity-slot predictor input, masked to the region; the relational attention routes it.
+  \item \textbf{Make it necessary} by decorrelating the variable from its confound in the data until a
+  geometry classifier is at chance (certified directly), so the loss \emph{cannot} be minimized
+  without reading it. Notably this is a property of the \emph{data}, not a loss term: an explicit
+  hand-coded gating loss \emph{hurt} ($0.53$ with vs.\ $0.79$ without), because it over-constrains and
+  encodes the answer.
+  \item \textbf{Freeze} the core and train only the masked module; the capability is added, not
+  retrained in.
+\end{enumerate}
+
+\subsection{Two instances, and composition}
+\label{sec:compose}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{Bricks (unseeded entity)} & \textbf{English (control surface)} \\
+\midrule
+Interaction        & occupancy $\rightarrow$ bounce       & contact offset $\rightarrow$ outgoing angle \\
+Representation     & queried occupancy \emph{field}       & already latent in the paddle slot \\
+Confound (coverage)& dense board shields lower rows;      & tracking centers the ball \\
+                   & geometry $\Leftrightarrow$ occupancy & ($1\%$ edge hits) \\
+Coverage fix       & legal sparse boards, natural play    & full-width-strike policy \\
+Oracle (learnable) & occupancy $\rightarrow$ reversal AUC $1.00$ & offset $\rightarrow v_x$ corr $0.999$ \\
+Decorrelation cert.& AUC $0.496$ (target-cell only cue)   & full-width offset, edge-populated \\
+One-step result    & $0.26 \rightarrow 0.81$ (recovers $78\%$ of   & corr $-0.24 \rightarrow +0.97$ \\
+                   & the collisions the pixel model misses)& (holds at the edge quartile) \\
+Rollout (decisive) & traj.\ $11.9$px $< 18.5$px catch tol & --- \\
+\bottomrule
+\end{tabular}
+\caption{The recipe on two structurally different interactions. English was easier ($0.97$ vs.\ $0.79$):
+the offset was already encoded in the paddle slot and needed only coverage and conditioning. The brick
+capability is validated at the \emph{rollout} level --- the field-conditioned, mutable model tracks the
+true post-bounce trajectory within the paddle's catch tolerance, and present-vs-absent rollouts diverge
+causally. The one-step rate ($0.79$) is a slot-precision ceiling (the oracle reaches $1.00$), not a loss
+or architecture failure.}
+\end{table}
+
+\noindent A prior attempt (input-injection with a light joint fine-tune on collision-enriched data)
+\emph{failed} --- present-cell bounce $0.39$ below empty-cell ghost $0.48$ --- but the cause was a
+\emph{confound} (geometry $\Leftrightarrow$ occupancy in the enriched set), not the coupling form: the
+predictor solved the loss through geometry and left the occupancy input inert. Decorrelation, not a new
+architecture, fixed it. Finally, the brick and english modules are masked to disjoint regions and share
+the frozen core, so they \emph{compose} by addition (a composition no-regression check passes), giving
+an aiming-capable model assembled without retraining.
+
+\subsection{Control, and an honest necessity bound}
+Necessity is not prediction accuracy. A keep-alive (don't-drop-the-ball) task is \emph{reaction-solvable}
+--- a constant-velocity controller re-bases after each bounce --- so a competent predictor is not
+\emph{required}. We therefore test \emph{aiming}: route the ball, via the paddle english and a bounce,
+to break a \emph{chosen} brick, which a reactive agent provably cannot target. The planner is an MPC
+that rolls the composed model forward over candidate paddle offsets and scores the predicted break of
+the target, using the model's \emph{internal} mutable brick field (never the true grid).
+
+The result is a clean negative. At $n=84$ targets, the world-model planner hits $0.05$, statistically
+indistinguishable from a reactive baseline at $0.00$ (Fisher $p=0.12$); an oracle-model planner (the
+same MPC rolling the \emph{true} sim) solves $1.00$. An earlier thin read ($0.12$ at $n=26$) was
+small-sample noise that the robust run reversed --- caught before any writeup. The oracle decomposition
+is decisive: the task is solvable and the band is discriminating, every component (english $0.97$, the
+brick rollout, composition) works, and the \emph{entire} gap is long-horizon trajectory precision
+($\approx 12$px over a few steps compounds to $\approx 50$px over the $\sim 22$-step routed shot), so
+the planner ranks offsets near-randomly. The pivot it vindicates is real: the \emph{task} now sets the
+precision bar (a routed path accurate to $\approx 1$ brick cell over $\sim 20$ steps).
+
+\section{Discussion}
+\paragraph{What generalizes.} The transferable objects are the \emph{recipe}, the
+\emph{field-vs-slots} choice for many-and-spatial entities, \emph{local} conditioning of dynamics, and
+\emph{frozen-core composition}. None are Breakout-specific. The recipe's two instances --- an unseeded
+entity and a control surface, the second easier --- are the first evidence that the method generalizes
+across interaction \emph{types}.
+\paragraph{The precision limit.} Long-horizon slot precision is architecture-level (predicted-slot
+velocity rot under autoregression). But its \emph{impact on control} is task-structure-dependent.
+Breakout aiming is the worst case: a one-shot ballistic shot at a single-use target with no feedback.
+In a feedback-affording task (e.g.\ shooting a moving opponent), the same imprecision becomes a
+\emph{closed-loop} calibration problem --- the model supplies the correction direction (its error is in
+magnitude, not sign), trial-and-error supplies the magnitude --- which turns ``how good is the model''
+into a \emph{sample-efficiency} question.
+\paragraph{Scope.} On one deterministic game we have shown \emph{extensibility} (seeded point-entities
+$\rightarrow$ a learned field entity $\rightarrow$ a control surface, all on a fixed core) plus
+transferable principles, and an oracle-bounded localization of what control still needs. We do not
+claim a general world model; the path to that claim is removing the Breakout-specific scaffolds
+(true-position seeding, hard-coded geometry, privileged eval) and re-running on progressively more
+complex games.
+
+\section{Related work}
+Object-centric representations: Slot Attention discovers slots unsupervised, and SAVi/SAVi++/STEVE
+condition slots on a first-frame cue (e.g.\ motion) and track them --- the seed-then-maintain paradigm
+our scaffold mirrors and aims to make unsupervised. Relational and field dynamics: Interaction Networks
+and Graph-Network simulators learn local message passing over entities/particles, and Neural Relational
+Inference infers \emph{which} entities interact. Self-supervised prediction: I-JEPA/V-JEPA are the
+latent-predictive family; C-SWM learns object-factored transitions with a contrastive objective (a
+principled, sign-agnostic alternative to a hand-coded gating loss). World models for control: Dreamer
+(stochastic latent, RSSM), IRIS (transformer over tokens), Genie (action-controllable from video), and
+MuZero (a learned model for planning) are the cross-domain targets against which a general entity world
+model would ultimately be measured.
+
+\section{Conclusion and future work}
+An entity-centric JEPA learns interaction dynamics, acquires the dynamics of an unseeded entity class
+and a fine control surface via one decorrelation recipe, and composes these on a frozen core --- while
+an oracle proves that the only thing between it and model-based aiming is long-horizon precision. Our
+immediate next step is the keystone of generalization: replace the true-position seed with
+\emph{unsupervised} motion-based binding, gated to match the seeded baseline on decorrelated data. From
+there the program is a graded ladder of games --- each adding exactly one new structural demand (an
+opponent agent; a moving, spawning entity field; topology; long-horizon credit) --- with the recipe and
+the per-entity, baseline-anchored methodology held constant, and precision revisited where the task's
+feedback structure makes it a sample-efficiency question rather than a wall.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{slotattn} Locatello et al. Object-Centric Learning with Slot Attention. NeurIPS 2020.
+\bibitem{savi} Kipf et al. Conditional Object-Centric Learning from Video (SAVi). ICLR 2022.
+\bibitem{saviplus} Elsayed et al. SAVi++. NeurIPS 2022.
+\bibitem{steve} Singh et al. Simple Unsupervised Object-Centric Learning for Complex Video (STEVE). 2022.
+\bibitem{in} Battaglia et al. Interaction Networks for Learning about Objects, Relations and Physics. NeurIPS 2016.
+\bibitem{gns} Sanchez-Gonzalez et al. Learning to Simulate Complex Physics with Graph Networks. ICML 2020.
+\bibitem{nri} Kipf et al. Neural Relational Inference for Interacting Systems. ICML 2018.
+\bibitem{cswm} Kipf et al. Contrastive Learning of Structured World Models. ICLR 2020.
+\bibitem{ijepa} Assran et al. Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture. CVPR 2023.
+\bibitem{vjepa} Bardes et al. V-JEPA: Video Joint-Embedding Predictive Architecture. 2024.
+\bibitem{dreamerv3} Hafner et al. Mastering Diverse Domains through World Models (DreamerV3). 2023.
+\bibitem{iris} Micheli et al. Transformers are Sample-Efficient World Models (IRIS). ICLR 2023.
+\bibitem{genie} Bruce et al. Genie: Generative Interactive Environments. ICML 2024.
+\bibitem{muzero} Schrittwieser et al. Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model (MuZero). Nature 2020.
+\end{thebibliography}
+
+\end{document}

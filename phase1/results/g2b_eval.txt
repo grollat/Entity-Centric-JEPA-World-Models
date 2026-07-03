@@ -1,0 +1,10 @@
+================================================================
+GATE 2 no-regression: bounce-correction ‖·‖  in-region 0.010  OUT-region 0.0000  (out should be ~0 -> core preserved)
+   PASS — out-of-region correction is 0.0% of in-region
+GATE 3 brick_hit (from dense occupancy): prec 0.27 recall 0.63 F1 0.38  (B-light ceiling 0.38; target >=0.6)
+   FAIL
+GATE 4 counterfactual collision (4231 descending-ball cases):
+   predicted Δy/step  brick PRESENT +3.34  vs  GAP +1.54   (present should be < gap: bounce up vs continue down)
+   field gates the bounce: PRESENT more upward than GAP by -1.80px/step  frac(present<gap) 36%
+   FAIL — the occupancy field does NOT drive the bounce
+================================================================

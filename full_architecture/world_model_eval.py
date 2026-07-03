@@ -1,0 +1,144 @@
+"""
+FA — the ONE world-model BFO eval, config-driven. Continuant decode (position from the bound latent), slot-std
+(collapse check), rollout-vs-CV (overall + at junction turns for maze games), effector agency. Writes
+BFO_SCORECARD_<game>.md. Same code every game (only config differs).
+"""
+from __future__ import annotations
+import os, sys
+import numpy as np
+import torch
+from sklearn.linear_model import Ridge, LinearRegression
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_model as WM
+import config as C
+import portability.combat_orientation_state as cos
+from sim.core import UP, DOWN, LEFT, RIGHT
+
+dev = cos.get_device(); HERE = os.path.dirname(os.path.abspath(__file__)); ROLL = 4
+
+
+def _load(game):
+    """Rebuild the world model for `game` and load its trained weights `wm_<game>.pt` in eval mode."""
+    m = WM._model(game, dev); m.load_state_dict(torch.load(WM.CKPT(game), map_location=dev)["model"]); m.eval(); return m
+
+
+@torch.no_grad()
+def _bind_episode(game, m, f, pos, pres, ori):
+    """Bind every frame of an episode into slot latents `Z` (T, ns, 32) using the SAME full bind as training
+    (`WM._bind_field`: M1 read + M2 orientation + field coupling). Frames before STACK are left zero (no history)."""
+    T = len(f); ns = C.NS[game]; Z = np.zeros((T, ns, 32), np.float32)   # f = (T,4,84,84) M1 channels (already ~[0,1])
+    for t in range(WM.STACK, T):
+        obs_t = torch.from_numpy(f[t].astype(np.float32)[None]).to(dev)  # (1,4,84,84) M1 at frame t
+        p_t = torch.from_numpy(pos[t][None]).float().to(dev)
+        pr_t = torch.from_numpy(pres[t][None]).float().to(dev)
+        o_t = torch.from_numpy(ori[t][None]).float().to(dev)
+        Z[t] = WM._bind_field(m, obs_t, p_t, o_t, pr_t)[0].cpu().numpy()  # same FULL bind as training (M1+M2+field)
+    return Z
+
+
+def _px(posn):
+    """Convert normalized [-1,1] positions to 84-px pixel coordinates (same convention as the binder's grid_sample)."""
+    return np.stack([(posn[..., 0] + 1) / 2 * 84, (posn[..., 1] + 1) / 2 * 84], -1)
+
+
+@torch.no_grad()
+def run(game, n_train=24, n_test=24, base=60000):
+    """Run the full BFO scorecard for `game`: fit a continuant readout (position ← bound latent) on train episodes,
+    then on held-out test episodes measure continuant R² (effector/movers), slot-std (collapse), rollout-vs-CV
+    (overall + @junction), and effector agency. Gates honestly on dynamics + agency and writes BFO_SCORECARD_<game>.md."""
+    m = _load(game); ns = C.NS[game]
+    def gen(n, b):
+        """Generate `n` eval episodes from seed base `b`, each with its bound-latent trajectory Z (long enough for the rollout)."""
+        out = []
+        for ep in range(n):
+            f, pos, pres, a, ori = WM.episode(game, b + ep)
+            if len(f) < WM.STACK + (ROLL + 2) * WM.STRIDE + 2:
+                continue
+            out.append(dict(f=f, pos=pos, pres=pres, a=a, Z=_bind_episode(game, m, f, pos, pres, ori)))
+        return out
+    tr, te = gen(n_train, base), gen(n_test, base + 5000)
+    Xs, Ys, stds = [], [], []
+    for e in tr:
+        px = _px(e["pos"])
+        for t in range(WM.STACK, len(e["f"])):
+            for s in range(ns):
+                if e["pres"][t][s]:
+                    Xs.append(e["Z"][t][s]); Ys.append(px[t][s])
+    Xs = np.array(Xs); R = Ridge(10.0).fit(Xs, np.array(Ys)); slot_std = float(Xs.std(0).mean())
+    # continuant per role: effector(0) vs movers(1..)
+    role = {"effector": [0], "movers": list(range(1, ns))}; cont = {}
+    for nm, slots in role.items():
+        P, T_ = [], []
+        for e in te:
+            px = _px(e["pos"])
+            for t in range(WM.STACK, len(e["f"])):
+                for s in slots:
+                    if e["pres"][t][s]:
+                        P.append(R.predict(e["Z"][t][s][None])[0]); T_.append(px[t][s])
+        P, T_ = np.array(P), np.array(T_); err = float(np.hypot(*(P - T_).T).mean())
+        ssq = ((T_ - T_.mean(0)) ** 2).sum(); r2 = float(1 - ((P - T_) ** 2).sum() / ssq) if ssq > 1e-6 else float("nan")
+        cont[nm] = (err, r2, len(P))
+    # rollout-vs-CV (overall + junction turns), on the effector + movers
+    em, ec, emt, ect = [], [], [], []
+    for e in te:
+        Z, pos, pres, a = e["Z"], e["pos"], e["pres"], e["a"]; px = _px(pos); T = len(e["f"])
+        for t in range(WM.STACK + WM.STRIDE, T - ROLL * WM.STRIDE, WM.STRIDE):
+            win = [torch.from_numpy(Z[t - WM.STRIDE][None]).float().to(dev), torch.from_numpy(Z[t][None]).float().to(dev)]
+            prm = torch.from_numpy(pres[t][None]).float().to(dev)
+            for i in range(ROLL):
+                ai = torch.tensor([int(a[min(t + i * WM.STRIDE, len(a) - 1)])]).to(dev)
+                win = [win[1], win[-1] + m.predictor(torch.stack(win, 1), ai, present=prm)[0]]
+            pred = R.predict(win[-1][0].cpu().numpy()); tf = t + ROLL * WM.STRIDE
+            cv = px[t] + (px[t] - px[t - WM.STRIDE]) * ROLL
+            for s in range(ns):
+                if not (pres[t][s] and pres[tf][s]):
+                    continue
+                d0 = px[t][s] - px[t - WM.STRIDE][s]; dt = px[tf][s] - px[t][s]; n0, nt = np.hypot(*d0), np.hypot(*dt)
+                turn = n0 > 1 and nt > 1 and abs(d0[0] * dt[1] - d0[1] * dt[0]) / (n0 * nt) > 0.4
+                a_e = float(np.hypot(*(pred[s] - px[tf][s]))); a_c = float(np.hypot(*(cv[s] - px[tf][s])))
+                em.append(a_e); ec.append(a_c)
+                if turn:
+                    emt.append(a_e); ect.append(a_c)
+    # effector agency: action -> effector displacement (both axes)
+    X, Y = [], []
+    for e in te:
+        px = _px(e["pos"]); a = e["a"]
+        for t in range(WM.STRIDE, len(e["f"]) - 1):
+            X.append([a[t] == d for d in (UP, DOWN, LEFT, RIGHT)]); Y.append(px[t + 1][0] - px[t][0])
+    eff = float(LinearRegression().fit(np.array(X, float), np.array(Y, float)).score(np.array(X, float), np.array(Y, float)))
+
+    def med(x):
+        return float(np.median(x)) if x else float("nan")
+    # HONEST multi-criteria gate (FA.2 audit): continuant R² is a clean-BG ceiling → NOT sufficient. The
+    # DISCRIMINATING dynamics test is rollout-vs-CV: overall CV is near-oracle on smooth frames (movers coast), so
+    # the model's win must show AT JUNCTIONS (direction changes) — gate there. Also gate effector AGENCY (weak on
+    # rotation-dominated effectors, e.g. Combat, which act on Δθ not Δposition — reported, not hidden).
+    g_cont = cont["effector"][1] > 0.5 and cont["movers"][1] > 0.3
+    g_std = slot_std > 0.15
+    g_junc = (len(emt) > 20) and (med(emt) < med(ect))        # model beats constant-velocity at direction changes
+    g_agency = eff > 0.3
+    g_all = g_cont and g_std and g_junc                        # agency reported+flagged, not a hard fail (rotation games)
+    ck = lambda b: "✓" if b else "✗"
+    L = [f"# BFO SCORECARD — {game}  (FA unified world model wm_{game}.pt · M1+M2+field, magno-weighted recon)", "",
+         f"slot-std {slot_std:.2f} ({'HEALTHY' if g_std else 'COLLAPSED'} {ck(g_std)} — was 0.067 on the forked model)", "",
+         "## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a",
+         "clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed."]
+    for nm in ("effector", "movers"):
+        err, r2, n = cont[nm]; L.append(f"- **{nm}** — decode err {err:.1f}px | R² {r2:.2f}  (n={n})  {ck(r2 > 0.3)} ENCODED")
+    L += ["", f"## DYNAMICS — rollout ({ROLL}×{WM.STRIDE}={ROLL*WM.STRIDE}f) vs CV (median px, lower=better):",
+          f"- overall: model {med(em):.1f} / CV {med(ec):.1f}  (m/CV {med(em)/max(med(ec),1e-6):.2f}) — CV near-oracle on smooth coasting frames",
+          f"- **@junction (direction changes, the discriminating test): model {med(emt):.1f} / CV {med(ect):.1f}  (n={len(emt)})  {ck(g_junc)} model beats CV**",
+          f"## ROLE — effector action→disp R² {eff:.2f}  {ck(g_agency)}{'' if g_agency else '  (LOW — rotation-dominated effector acts on Δθ, not Δposition; expected on Combat)'}",
+          "",
+          f"GATE: continuants {ck(g_cont)} · slot-std {ck(g_std)} · junction-beats-CV {ck(g_junc)} · agency {ck(g_agency)}",
+          f"VERDICT: {'PASS' if g_all else 'RED'} — {'dynamics + binding hold (agency reported above)' if g_all else 'a discriminating gate failed — see above'}."]
+    rep = "\n".join(L); print("\n" + rep)
+    open(os.path.join(HERE, f"BFO_SCORECARD_{game}.md"), "w").write(rep + "\n")
+    print(f"\nsaved BFO_SCORECARD_{game}.md")
+    return dict(game=game, slot_std=slot_std, eff_r2=cont["effector"][1], mov_r2=cont["movers"][1],
+                roll_all=med(em), cv_all=med(ec), roll_junc=med(emt), cv_junc=med(ect), agency=eff,
+                g_cont=g_cont, g_std=g_std, g_junc=g_junc, g_agency=g_agency, verdict="PASS" if g_all else "RED")
+
+
+if __name__ == "__main__":
+    run(sys.argv[1] if len(sys.argv) > 1 else "pacman")

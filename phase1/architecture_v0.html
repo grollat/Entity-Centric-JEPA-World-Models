@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity-JEPA — Live Architecture &amp; Block Health</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171c24; --panel2:#1f2630; --ink:#e6edf3; --mut:#8b97a7;
+    --line:#2b3440; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --used:#a371f7; --info:#58a6ff;
+    --ball:#6cb6ff; --pad:#7ee787; --brick:#f0883e; --pred:#d2a8ff;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  .wrap{padding:20px 20px 30px}
+  h1{font-size:20px;margin:0 0 2px} .sub{color:var(--mut);margin:0 0 10px;font-size:12px}
+  code{font-family:var(--mono);font-size:11px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:0 0 6px;align-items:center}
+  .chipL{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .sw-ok{background:var(--ok)} .sw-bad{background:var(--bad)} .sw-warn{background:var(--warn)} .sw-grey{background:#6e7681}
+  .hint{color:var(--mut);font-size:11px;font-style:italic;margin:0 0 8px}
+
+  .canvas{position:relative;width:1480px;height:820px;margin-top:4px}
+  svg.links{position:absolute;inset:0;width:1480px;height:820px;z-index:0;pointer-events:none}
+  .box{position:absolute;z-index:1;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mut);
+       border-radius:10px;padding:7px 10px}
+  .box.v-ok{border-left-color:var(--ok)} .box.v-bad{border-left-color:var(--bad)}
+  .box.v-warn{border-left-color:var(--warn)} .box.v-grey{border-left-color:#6e7681}
+  .box h4{margin:0;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .box .io{font-family:var(--mono);font-size:10px;color:var(--mut);margin-top:3px}
+  .box .met{margin-top:5px;display:flex;flex-direction:column;gap:1px}
+  .met .r{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}
+  .met .r .m{color:var(--mut)} .met .r .n{font-family:var(--mono);font-weight:600}
+  .pass{color:#56d364} .fail{color:#ff7b72} .warnv{color:#e3b341} .neu{color:#c9d3df}
+  .vp{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:700}
+  .vp.ok{color:var(--ok)} .vp.bad{color:var(--bad)} .vp.warn{color:var(--warn)} .vp.grey{color:#6e7681}
+  .tag{font-family:var(--mono);font-size:9px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .redn{color:#ff7b72;font-size:9.5px;font-family:var(--mono);margin-top:3px}
+  .lbl{position:absolute;z-index:1;font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Entity-Centric JEPA — Descaffolded Architecture · what's failing</h1>
+<p class="sub">Target architecture with <b>all Breakout scaffolding removed</b> (no true-state seed, no hand-designed brick window). Each block carries the in/out measurements that say whether it works — and the two removals that <b>haven't closed yet</b> are red.</p>
+<div class="legend">
+  <span class="chipL"><span class="sw sw-ok"></span>works</span>
+  <span class="chipL"><span class="sw sw-warn"></span>partial / bottleneck</span>
+  <span class="chipL"><span class="sw sw-bad"></span>scaffold removal FAILED (open)</span>
+  <span class="chipL"><span class="sw sw-grey"></span>context / still hardcoded</span>
+  <span style="margin-left:auto">verdict ✓ ⚠ ✗ · numbers measured</span>
+</div>
+<p class="hint">Flow: pixels → encoder → binder → 5 slots (parallel) → predictor → outputs; brick &amp; english inject the ball slot in parallel. <b style="color:#ff7b72">Three open failures:</b> the unsupervised seed (no privileged state), the emergent brick focus (no hand-window), and the predictor's events/precision.</p>
+
+<div class="canvas">
+<svg class="links" viewBox="0 0 1480 820">
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#56607080"/></marker>
+    <marker id="ahb" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#f0883e90"/></marker>
+  </defs>
+  <g fill="none" stroke="#566070" stroke-width="1.6">
+  <!-- pixels -> conv1/conv3 -->
+  <path d="M150,235 C168,232 172,205 188,202" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M150,255 C168,258 172,300 188,303" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- conv1/conv3 -> binder -->
+  <path d="M340,200 C360,205 366,228 388,232" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M340,305 C360,300 366,272 388,268" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- seed -> binder -->
+  <path d="M450,430 C452,400 452,360 458,312" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- binder -> slots -->
+  <path d="M545,235 C575,225 580,150 605,140" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M545,250 C575,248 585,232 605,231" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M545,268 C575,285 582,318 605,322" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- brick/english -> ball slot (parallel inject) -->
+  <path d="M665,430 C672,400 676,210 686,182" stroke="#f0883e" stroke-dasharray="4 3" marker-end="url(#ahb)"/>
+  <path d="M858,430 C840,400 760,200 770,182" stroke="#f0883e" stroke-dasharray="4 3" marker-end="url(#ahb)"/>
+  <!-- slots -> predictor -->
+  <path d="M790,140 C815,150 822,196 840,200" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M790,231 C815,235 822,238 840,240" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M790,322 C815,315 822,288 840,284" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- predictor -> outputs -->
+  <path d="M1005,205 C1030,190 1035,165 1058,160" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M1005,255 C1030,262 1035,280 1058,284" stroke="#566070" marker-end="url(#ah)"/>
+  <path d="M1005,300 C1030,360 1035,470 1058,478" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- readout -> control -->
+  <path d="M1245,290 C1262,290 1268,290 1288,290" stroke="#566070" marker-end="url(#ah)"/>
+  <!-- rollout feedback (next slots back to predictor) -->
+  <path d="M1058,150 C980,95 905,110 922,148" stroke="#475160" stroke-dasharray="2 4" marker-end="url(#ah)"/>
+</svg>
+
+<!-- ============ STAGE LABELS ============ -->
+<div class="lbl" style="left:40px;top:140px">input</div>
+<div class="lbl" style="left:200px;top:130px">encode</div>
+<div class="lbl" style="left:400px;top:150px">bind</div>
+<div class="lbl" style="left:640px;top:60px">slots (parallel)</div>
+<div class="lbl" style="left:865px;top:120px">dynamics</div>
+<div class="lbl" style="left:1085px;top:90px">outputs</div>
+<div class="lbl" style="left:600px;top:400px">parallel conditioning modules (inject ball slot)</div>
+
+<!-- ============ BOXES ============ -->
+<div class="box v-grey" style="left:20px;top:205px;width:130px">
+  <h4>Pixels</h4><div class="io">4×84×84 stack</div>
+  <div class="met"><div class="r"><span class="m">ball/pad/brick</span><span class="n neu">255/200/80-130</span></div></div>
+</div>
+
+<div class="box v-ok" style="left:185px;top:168px;width:155px">
+  <h4>conv1 <span class="tag">32×20×20</span></h4>
+  <div class="met"><div class="r"><span class="m">RF 8px &lt; 37px gap</span><span class="n pass">✓ separable</span></div></div>
+</div>
+<div class="box v-grey" style="left:185px;top:280px;width:155px">
+  <h4>conv3 <span class="tag">64×7×7</span></h4>
+  <div class="met"><div class="r"><span class="m">RF 36px</span><span class="n neu">content</span></div></div>
+</div>
+
+<div class="box v-ok" style="left:385px;top:195px;width:160px">
+  <h4>Conditional binder <span class="vp ok">✓</span></h4>
+  <div class="io">in: conv1/3 + seed → out: 5 slots</div>
+  <div class="met">
+    <div class="r"><span class="m">no-collapse std</span><span class="n pass">0.083/0.047 ✓</span></div>
+    <div class="r"><span class="m">separability</span><span class="n pass">18.9× / 5.7× ✓</span></div>
+  </div>
+</div>
+
+<div class="box v-bad" style="left:355px;top:425px;width:205px">
+  <h4>Entity seed — unsupervised <span class="vp bad">✗</span></h4>
+  <div class="io">pixel-only (Transporter) · true (x,y) REMOVED</div>
+  <div class="met">
+    <div class="r"><span class="m">no-seed slot-attn</span><span class="n fail">collapsed ✗</span></div>
+    <div class="r"><span class="m">Transporter ball</span><span class="n fail">3.6px &gt; 3px budget ✗</span></div>
+    <div class="r"><span class="m">Transporter paddle</span><span class="n pass">0.5px ✓</span></div>
+  </div>
+  <div class="redn">OPEN: unsupervised binding not closed (yet)</div>
+</div>
+
+<!-- slots -->
+<div class="box v-ok" style="left:600px;top:98px;width:185px">
+  <h4 class="" style="color:var(--ball)">slot 0 · BALL <span class="vp warn">⚠</span></h4>
+  <div class="met">
+    <div class="r"><span class="m">position</span><span class="n pass">R²1.00 ✓ (use 1.0)</span></div>
+    <div class="r"><span class="m">velocity</span><span class="n warnv">0.80 ⚠ use-weak</span></div>
+  </div>
+</div>
+<div class="box v-ok" style="left:600px;top:190px;width:185px">
+  <h4 style="color:var(--pad)">slot 1 · PADDLE <span class="vp ok">✓</span></h4>
+  <div class="met">
+    <div class="r"><span class="m">position</span><span class="n pass">R²1.00 ✓</span></div>
+    <div class="r"><span class="m">vel · effector</span><span class="n">0.34✗ · cf 4.1×✓</span></div>
+  </div>
+</div>
+<div class="box v-grey" style="left:600px;top:300px;width:185px">
+  <h4>slots 2–4 · static</h4>
+  <div class="met"><div class="r"><span class="m">fixed-pos prior</span><span class="n neu">wall / context</span></div></div>
+</div>
+
+<!-- inject modules -->
+<div class="box v-bad" style="left:575px;top:425px;width:185px">
+  <h4 style="color:var(--brick)">Emergent brick focus <span class="vp bad">✗</span></h4>
+  <div class="io">learned attn over field · NO hand-window/mask</div>
+  <div class="met">
+    <div class="r"><span class="m">ghost ↓ (.05)</span><span class="n fail">0.22–0.36 ✗</span></div>
+    <div class="r"><span class="m">focus·true cell</span><span class="n fail">1× base ✗</span></div>
+    <div class="r"><span class="m">attention</span><span class="n fail">diffuse (averaging)</span></div>
+  </div>
+  <div class="redn">OPEN: forced fallback to hand-designed 3×3</div>
+</div>
+<div class="box v-ok" style="left:775px;top:430px;width:170px">
+  <h4 style="color:var(--pad)">English <span class="vp ok">✓</span></h4>
+  <div class="io">offset (b_x−p_x) → v_x, paddle-masked</div>
+  <div class="met"><div class="r"><span class="m">corr(offset,v_x)</span><span class="n pass">−0.24 → 0.97 ✓</span></div></div>
+</div>
+
+<!-- predictor -->
+<div class="box v-bad" style="left:840px;top:165px;width:165px">
+  <h4 style="color:var(--pred)">Relational predictor <span class="vp bad">⚠</span></h4>
+  <div class="io">FROZEN · window[z₀,z₁]+act → next z</div>
+  <div class="met">
+    <div class="r"><span class="m">smooth dynamics</span><span class="n pass">✓</span></div>
+    <div class="r"><span class="m">occurrents</span><span class="n fail">readable, NOT sim (Δ&lt;1)</span></div>
+    <div class="r"><span class="m">long-horizon</span><span class="n fail">~12px / 22-step ✗</span></div>
+  </div>
+  <div class="redn">THE BOTTLENECK — events &amp; precision</div>
+</div>
+
+<!-- outputs -->
+<div class="box v-ok" style="left:1055px;top:120px;width:170px">
+  <h4>Next slots ẑ</h4>
+  <div class="met"><div class="r"><span class="m">1-step rollout err</span><span class="n neu">13.8px</span></div></div>
+</div>
+<div class="box v-warn" style="left:1055px;top:248px;width:185px">
+  <h4>Ball readout + MPC <span class="vp warn">⚠</span></h4>
+  <div class="met">
+    <div class="r"><span class="m">keep-alive</span><span class="n pass">✓</span></div>
+    <div class="r"><span class="m">routed aiming</span><span class="n fail">WM 0.05 vs oracle 1.00 ✗</span></div>
+  </div>
+</div>
+<div class="box v-ok" style="left:1055px;top:435px;width:185px">
+  <h4>Mutable occupancy head <span class="vp ok">✓</span></h4>
+  <div class="io">flips broken cells as board depletes</div>
+  <div class="met"><div class="r"><span class="m">brick-destroy loc</span><span class="n pass">R²0.98 ✓</span></div></div>
+</div>
+
+<div class="box v-grey" style="left:1285px;top:248px;width:155px">
+  <h4>Control / action</h4>
+  <div class="met"><div class="r"><span class="m">clearing rate</span><span class="n neu">10–14 b/1k-tk</span></div></div>
+</div>
+
+</div><!-- /canvas -->
+
+<p class="hint" style="margin-top:14px"><b>Works:</b> <span class="pass">encoder · binder mechanism · slot positions · english · occ-head</span>. &nbsp; <b style="color:#ff7b72">Open failures (scaffold removals not closed):</b>
+<span class="fail">①&nbsp;unsupervised seed</span> — no privileged state; pixel-only Transporter ball 3.6px still over the 3px budget, the pure no-seed binder collapses. &nbsp;
+<span class="fail">②&nbsp;emergent brick focus</span> — learned attention takes the averaging shortcut (ghost .22–.36, focus 1× base), so the hand-designed 3×3 can't yet be removed. &nbsp;
+<span class="fail">③&nbsp;predictor</span> — events readable-not-simulated + long-horizon ~12px precision → routed aiming fails (WM 0.05 vs oracle 1.00). &nbsp;
+<span class="warnv">Still hardcoded (rung-2, not attempted):</span> the 6×8 brick-field geometry and the ball/paddle slot identity.</p>
+
+</div>
+</body>
+</html>

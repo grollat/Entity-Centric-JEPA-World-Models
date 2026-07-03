@@ -1,0 +1,6 @@
+STAGE 0  gate sanity: ‖corr‖ on EMPTY read = 0.00e+00  (ZERO by construction ✓)
+RUNG 3 GATED — emergent routing (subtractive gate, 148 contact, field=masked)
+  ROUTING (‖corr‖)     argmax-on-ball 0%   per-slot s0=0.80 s1=1.57 s2=0.45 s3=0.44 s4=0.45
+  ROUTING (functional) argmax-on-ball 95% (bar ≥90%)   per-slot Δpred s0=0.06 s1=0.01 s2=0.01 s3=0.01 s4=0.01  (ball=0)
+  NO-REGRESSION  present-bounce 0.93 (≥0.88) · ghost 0.048 (≤0.06) · slot-reliance 35.4× (≥~33)
+  -> RUNG 3 DONE — routing emerged, no BALL_SLOT

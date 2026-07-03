@@ -1,0 +1,43 @@
+"""
+M1 — colour opponency (the missing parvo half). RGB → opponent channels
+  L  (luminance)      = 0.2126R + 0.7152G + 0.0722B          → MAGNO / motion channel (colour-BLIND, by design)
+  RG (red-green)      = R − G
+  BY (blue-yellow)    = B − (R+G)/2                            → PARVO / appearance + the `e` embedding
+(a fixed efficient-coding / Buchsbaum-Gottschalk opponent basis — the decorrelating axes of natural colour;
+optional learned residual later). The biological routing is the whole point: magno reads LUMINANCE ONLY, so an
+isoluminant (pure-chroma) object is invisible to motion but visible to the chromatic channel.
+"""
+from __future__ import annotations
+import numpy as np
+
+W709 = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def opponent(rgb):
+    """RGB uint8 (...,3) → stacked opponent channels (...,3) = [L, RG, BY], float32. L in [0,255]; RG,BY centred."""
+    f = np.asarray(rgb, np.float32)
+    R, G, B = f[..., 0], f[..., 1], f[..., 2]
+    L = R * W709[0] + G * W709[1] + B * W709[2]
+    RG = R - G
+    BY = B - 0.5 * (R + G)
+    return np.stack([L, RG, BY], -1)
+
+
+def magno(frames):
+    """MAGNO motion channel: temporal frame-difference on LUMINANCE only. frames RGB (T,H,W,3) → (T-1,H,W) |ΔL|."""
+    L = opponent(frames)[..., 0]
+    return np.abs(np.diff(L, axis=0))
+
+
+def parvo(frames):
+    """PARVO appearance channel: chromatic magnitude (sqrt(RG²+BY²)) per frame. frames RGB (T,H,W,3) → (T,H,W).
+    Spatial (form survives at isoluminance), NOT temporal — colour is a sustained/appearance cue."""
+    opp = opponent(frames)
+    return np.sqrt(opp[..., 1] ** 2 + opp[..., 2] ** 2)
+
+
+def parvo_chroma_motion(frames):
+    """chromatic temporal change — a moving isoluminant object DOES change the local chroma as it translates;
+    used to confirm the object IS detectable by the chromatic pathway when magno is blind. (T-1,H,W)."""
+    opp = opponent(frames)
+    return np.linalg.norm(np.diff(opp[..., 1:], axis=0), axis=-1)

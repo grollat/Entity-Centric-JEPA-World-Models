@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \setmonofont{DejaVu Sans Mono}[Scale=0.82]   % covers the Unicode (mu, eps, arrows) in the appendix source
+\fi
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\graphicspath{{figures/}{../phase4/results/figures/}{../results/figures/}}
+
+% Graceful placeholder for figures not yet generated (the companion build fills these in).
+\makeatletter
+\let\OldIncludeGraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\OldIncludeGraphics[#1]{#2}}{%
+  \IfFileExists{../phase4/results/figures/#2}{\OldIncludeGraphics[#1]{#2}}{%
+  \IfFileExists{figures/#2}{\OldIncludeGraphics[#1]{#2}}{%
+    \fbox{\parbox[c][2.6cm][c]{0.9\linewidth}{\centering\ttfamily\scriptsize
+      [\,figure pending build\,]\\[2pt]\detokenize{#2}}}}}}%
+}
+\makeatother
+
+\definecolor{codebg}{rgb}{0.97,0.97,0.95}
+\definecolor{codekw}{rgb}{0.55,0.0,0.30}
+\definecolor{codecm}{rgb}{0.30,0.45,0.30}
+\lstdefinestyle{py}{
+  language=Python, backgroundcolor=\color{codebg}, basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}, commentstyle=\color{codecm}\itshape, stringstyle=\color{teal},
+  showstringspaces=false, breaklines=true, columns=fullflexible, frame=leftline, framesep=5pt,
+  xleftmargin=8pt, aboveskip=4pt, belowskip=2pt, extendedchars=true, keepspaces=true}
+\lstset{style=py}
+\lstdefinestyle{pytiny}{style=py, basicstyle=\ttfamily\tiny, numbers=left, numberstyle=\tiny\color{gray}, numbersep=4pt}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vs}{\mathbf{s}}
+\newcommand{\vc}{\mathbf{c}}
+\newcommand{\Why}{\smallskip\noindent\textbf{\textcolor{blue!55!black}{Why we need it.}}\ }
+\newcommand{\Bio}{\smallskip\noindent\textbf{\textcolor{green!40!black}{Biological inspiration.}}\ }
+\newcommand{\Math}{\smallskip\noindent\textbf{\textcolor{purple!70!black}{Mathematics.}}\ }
+\newcommand{\Codeh}{\smallskip\noindent\textbf{Code.}\ }
+\newcommand{\Terms}{\smallskip\noindent\textbf{\textcolor{teal!55!black}{Terms.}}\ }
+\newcommand{\Res}{\smallskip\noindent\textbf{\textcolor{orange!65!black}{Result.}}\ }
+\newcommand{\Prior}{\smallskip\noindent\textbf{Prior work.}\ }
+\newcommand{\Scope}[1]{\smallskip\noindent\textbf{Scope (#1).}\ }
+\newcommand{\file}[1]{{\small\texttt{#1}}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+\title{\textbf{An Entity-Centric, Biologically-Grounded Architecture\\
+for World Modeling: The Planner}\\[4pt]
+\large PART III --- learned planning: value, objective, multi-channel credit, and control\\
+\normalsize A module-by-module reference --- motivation, biology, mathematics (every term defined),
+code (every variable defined), results, and prior work}
+\author{Hypertrail World Model}
+\date{2026-07-01}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This is the planner companion to the perceptor reference (Parts I--II). It documents, in full detail, how the
+entity-centric agent turns a slot state and a learned world model into \emph{decisions}. Four ideas carry the
+planner. (i) A \textbf{win-probability value} $V(\vs)$ read from the perceived slots. (ii) A \textbf{counterfactual
+short-horizon reward objective} that scores each entity by the advantage of attending to it. (iii) A
+\textbf{learned multi-channel value}: a single scalar cannot credit a high-frequency parallel action (fire while
+dodging), so the value is decomposed into $N$ channels that self-organise --- on Space Invaders into an emergent
+\emph{threat} channel (bombs / life) and a \emph{progress} channel (aliens / score). (iv) An \textbf{optimistic
+advantage-weighted policy} whose action is inferred from those channel values at action-matched horizons. The
+combination turns a passive, non-firing controller (0\% win) into a fully-learned, perception-only Space Invaders
+player (${\sim}71\%$ win, held-out). Every equation defines every symbol; every code excerpt defines every
+variable; the complete planner source is in Appendix~\ref{app:code}.
+\end{abstract}
+
+\tableofcontents
+
+\section*{Planning at a glance}
+\addcontentsline{toc}{section}{Planning at a glance}
+The planner consumes only the perception layer's outputs (bound slots, field/gist) and the world model's rollout;
+the sole game-specific inputs are the \emph{action set} and the \emph{reward}.
+\[
+\underbrace{\{\vz_k\},\,g}_{\textbf{perceived slots + field}}
+\;\xrightarrow{\;\text{value}\;}\;
+\underbrace{V_1,\dots,V_N}_{\textbf{multi-channel value}}
+\;\xrightarrow{\;\text{roll + counterfactual}\;}
+\underbrace{\text{sal}(e),\,A_i(\vs,a)}_{\textbf{objective / advantage}}
+\;\xrightarrow{\;\exp(A/\lambda)\;}
+\underbrace{\pi(a\mid \vs)}_{\textbf{optimistic policy}}
+\]
+Two design commitments run through every module and are stated as \textbf{Scope} callouts where they bind:
+\emph{perception-only} (a module must run if \code{g.info()} --- true state --- were deleted), and \emph{no
+game-specific hand-labels} (channels, threats, and targets are learned, not assigned). The pipeline above is
+closed each frame; only the \emph{action set} and the \emph{reward} are game-specific.
+
+% =====================================================================================================
+\part*{PART III --- Learned planning}
+\addcontentsline{toc}{section}{PART III --- Learned planning}
+
+% -----------------------------------------------------------------------------------------------------
+\section{A win-probability value on perceived slots}\label{sec:value}
+\Why A planner needs a scalar that says how good a state is. We do not want a value read from pixels (it would not
+transfer and would entangle appearance with worth); we want it read from the \emph{perceived entity state}, so the
+same value head works on any game whose slots mean the same things.
+
+\Bio Cortico-basal-ganglia circuits learn a scalar state value (a reward/win expectancy) over an
+already-abstracted representation, not over raw retina. The value is a readout of \emph{what is where and how it
+moves} --- exactly the slot state.
+
+\Math The value is the probability of eventually winning from the current state. Perception emits, each frame, a
+set of $K$ candidate detections; candidate $k$ carries a feature vector $\vz_k\in\R^{d}$, and the scene carries a
+field/gist vector $g\in\R^{d_g}$. An attention-pooled readout computes a single scalar:
+\begin{equation}
+\alpha_k=\frac{\exp(q^\top W\,\vz_k)}{\sum_{j}\exp(q^\top W\,\vz_j)},\qquad
+u=\sum_{k}\alpha_k\,\vz_k,\qquad
+V(\vs)=\sigma\!\big(\phi([\,u\,;\,g\,])\big).
+\label{eq:value}
+\end{equation}
+\emph{Where:} $\vs=(\{\vz_k\},g)$ is the perceived state; $W\in\R^{d\times d}$ and the learned query
+$q\in\R^{d}$ define the attention logits $q^\top W\vz_k$ (a bilinear compatibility between a global query and each
+candidate); $\alpha_k\in[0,1]$ with $\sum_k\alpha_k=1$ is the attention mass on candidate $k$ (which candidate the
+value ``looks at''); $u\in\R^{d}$ is the attention-pooled candidate summary; $[\,u;g\,]$ is concatenation;
+$\phi:\R^{d+d_g}\to\R$ is a small MLP; and $\sigma(x)=1/(1+e^{-x})$ squashes the logit to a probability. The head
+is trained by Monte-Carlo (MC) regression to the realised outcome:
+\begin{equation}
+\mathcal{L}_V=\E_{t}\big[(V(\vs_t)-Y)^2\big],\qquad Y=\mathbf{1}[\text{episode won}]\in\{0,1\},
+\label{eq:mc}
+\end{equation}
+i.e.\ every state in an episode is regressed to that episode's final win/lose label $Y$. Temporal-difference (TD)
+bootstrapping --- replacing $Y$ with $r_t+\gamma V(\vs_{t+1})$ --- \emph{collapses} on perceived inputs (the
+bootstrap target drifts under jittery detections, and the value degenerates to a near-constant), so we keep the MC
+target throughout, including for the multi-channel values of \S\ref{sec:multichannel}.
+
+\Codeh \file{phase4/si\_perceived\_value.py} (state extraction), \file{si\_attention.py} (the value \code{AttnValue}).
+\begin{lstlisting}
+# candidates = proposer detections (PERCEIVED): kp=jittery position, presence, 16-d appearance,
+# vel = velocity-by-association across frames. field gist = M1 evidence-map statistics. NO g.info/sim-config.
+feats = np.concatenate([kp, vel*5.0, e], -1)          # (K, FDIM=2+2+16)  per-candidate feature z_k
+mask  = pres > 0.3                                    # which of the K slots are real detections
+V, attn = critic(feats, mask, gist, return_attn=True) # V = sigma(phi([u; gist])); attn = alpha (per-candidate)
+\end{lstlisting}
+\Terms \code{kp} $=(x,y)$ perceived position of a detection (the $\vp$ in $\vz_k$); \code{vel} $=$ per-candidate
+velocity estimated by frame-to-frame association (scaled $\times5$ to match feature magnitudes);
+\code{e} $=$ 16-dimensional learned appearance embedding (the perceived ``type''); \code{feats} $=\vz_k$ stacked
+over the $K$ candidates; \code{pres} $=$ per-candidate presence probability, thresholded into the boolean
+\code{mask}; \code{gist} $=g$, the field statistics; \code{critic} $=$ the \code{AttnValue} module implementing
+\eqref{eq:value}; \code{V} $=V(\vs)$; \code{attn} $=\alpha$, the attention masses $\alpha_k$ (reused as the
+value-attention signal elsewhere).
+
+\Res On held-out episodes the perceived value reaches \textbf{AUC $0.93$} --- on par with an oracle-state
+baseline ($0.85$) --- so the perception-only planning direction is viable (Fig.~\ref{fig:value}).
+
+\Prior Value functions in RL \cite{sutton}; win-probability models; attention pooling over sets \cite{slotattn}.
+
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{value_auc.png}\caption{perceived vs.\ oracle value ROC}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{value_attention.png}\caption{attention mass over perceived candidates}\end{subfigure}
+\caption{The win-probability value on perceived slots (\S\ref{sec:value}). \textit{(generated by the build.)}}
+\label{fig:value}
+\end{figure}
+
+% -----------------------------------------------------------------------------------------------------
+\section{The objective: counterfactual short-horizon reward}\label{sec:objective}
+\Why Attention and control must know \emph{which entity matters}. A hand rule (``a bomb near my column is a
+threat'') is game-specific scaffolding. We want a reward-grounded, game-general objective: score each entity by
+how much acting on it changes near-term reward.
+
+\Bio Salience in the brain is value-weighted, not raw novelty --- the superior colliculus / pulvinar and
+fronto-parietal maps prioritise stimuli by their consequence for the task, not merely their contrast.
+
+\Math Fix a candidate entity $e$. Build a scene \emph{isolated} to the effector (ship) and $e$ (all other entities
+removed, spawns disabled), so the reward difference is attributable to $e$ alone. Roll the world model $K$ steps
+under a constant action and read the resulting reward. The \emph{saliency} of $e$ is the advantage of acting on it
+versus ignoring it:
+\begin{equation}
+\text{sal}(e)=\underbrace{\max_{a\in\mathcal{A}} R(a\mid e)}_{\text{best response}}\;-\;\underbrace{R(\varnothing\mid e)}_{\text{do nothing}},
+\qquad
+R(a\mid e)=-\,\text{LIFE}\cdot\exp\!\Big(-\tfrac{d_{\min}(a,e)^2}{2\sigma^2}\Big).
+\label{eq:sal}
+\end{equation}
+\emph{Where:} $\mathcal{A}$ is the action set; $R(a\mid e)$ is the modelled reward of taking action $a$ in the
+$e$-isolated scene; $R(\varnothing\mid e)$ is the reward of the \emph{no-op / passive} path; $d_{\min}(a,e)=
+\min_{0\le k\le K}\lVert\hat\vp^{\text{ship}}_k-\hat\vp^{e}_k\rVert$ is the closest approach, over the $K$-step
+rollout, between the world model's \emph{decoded} ship position $\hat\vp^{\text{ship}}_k$ and decoded entity
+position $\hat\vp^{e}_k$; $\sigma$ is the soft-collision width (a small tolerance, so an \emph{almost}-hit still
+registers and the capped rollout precision is acceptable); and $\text{LIFE}$ is the reward magnitude of a
+life-loss. Two modelling choices are load-bearing. \emph{(1)} The baseline in \eqref{eq:sal} is the passive path
+$R(\varnothing\mid e)$, \emph{not} the reward-optimal policy: rolling the optimal policy dodges every threat, so
+every threat's counterfactual collapses to zero and nothing looks salient (a circularity --- you would need
+attention to compute the optimal path, then use it to decide attention). \emph{(2)} The reward is scored on the
+world model's \emph{decoded} state, so the objective is model-based and perception-only.
+
+\Codeh \file{phase4/si\_cf\_perceived.py} --- roll the predictor on the $\{$ship,$e\}$ scene; soft-collision reward.
+\begin{lstlisting}
+def roll_dmin(m, R, grays, t, pos, pres, e_slot, action):     # roll K steps under a constant action
+    z0, z1 = _bind(...), _bind(...)                            # seed the predictor with two bound frames
+    win, dmin = [z0, z1], 1e9
+    for k in range(ROLLK):
+        zhat = win[-1] + m.predictor(torch.stack(win,1), action, present=pres)[0]  # slot-latent one step
+        win = [win[1], zhat]
+        p = R.predict(zhat[0].cpu().numpy())                  # decode positions from the rolled latent
+        dmin = min(dmin, np.hypot(p[SHIP,0]-p[e_slot,0], p[SHIP,1]-p[e_slot,1]))   # closest ship<->e approach
+    return dmin
+def saliency(m, R, grays, t, pos, pres, e_slot):
+    rew = lambda a: -LIFE_PEN*np.exp(-roll_dmin(...,a)**2/(2*SIGMA**2))
+    return max(rew(LEFT), rew(RIGHT)) - rew(NOOP)             # advantage of acting vs ignoring (eq. 3)
+\end{lstlisting}
+\Terms \code{m} $=$ the world model (bound-slot predictor); \code{R} $=$ a linear latent$\to$position readout
+($\hat\vp=R(\hat\vz)$); \code{grays} $=$ the frame history; \code{pos,pres} $=$ the seed slot positions and
+presence mask (only ship and $e$ present --- the isolation); \code{e\_slot} $=$ the index of $e$'s slot;
+\code{ROLLK} $=K$, the rollout length (stride-steps); \code{win} $=$ the two-latent window the predictor consumes;
+\code{zhat} $=\hat\vz$, the predicted next slot-latent; \code{p} $=$ decoded positions $\hat\vp$;
+\code{dmin} $=d_{\min}$; \code{LIFE\_PEN} $=\text{LIFE}$; \code{SIGMA} $=\sigma$; \code{rew(a)} $=R(a\mid e)$;
+the return value is $\text{sal}(e)$ of \eqref{eq:sal}.
+
+\Res The counterfactual objective selects the lethal threat far above the alternatives: \textbf{true-sim
+idea-check $79\%$}, \textbf{perceived world-model rollout $81\%$} (oracle-seed $98\%$), versus surprise-alone
+$49\%$ and long-horizon win-probability attention $1\%$ (Fig.~\ref{fig:saliency}). The long-horizon value fails
+because, with several lives, no single bomb is win-decisive --- the first sign that the objective must be
+\emph{short-horizon and decomposable}, developed in \S\ref{sec:multichannel}.
+
+\Scope{objective, not yet the full loop} The saliency is validated as a per-entity ranking. The candidate
+\emph{set} in the current harness is oracle-enumerated (perceived \emph{seeds}, oracle \emph{list}); replacing it
+with the proposer's own detection set is a grep-clean debt for the end-to-end controller.
+
+\Prior Counterfactual / difference rewards \cite{diffreward}; value-based attention; model-based salience.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\textwidth]{counterfactual_saliency.png}
+\caption{Threat selection by objective (\S\ref{sec:objective}): surprise $49$ / win-prob attention $1$ /
+counterfactual idea $79$ / perceived $81$ / geometric $\sim\!100$. \textit{(generated by the build.)}}
+\label{fig:saliency}
+\end{figure}
+
+% -----------------------------------------------------------------------------------------------------
+\section{Learned multi-channel value}\label{sec:multichannel}
+\Why A single scalar value cannot credit a \emph{high-frequency parallel} action. In Space Invaders you must fire
+almost constantly \emph{while} moving; firing's payoff (an alien cleared) lands only after the bullet's multi-frame
+flight, so its marginal effect on a scalar win-probability is diffuse and washed out --- a controller built on the
+scalar value \emph{barely fires} (\S\ref{sec:policy}). The fix is to give the value structure: decompose it into
+channels, each crediting its own reward source.
+
+\Bio The brain does not carry one global ``goodness''. Parallel valuation systems --- appetitive vs.\ aversive,
+distinct striatal and amygdalar circuits --- evaluate different consequence types concurrently, and behaviour
+arbitrates between them. ``Keep firing while I move, but stop and dodge when threatened'' is exactly such an
+arbitration.
+
+\Math \emph{Setup.} At step $t$ the environment emits one fused scalar reward
+\begin{equation}
+r_t = R_{\text{kill}}\cdot(\text{aliens destroyed at }t)\;-\;\text{LIFE}\cdot(\text{lives lost at }t),
+\qquad (R_{\text{kill}}{=}1,\ \text{LIFE}{=}8),
+\end{equation}
+and the agent never sees which source produced it. We want $N$ channels that each explain one source.
+
+\emph{(1) Routing (a $1$-D reward mixture).} Each channel $i$ owns a scalar centroid $\mu_i\in\R$ (a learned
+parameter, \emph{state-independent} so it cannot collapse to a shared $\E[R\mid\vs]$ predictor). The
+responsibility of channel $i$ for reward $r_t$ is a temperature-$\tau$ softmax of squared distance to the
+centroids, and the routed component is that share of the reward:
+\begin{equation}
+\rho_{t,i}=\frac{\exp\!\big(-(r_t-\mu_i)^2/\tau\big)}{\sum_{j}\exp\!\big(-(r_t-\mu_j)^2/\tau\big)},
+\qquad
+c_{t,i}=\rho_{t,i}\,r_t,
+\qquad
+\sum_{i} c_{t,i}=r_t\ \text{(exact, since }\textstyle\sum_i\rho_{t,i}=1).
+\label{eq:route}
+\end{equation}
+\emph{Where:} $\rho_{t,i}\in[0,1]$ is how much channel $i$ ``claims'' the event at $t$; $\tau>0$ sharpens the
+assignment ($\tau{=}0.5$); $c_{t,i}$ is the reward component routed to channel $i$; the last identity is the
+\emph{reconstruction} constraint --- the decomposition partitions the reward, inventing nothing.
+
+\emph{(2) Per-channel value.} Each channel learns the discounted return of \emph{its} component, optionally
+truncated at a channel-specific horizon $H_i$:
+\begin{equation}
+G^{H_i}_{t,i}=\sum_{k=0}^{H_i-1}\gamma^{k}\,c_{t+k,i},
+\qquad
+V_i(\vs_t)\;\xleftarrow{\ \text{MC regress}\ }\;G^{H_i}_{t,i},
+\qquad
+\Big(\text{full horizon }H_i{\to}\infty:\ \textstyle\sum_i V_i=V\Big).
+\label{eq:vi}
+\end{equation}
+\emph{Where:} $\gamma\in(0,1)$ is the discount ($\gamma{=}0.97$); $G^{H_i}_{t,i}$ is the truncated return of
+channel $i$; $V_i(\vs_t)$ is a state-dependent head trained by MC regression to $G^{H_i}_{t,i}$; and the
+parenthetical is the \textbf{additivity}: with a common full horizon the channel values re-sum to the original
+scalar value $V$ (VDN-style value decomposition, here over reward-\emph{sources} rather than agents) --- we have
+refactored \emph{how} value is credited, not \emph{what} is valued. The horizon truncation is deliberate: a full
+long-horizon progress value learns ``remaining collectable score'' $\approx\#$aliens, against which clearing an
+alien \emph{lowers} the value, so firing's credit would cancel; truncating at the fire$\to$kill horizon keeps the
+$+1$ (\S\ref{sec:policy}).
+
+\emph{(3) Fitting (EM).} The centroids and values are fit by an expectation--maximisation loop: an E-step recomputes
+$\rho$ from the current $\mu$, and an M-step moves the centroids toward the rewards they are responsible for (on
+reward-\emph{event} frames only) while regressing the value heads:
+\begin{equation}
+\mathcal{L}=\underbrace{\frac{\sum_t \mathbf{1}[r_t\!\neq\!0]\,\sum_i \rho_{t,i}\,(r_t-\mu_i)^2}{\sum_t \mathbf{1}[r_t\!\neq\!0]}}_{\text{centroid loss (M-step)}}
+\;+\;
+\underbrace{\E_t\!\Big[\textstyle\sum_i\big(V_i(\vs_t)-G^{H_i}_{t,i}\big)^2\Big]}_{\text{value loss}} .
+\label{eq:emloss}
+\end{equation}
+The centroids are initialised by k-means++ over observed nonzero rewards (a random-sample symmetry break, so
+\emph{which} channel claims which source is discovered, not planted).
+
+\Codeh \file{phase4/si\_multichannel.py} --- the mixture module and the EM training loop (excerpt; full file in
+Appendix~\ref{app:code}).
+\begin{lstlisting}
+class MultiChannel(nn.Module):
+    def __init__(self, sdim, n=4, h=128):
+        self.trunk = nn.Sequential(nn.Linear(sdim,h), nn.ReLU(), nn.Linear(h,h), nn.ReLU())
+        self.vhat  = nn.Linear(h, n)                 # state-dependent per-channel VALUE V_i(s)
+        self.mu    = nn.Parameter(torch.zeros(n))    # state-INDEPENDENT reward centroids mu_i
+    def forward(self, s): return self.mu, self.vhat(self.trunk(s))
+# --- EM loop ---
+rho = torch.softmax(-(R[:,None] - m.mu[None])**2 / TAU, dim=1)   # E-step: responsibilities rho_{t,i}  (eq. 5)
+c   = (rho * R[:,None]).cpu().numpy()                            # routed components c_{t,i} = rho * r
+G   = returns_trunc(c, Hv)                                       # per-channel truncated return G_i^{Hi}  (eq. 6)
+mu_loss = (ev * (rho*(R[:,None]-mu[None])**2).sum(1)).sum()/ev.sum()   # centroid loss on EVENTS (eq. 7)
+lv_loss = ((vh - Gt)**2).mean()                                  # value regression loss (eq. 7)
+\end{lstlisting}
+\Terms \code{sdim} $=$ dimension of the perceived state $\vs$; \code{n} $=N$ (channel count); \code{trunk} $=$ the
+shared MLP feature extractor; \code{vhat} $=$ the linear head emitting the $N$ channel values $V_i$; \code{mu} $=
+(\mu_1,\dots,\mu_N)$, the learned scalar centroids; \code{R} $=$ the per-step reward vector $r_t$ over the batch;
+\code{TAU} $=\tau$; \code{rho} $=\rho_{t,i}$; \code{c} $=c_{t,i}$; \code{Hv} $=$ per-channel horizons $(H_i)$
+(assigned by sign of $\mu_i$); \code{returns\_trunc} computes $G^{H_i}_{t,i}$ of \eqref{eq:vi};
+\code{ev} $=\mathbf{1}[r_t\neq0]$, the reward-event mask (centroids fit on events only); \code{mu\_loss} and
+\code{lv\_loss} are the two terms of \eqref{eq:emloss}; \code{vh}$=V_i(\vs)$, \code{Gt}$=G^{H_i}$.
+
+\Res With $N{=}4$ channels and \emph{no} entity-type labels in the loss, the channels self-organise
+(Fig.~\ref{fig:channels}, Table~\ref{tab:channels}): the learned centroids recover both reward clusters
+$\mu=[+1,-7.98,-7.9,+1]$; kill events route to two \emph{progress} channels ($\rho{=}0.50$ on kills, $0.00$ on
+hits) and life-loss events to two \emph{threat} channels. The channel \emph{values} then key on different entities
+from the perceived latent alone --- the threat value rises when bombs are far ($V\!\cdot\!\text{bombdist}{=}{+}0.10$)
+and ignores aliens ($-0.03$); the progress value tracks aliens-remaining ($+0.35$).
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lccccc}
+\toprule
+channel & $\rho$ on kills & $\rho$ on hits & emergent role & $V\!\cdot\!\text{bombdist}$ & $V\!\cdot\!\#\text{aliens}$\\
+\midrule
+0, 3 & 0.50 & 0.00 & \textbf{progress} (aliens/score) & $-0.21$ & $\mathbf{+0.35}$\\
+1, 2 & 0.00 & 0.50 & \textbf{threat} (bombs/life) & $\mathbf{+0.10}$ & $-0.03$\\
+\bottomrule
+\end{tabular}
+\caption{Emergent channel specialisation on Space Invaders, $N{=}4$ (\S\ref{sec:multichannel}). Roles and entity
+correlations are \emph{eval-only interpretation}; the loss saw only the perceived state and the fused scalar
+reward.}
+\label{tab:channels}
+\end{table}
+
+\Res \emph{The channels forecast the reward EVENTS (a BFO occurrent validation).} A continuant's position can be
+linearly decoded from the world-model latent, but a reward \emph{event} --- a kill, a hit --- reads at
+\emph{chance} from any single frame (the entity is far from the event at almost every frame). The emergent value
+channels instead \emph{forecast} the events by rolling expected future reward: at the $16$-frame horizon,
+$V_{\text{progress}}$ predicts \code{alien\_destroyed} at \textbf{AUC $0.92$} (base rate $0.34$) and
+$V_{\text{threat}}$ predicts \code{player\_hit} at \textbf{AUC $0.79$} (base $0.03$). So the channels do not merely
+re-cluster the reward magnitude --- their state-dependent values encode the features that anticipate each source's
+events, which is the occurrent-by-rollout half of the BFO scorecard (\S\ref{sec:value} continuants; the world-model
+latent supplies the decoded positions, Appendix and the perceptor reference).
+
+\Scope{a low bar on Space Invaders; disentanglement is owed} Space Invaders' reward is two-valued ($+1$ / $-8$) and
+the events are \emph{temporally disjoint}, so the scalar is never actually fused --- clustering it trivially
+recovers the two centroids, and the state-independent router \eqref{eq:route} separates sources by \emph{magnitude},
+not by context. This is genuine \emph{credit decomposition} (its downstream value is real, \S\ref{sec:policy}) but
+\emph{not} emergent disentanglement of co-occurring sources. A true disentanglement claim requires (i) rewards that
+sum into one scalar at the same step and (ii) a \emph{state/entity-conditioned} router with a sparse-but-balanced
+routing pressure; neither Space Invaders nor a sparse-reward successor game supplies (i).
+
+\Prior Hybrid Reward Architecture (hand-specified reward decomposition, Ms.\ Pac-Man) \cite{hra}; value
+decomposition networks / QMIX (over agents) \cite{vdn}; general value functions / Horde \cite{horde}; mixtures of
+experts \cite{moe}.
+
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{multichannel_routing.png}\caption{responsibility $\rho$ per channel on kill / hit events}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{multichannel_entity.png}\caption{channel value vs.\ bomb-distance and alien-count}\end{subfigure}
+\caption{Emergent threat/progress channels (\S\ref{sec:multichannel}). \textit{(generated by the build.)}}
+\label{fig:channels}
+\end{figure}
+
+% -----------------------------------------------------------------------------------------------------
+\section{The policy: optimistic advantage-weighting at action-matched horizons}\label{sec:policy}
+\Why Given channel values, how does the agent act? Two failure modes must be avoided: a \emph{pessimistic} rule
+that freezes (a prior open-loop MPC won $0$ by holding), and a \emph{mis-horizoned} credit that never rewards
+firing.
+
+\Bio Advantage-weighted, act-biased selection resembles basal-ganglia gating: amplify actions whose expected
+outcome exceeds the local baseline, rather than exhaustively simulating each option.
+
+\Math The advantage of the logged action is the summed per-channel gap between the realised (truncated) return and
+the channel value baseline; the policy is advantage-weighted regression toward high-advantage actions:
+\begin{equation}
+A(\vs_t,a_t)=\sum_{i}\Big(G^{H_i}_{t,i}-V_i(\vs_t)\Big),
+\qquad
+\pi_\theta(a\mid\vs)\propto\exp\!\Big(\tfrac{A(\vs,a)}{\lambda}\Big),
+\qquad
+\mathcal{L}_\pi=-\,\E_t\big[w_t\,\log\pi_\theta(a_t\mid\vs_t)\big],
+\label{eq:awr}
+\end{equation}
+with weights $w_t=\min\!\big(\exp(A(\vs_t,a_t)/\lambda),\,w_{\max}\big)$. \emph{Where:} $A(\vs_t,a_t)$ is the
+scalar advantage (channel weights $\beta_i{=}1$, a plain sum); $G^{H_i}_{t,i}$ is the realised truncated return of
+channel $i$ from \eqref{eq:vi} (progress channels use $H_i{=}H_p$, threat channels $H_i{=}H_t$); $V_i(\vs_t)$ is
+the channel-value baseline; $\lambda>0$ is the AWR temperature (smaller $\lambda$ = sharper preference);
+$w_t\ge0$ is the (clipped) advantage weight; $w_{\max}$ caps outliers; $\pi_\theta$ is the policy network over the
+action set. There is \emph{no} deadband/laziness term (the Phase-3 lesson: a pessimistic hold-and-lose rule froze
+at $0$).
+
+\emph{The horizon is the lever.} The failed controller used a one-step advantage $A=V(\vs')-V(\vs)$, for which
+$A(\text{FIRE})\approx0$ because the kill lands only after the bullet flight. Setting the \emph{progress} horizon
+to the \emph{measured} fire$\to$kill time $H_p{=}16$ restores the credit; the \emph{threat} horizon is short
+($H_t{=}5$) so ``move away from an imminent hit'' is credited. The direct diagnostic over fire-eligible states,
+\begin{equation}
+\Delta G=\E_{\text{fire-eligible }t}\big[\,G^{H_p}_{t,\text{prog}}(\text{FIRE})-G^{H_p}_{t,\text{prog}}(\text{NOOP})\,\big]=+0.086>0,
+\end{equation}
+confirms firing is credited at $H_p{=}16$, versus $\approx0$ at $H{=}1$ (the failure). Arbitration in \eqref{eq:awr}
+yields the human behaviour: the progress channel keeps the agent firing-while-moving, and when the threat channel's
+advantage swings hard, it dominates the sum and the agent stops to dodge.
+
+\Codeh \file{phase4/si\_multichannel.py} --- per-channel truncated advantage; AWR update (excerpt).
+\begin{lstlisting}
+def channel_adv(m, eps, Hp, Ht):
+    Hv = np.where(m.mu > 0, Hp, Ht)                   # progress channels (mu>0)@Hp, threat (mu<0)@Ht
+    for e in eps:
+        _, V = m(e["s"]);  r = e["r"]                 # V_i(s_t) ; per-step reward
+        rho = softmax(-(r[:,None]-m.mu[None])**2/TAU) # responsibilities
+        G   = returns_trunc(rho*r[:,None], Hv)        # realised truncated return G_i^{Hi}
+        ADV.append((G - V).sum(1))                    # A = sum_i (G_i - V_i)         (eq. 8)
+# --- AWR ---
+adv = (adv - adv.mean())/(adv.std()+1e-6)             # standardise
+w   = torch.clamp(torch.exp(adv/beta), 0, wclip)      # AWR weights w_t (beta = lambda)
+loss = -(w * logp[range(B), actions]).mean()          # advantage-weighted regression, NO deadband
+\end{lstlisting}
+\Terms \code{m} $=$ the trained \code{MultiChannel} model; \code{eps} $=$ offline trajectories (state, action,
+reward per step); \code{Hp,Ht} $=H_p,H_t$; \code{Hv} $=$ per-channel horizon vector; \code{V} $=V_i(\vs_t)$;
+\code{rho} $=\rho_{t,i}$; \code{G} $=G^{H_i}_{t,i}$; \code{ADV/adv} $=A(\vs_t,a_t)$; \code{beta} $=\lambda$;
+\code{wclip} $=w_{\max}$; \code{w} $=w_t$; \code{logp} $=\log\pi_\theta$; \code{actions} $=a_t$; the loss is
+$\mathcal{L}_\pi$ of \eqref{eq:awr}.
+
+\Res The firing credit is confirmed directly ($\Delta G{=}{+}0.086$ at $H_p{=}16$ vs.\ ${\approx}0$ at $H{=}1$,
+Fig.~\ref{fig:winrate}b). Deployed on held-out episodes (perception-only, 3 seeds), the controller \textbf{plays:
+fire ${\sim}59\%$, aliens-cleared $22.8/24$, WON ${\sim}71\%$, got-hit ${\sim}19\%$}, against the one-step-AWR it
+replaced (fire $14\%$, $0$ cleared, $0\%$ won, got-hit $92\%$); it beats a balanced behaviour clone ($67\%$) and
+random ($35\%$) and approaches oracle-attention ($95\%$) and the geometric ceiling ($100\%$) (Fig.~\ref{fig:winrate}a).
+Notably, \textbf{dodging is fixed for free}: got-hit falls $92\%\to19\%$ with no velocity work, because the threat
+channel's short-horizon advantage credits moving away from imminent hits.
+
+\Scope{what closing the controller taught us --- a correction} The first controller failed to dodge, and we
+attributed it to unreliable perceived \emph{velocity}. That was wrong. Space Invaders dodging is
+\emph{position}-solvable --- bombs fall straight, so ``a bomb is in my column'' (detected at $91\%$) determines the
+threat, and descent velocity (perceived at only $22\%$) is not needed. The wall was \emph{value-credit assignment},
+not perception. Two honest limits remain: (i) the ${\sim}29$-point gap to the geometric ceiling is the cost of full
+learning; (ii) \textbf{leading is not demonstrated} --- the controller wins by firing \emph{volume} (the formation
+sweeps across its shots), so aiming-ahead at moving targets remains open, and a game with unpredictable motion
+would stress it.
+
+\Prior Advantage-weighted regression / MARWIL / CRR \cite{awr}; the pessimism of greedy model-predictive control.
+
+\begin{figure}[h]\centering
+\begin{subfigure}{0.52\textwidth}\includegraphics[width=\linewidth]{awr_winrate.png}\caption{win / fire / cleared / got-hit vs.\ baselines}\end{subfigure}\hfill
+\begin{subfigure}{0.44\textwidth}\includegraphics[width=\linewidth]{horizon_credit.png}\caption{$\Delta G(\text{FIRE}-\text{NOOP})$ vs.\ horizon $H$}\end{subfigure}
+\caption{The multi-channel controller (\S\ref{sec:policy}). (b) is the mechanism: firing credit is ${\approx}0$ at
+$H{=}1$ (the failure) and $>0$ at the fire$\to$kill horizon. \textit{(generated by the build.)}}
+\label{fig:winrate}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{si_policy_strip.png}
+\caption{The fully-learned, perception-only controller playing Space Invaders (a filmstrip of the play GIF):
+firing-while-moving, with the threat channel taking over to dodge. \textit{(strip + GIF generated by the build.)}}
+\label{fig:play}
+\end{figure}
+
+% -----------------------------------------------------------------------------------------------------
+\section{A negative worth reporting: value-equivalence on Space Invaders}\label{sec:valeq}
+\Why The counterfactual objective (\S\ref{sec:objective}) reads positions off an autoregressive rollout, which
+accumulates error. A tempting fix is \emph{value-equivalence} (MuZero-style): don't integrate the trajectory,
+predict the decision-relevant consequence directly. We tested it and report the negative.
+
+\Math A direct multi-horizon head $h(\vz_e,a,T)\to\Delta\hat V_T$ reads the entity-centric latent $\vz_e$ and
+predicts the value-change at $t{+}T$ \emph{without composing single steps}, value-weighted so precision is spent on
+high-$|\Delta V|$ anchors. \emph{Where:} $\vz_e$ is the bound latent of entity $e$; $a$ an action; $T$ a horizon;
+$\Delta\hat V_T$ the predicted value-change. The decisive control is a representation-fixed ablation: the same head
+on a motion-stack latent (carrying temporal information) vs.\ a single-frame latent (no temporal information) ---
+any lift is due to \emph{learned dynamics}, holding representation constant.
+
+\Res On a dynamics-requiring task (``does firing now hit a laterally-moving alien?'') the slot latent beats a
+constant-velocity control ($0.875$ vs.\ $0.726$ AUC; a linear current-state control is at chance $0.516$). But the
+ablation is negative: motion-stack vs.\ single-frame latent lifts AUC by only $+0.009$ (CI $[-0.012,+0.030]$,
+includes $0$). The head's edge is a \emph{richer static representation}, not learned forward dynamics --- because
+the lockstep formation makes position encode velocity, so the outcome is statically inferable and no trajectory is
+needed.
+
+\Scope{not demonstrated here; the venue is the limit} Value-equivalence is \emph{not} refuted, only untested:
+Space Invaders' determinism admits a static shortcut, so \emph{any} forward-dynamics claim (value-equivalence,
+predictive precision) is unfalsifiable on it. The proper venue is a game with genuinely unpredictable motion.
+
+\Prior Value-equivalent / value-aware model learning \cite{muzero,vaml}.
+
+% -----------------------------------------------------------------------------------------------------
+\section{Outlook: what the planner still owes}\label{sec:outlook}
+Three threads leave this document open. \emph{(1) Generality of the decomposition:} run the same $N$-channel value
+on a richer game (Pac-Man) --- do more channels populate and does play improve? This measures credit-assignment
+generality, not disentanglement (\S\ref{sec:multichannel} Scope). \emph{(2) Forward dynamics and leading:} the
+leading the Space Invaders win did \emph{not} require, and the value-equivalence question Space Invaders could
+\emph{not} test, both move to a game with unpredictable motion. \emph{(3) Perception-only closure:} replace the
+objective's oracle-enumerated candidate set with the proposer's detections and re-establish grep-clean end-to-end.
+
+% -----------------------------------------------------------------------------------------------------
+\section*{Figures and reproduction}\label{sec:figs}
+\addcontentsline{toc}{section}{Figures and reproduction}
+All figures are generated by the companion build (\file{phase2/prompts/claude\_code\_planner\_figures.md}) and
+written to \file{phase4/results/figures/}, regenerable from the checkpoints \file{si\_perceived\_value.pt},
+\file{si\_multichannel.pt}, and the world model \file{entity\_jepa\_si.pt}; the play GIF is
+\file{phase4/results/si\_policy\_play.gif}. No number in this document is hand-entered --- the build emits them
+alongside each figure (\file{figures/NUMBERS.txt}).
+
+% =====================================================================================================
+\appendix
+\newpage
+\section{Full planner source}\label{app:code}
+For reference, the complete source of the planner modules. The value ($\S\ref{sec:value}$) is
+\file{si\_perceived\_value.py}; the objective ($\S\ref{sec:objective}$) is \file{si\_cf\_perceived.py}; the
+multi-channel value and its EM training, the AWR advantage, and the deployed controller ($\S\S\ref{sec:multichannel}$--$\ref{sec:policy}$)
+are \file{si\_multichannel.py} and \file{si\_policy.py}.
+
+\subsection{\texttt{si\_multichannel.py} --- multi-channel value, EM training, AWR advantage}
+\lstinputlisting[style=pytiny]{../phase4/si_multichannel.py}
+
+\subsection{\texttt{si\_cf\_perceived.py} --- counterfactual short-horizon reward objective}
+\lstinputlisting[style=pytiny]{../phase4/si_cf_perceived.py}
+
+\subsection{\texttt{si\_policy.py} --- perceived value/state, AWR policy, and grep-clean bench}
+\lstinputlisting[style=pytiny]{../phase4/si_policy.py}
+
+\subsection{\texttt{si\_perceived\_value.py} --- perception-only value inputs}
+\lstinputlisting[style=pytiny]{../phase4/si_perceived_value.py}
+
+\begin{thebibliography}{99}
+\bibitem{sutton} Sutton \& Barto. \emph{Reinforcement Learning: An Introduction}. MIT Press, 2018.
+\bibitem{slotattn} Locatello et al. Object-Centric Learning with Slot Attention. NeurIPS 2020.
+\bibitem{diffreward} Wolpert \& Tumer. Optimal payoff functions for members of collectives (difference rewards). 2002.
+\bibitem{hra} van Seijen et al. Hybrid Reward Architecture for Reinforcement Learning. NeurIPS 2017.
+\bibitem{vdn} Sunehag et al. Value-Decomposition Networks. AAMAS 2018; Rashid et al. QMIX. ICML 2018.
+\bibitem{horde} Sutton et al. Horde: A scalable real-time architecture for off-policy learning of GVFs. AAMAS 2011.
+\bibitem{moe} Shazeer et al. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR 2017.
+\bibitem{awr} Peng et al. Advantage-Weighted Regression. 2019; Wang et al. Critic Regularized Regression. NeurIPS 2020.
+\bibitem{muzero} Schrittwieser et al. Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model (MuZero). Nature 2020.
+\bibitem{vaml} Farahmand et al. Value-Aware Loss Function for Model-based RL. AISTATS 2017.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,9 @@
+
+81 straight windows. Mean post-seed position error (sim units):
+  free predictor rollout       : 5.42   (autoregressive — the drift)
+  teacher-forced predictor     : 1.50   <- PREDICTOR + true velocity each step
+  oracle const-vel (no pred)   : 0.15   (slot space can propagate perfectly)
+  constant-velocity (ref)      : 0.00
+  VERDICT: predictor is accurate GIVEN true velocity (1.50) but the free
+           rollout drifts (5.42) -> velocity DEGRADES in the autoregressive
+           window -> CONTENT (lever 1: richer per-frame velocity to keep the window sharp).

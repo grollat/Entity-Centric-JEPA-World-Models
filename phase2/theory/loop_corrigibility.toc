@@ -1,0 +1,39 @@
+\contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
+\contentsline {paragraph}{Result.}{3}{section*.2}%
+\contentsline {paragraph}{The quantitative core.}{3}{section*.3}%
+\contentsline {paragraph}{Scope and honesty.}{3}{section*.4}%
+\contentsline {section}{\numberline {2}Related work}{3}{section.2}%
+\contentsline {paragraph}{Object-centric models.}{3}{section*.5}%
+\contentsline {paragraph}{Predictive coding.}{4}{section*.6}%
+\contentsline {paragraph}{Identifiability and singular models.}{4}{section*.7}%
+\contentsline {paragraph}{Data association and tracking.}{4}{section*.8}%
+\contentsline {paragraph}{Information cannot be created by post-processing.}{4}{section*.9}%
+\contentsline {section}{\numberline {3}Mathematical preliminaries}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Scenes, slots, and the symmetric group}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}The generative renderer}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Observation model and residual energy}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Fisher information and identifiability}{5}{subsection.3.4}%
+\contentsline {section}{\numberline {4}The predictive-coding loop as inference}{6}{section.4}%
+\contentsline {section}{\numberline {5}T1: identity among identical objects is non-corrigible}{7}{section.5}%
+\contentsline {section}{\numberline {6}The data-association sub-problem and the energy-gap law}{7}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The assignment likelihood}{7}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}The energy-gap law}{8}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Two ways the gap vanishes}{9}{subsection.6.3}%
+\contentsline {section}{\numberline {7}T2: properties are corrigible}{9}{section.7}%
+\contentsline {section}{\numberline {8}T3: the exact symmetry-breaking condition (and a renderer-relative dissociation)}{10}{section.8}%
+\contentsline {section}{\numberline {9}T4: the crossing is an identifiability bifurcation, and closing the loop amplifies it}{10}{section.9}%
+\contentsline {section}{\numberline {10}T5: route feedback to positive-Fisher directions only}{11}{section.10}%
+\contentsline {section}{\numberline {11}Illustration on a concrete system}{12}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Setup}{12}{subsection.11.1}%
+\contentsline {paragraph}{Environment.}{12}{section*.10}%
+\contentsline {paragraph}{Model.}{12}{section*.11}%
+\contentsline {paragraph}{Metrics (defined precisely).}{12}{section*.12}%
+\contentsline {subsection}{\numberline {11.2}Recorded results and the theorem each illustrates}{13}{subsection.11.2}%
+\contentsline {paragraph}{The default render is already the distinct-colour regime.}{13}{section*.13}%
+\contentsline {paragraph}{The decisive experiment (predictions, to be run).}{13}{section*.14}%
+\contentsline {paragraph}{One reproduced figure.}{14}{section*.15}%
+\contentsline {section}{\numberline {12}Scope, assumptions, and open problems}{14}{section.12}%
+\contentsline {paragraph}{Rigorous under the stated model.}{14}{section*.16}%
+\contentsline {paragraph}{Where rigour stops.}{14}{section*.17}%
+\contentsline {paragraph}{The guard against vacuity.}{14}{section*.18}%
+\contentsline {section}{\numberline {13}Conclusion}{15}{section.13}%

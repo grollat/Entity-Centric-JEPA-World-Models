@@ -1,0 +1,16 @@
+
+80 bounce windows.  Per (type, reversed-axis):
+     type axis   n  straight  post_x  post_y  post_tot  cv_post beats_cv
+    brick    x  10      0.13    2.39    8.21      9.44     6.92       no
+    brick   xy  10      0.10    3.58   16.20     17.23    32.02      YES
+    brick    y  10      0.13    3.54    5.27      7.08    37.48      YES
+   paddle   xy  10      0.06    1.41    7.38      7.62    38.00      YES
+   paddle    y  10      0.08    2.42    5.25      6.01    37.57      YES
+     wall    x  10      0.42    6.02    2.11      6.57    21.37      YES
+     wall   xy  10      0.89    7.60    7.52     12.34    37.03      YES
+     wall    y  10      0.83    1.98    5.65      6.14    39.69      YES
+
+--- x-drift systematicity (is post-bounce x-error >> y-error across windows?) ---
+  mean post-bounce |x-err| = 3.62   |y-err| = 7.20   ratio x/y = 0.50
+  -> x and y comparable (no systematic axis error)
+saved data/bounce_phaseB_multi.png

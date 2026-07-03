@@ -1,0 +1,979 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vo}{\mathbf{o}}
+\newcommand{\code}[1]{{\small\textit{Code:}~\texttt{#1}}}
+
+\title{\textbf{Entity-Centric JEPA World Models that Generalize Across Games:\\
+Architecture, Mechanisms, and a Decorrelation Recipe}}
+\author{Hypertrail World Model --- working consolidation}
+\date{2026-06-15}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a detailed, mechanism-level account of an entity-centric joint-embedding predictive world
+model (JEPA) that learns an actionable representation of a game from pixels and actions, in two cleanly
+separated halves. The \textbf{visual front-end} (Part~I) converts pixels into persistent, structured slots
+through a \emph{learned, self-supervised} pipeline of biologically-grounded modules --- magnocellular/
+parvocellular colour opponency, dense sub-pixel detection, learned identity (data association), and a
+predictive-coding feedback loop --- and we show its slots are \emph{attribute-complete}, \emph{disentangled},
+and \emph{generalize to a never-seen game} (one front-end, trained on two games, decodes the held-out third
+at parity with joint training). The \textbf{world model} (Part~II) binds those slots by a \emph{position-
+indexed bilinear read} rather than iterative attention, predicts their dynamics with a frozen relational
+core, and acquires fine, offset-dependent interactions with a \emph{decorrelation recipe}. For each module we
+give its motivation, the biological mechanism it mirrors, the equations, the code, and the measurement that
+validates it, and we evaluate the learned latent against a fragment of Basic Formal Ontology with a
+confound-robust separation gate. A structural finding bounds the design: predictive feedback can refine the
+\emph{read} but not \emph{identity} (corrigible properties vs.\ a symmetry-protected assignment). We are
+explicit about scope: \textbf{sample-efficiency} (the motivating claim) is the next experiment and is
+\emph{not} claimed here, and \textbf{open-loop control precision} is a measured limit treated as a deliberate
+non-goal.
+\end{abstract}
+
+\section{Introduction}
+We test the hypothesis that representing a scene as \emph{entities} and predicting their
+\emph{interactions} yields transferable structure, by asking falsifiable questions in order: does the
+model bind objects; does it learn interaction (not linear) dynamics; can it acquire unseeded entities'
+dynamics; does the architecture and recipe transfer to a new game; and can the latent be \emph{shown}
+to encode the world's structure? Our stance is ``only priors grounded in how the world is organized'':
+objects persist, an agent's action moves some entity, interactions are local, and not everything is
+detectable by motion. Each is operationalized below and measured.
+
+\paragraph{Contributions and honest status.} (1) The architecture and its grounded front-end
+(\S\ref{sec:arch}); (2) a decorrelation recipe for fine interactions with two within-game instances
+and one cross-game transfer (\S\ref{sec:recipe},\ref{sec:exp}) --- \emph{supported}; (3) a BFO-grounded
+probing framework with a confound-robust off-diagonal gate that caught a confound in our own results
+(\S\ref{sec:bfo}) --- \emph{supported}; (4) efficiency --- \emph{open}, deferred; (5) control precision
+--- a measured limit, scoped to tool-use (\S\ref{sec:precision}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{architecture_figure.pdf}
+\caption{Data flow. Pixels $o_t\!\in\!\R^{4\times84\times84}$ $\to$ encoder $f_\theta$ $\to$ conditional
+binder $\to$ slots $\vz_t\!\in\!\R^{5\times32}$ $\to$ relational predictor $P$ $\to$ readout/MPC, rolled
+out autoregressively ($\hat\vz_{t+1}\!\to\!\vz_t$). A pixels-only seed $\vp_t\!\in\![-1,1]^{n\times2}$
+supplies entity positions to the binder; a residual occupancy field $\rho$ and a shared gated coupling
+condition the predictor. All perception is pixels-only; privileged true state is eval-only.}
+\label{fig:arch}
+\end{figure}
+
+\section{Architecture and mechanisms}
+\label{sec:arch}
+The model has two cleanly separated halves. \textbf{Part~I, the visual front-end} (\S\ref{sec:enc}--%
+\ref{sec:frontresults}), converts pixels into a small, variable-count set of persistent, structured slots
+--- ``object files'' carrying position, orientation, presence, and identity --- by a \emph{learned,
+self-supervised} pipeline: a frozen encoder read at two depths (\S\ref{sec:enc}), then a learned front-end
+of colour opponency, dense sub-pixel detection, learned identity (association), and a predictive feedback
+loop (\S\ref{sec:seed}), with its slots shown attribute-complete, disentangled, and generalizing to an
+unseen game (\S\ref{sec:frontresults}). \textbf{Part~II, the world model} (\S\ref{sec:bind}--%
+\ref{sec:couple}), binds those slots (\S\ref{sec:bind}), reads an optional pose channel (\S\ref{sec:pose}),
+rolls them forward with a relational predictor (\S\ref{sec:pred}), and adds field-mediated interactions
+through a gated coupling on the frozen core (\S\ref{sec:couple}). Part~I produces \emph{what} and
+\emph{where}; Part~II predicts \emph{what happens next}. We present each module in the order a frame flows
+through it, with its motivation, the biological mechanism it mirrors, the mathematics, and the measurement
+that validates it.
+
+\subsection{Encoder: a DQN-style convolutional stack, read at two depths}
+\label{sec:enc}
+The encoder $f_\theta$ is the canonical Atari convolutional stack of Mnih et al.~\cite{dqn}, applied to
+a $4$-frame grayscale observation $o_t\in\R^{4\times84\times84}$ (frame stacking, also~\cite{dqn},
+makes velocity observable from a single $o_t$). It is three strided convolutions, each followed by a
+ReLU $\sigma$:
+\begin{equation}
+\Phi^{1}\!=\!\sigma\big(\mathrm{Conv}^{8\times8}_{s=4}(o_t)\big),\quad
+\Phi^{2}\!=\!\sigma\big(\mathrm{Conv}^{4\times4}_{s=2}(\Phi^{1})\big),\quad
+\Phi^{3}\!=\!\sigma\big(\mathrm{Conv}^{3\times3}_{s=1}(\Phi^{2})\big).
+\label{eq:enc}
+\end{equation}
+We write $\Phi^{\ell}\in\R^{c_\ell\times h_\ell\times w_\ell}$ for the layer-$\ell$ map ($c_\ell$
+channels on an $h_\ell\times w_\ell$ grid), and attach to each layer two geometric quantities: the
+\emph{jump} $j_\ell=\prod_{i\le\ell}s_i$ (the pixel stride between adjacent cells of $\Phi^\ell$) and
+the (theoretical) receptive field, by the standard recurrence
+\begin{equation}
+\mathrm{RF}_\ell=\mathrm{RF}_{\ell-1}+(k_\ell-1)\,j_{\ell-1},\qquad \mathrm{RF}_0=1,\ j_0=1.
+\label{eq:rfrec}
+\end{equation}
+Substituting the kernels and strides of Eq.~\ref{eq:enc}:
+
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+layer & kernel, stride & channels $c_\ell$ & grid $h_\ell\!\times\!w_\ell$ & jump $j_\ell$ (px) & $\mathrm{RF}_\ell$ (px) \\
+\midrule
+$\Phi^1$ (conv1) & $8\!\times\!8,\ s4$ & $32$ & $20\!\times\!20$ & $4$ & $\mathbf{8}$ \\
+$\Phi^2$ (conv2) & $4\!\times\!4,\ s2$ & $64$ & $9\!\times\!9$ & $8$ & $20$ \\
+$\Phi^3$ (conv3) & $3\!\times\!3,\ s1$ & $64$ & $7\!\times\!7$ & $8$ & $\mathbf{36}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The effective receptive field is smaller than this theoretical bound and Gaussian-weighted
+toward the centre~\cite{erf}, which only sharpens the argument below. A cell of $\Phi^\ell$ summarizes
+a $\mathrm{RF}_\ell\!\times\!\mathrm{RF}_\ell$ window, so a slot that reads $\Phi^\ell$ at a point can be
+bound to a single entity only if
+\begin{equation}
+\mathrm{RF}_\ell \;<\; \Delta_{\text{ent}} \quad\text{(median inter-entity spacing).}
+\label{eq:rf}
+\end{equation}
+We validate Eq.~\ref{eq:rf} \emph{directly and confound-free} in Appendix~\ref{app:straddle}: an
+ablation that, with no trained readout, measures how much one entity's feature patch changes when a
+neighbour is added shows each layer's entanglement switching on exactly as its $\mathrm{RF}$ crosses
+the spacing --- which is also what licenses the adaptive, per-slot layer selection validated, and shown
+stable under its non-differentiable layer switches, in Appendix~\ref{app:straddle}.
+
+\paragraph{Which layer, and why --- a Breakout example.} In Breakout the ball ($\sim2$px) and paddle
+sit a median $\Delta_{\text{ent}}\!\approx\!37$px apart. A $\Phi^3$ cell at the ball's location has a
+$36$px window that \emph{reaches the paddle}: its $64$ features are a \emph{blend} of ball and paddle,
+so no linear read of $\Phi^3$ there can report ``ball, not paddle'' --- it fails Eq.~\ref{eq:rf}
+($36\!\not<\!37$), and an unsupervised binder built on it tiles space rather than binding objects
+(Fig.~\ref{fig:binding}, top). A $\Phi^1$ cell at the same point has an $8$px window that sees
+\emph{only} the ball; $\Phi^1$ is separable ($8\!<\!37$) and, at $20\!\times\!20$ ($j_1\!=\!4$px), also
+the higher spatial resolution. The trade-off is \emph{content}: the $8$px window carries little beyond
+``a blob is present here,'' whereas the $36$px window carries richer appearance and local context. We
+therefore read the binder at \emph{both} depths (Eq.~\ref{eq:bind}): $\Phi^1$ for \emph{separation}
+(which entity / where) and $\Phi^3$ for \emph{content} (what it looks like). $\Phi^3$ alone blends
+entities; $\Phi^1$ alone is content-poor; the dual read is what makes a slot both correctly bound and
+informative. The failure is thus one of \emph{receptive field, not resolution}: the coarse $7\!\times\!7$
+grid is not the obstacle --- the $36$px aggregation is. Figure~\ref{fig:cnnlayers} shows this directly on
+a real frame: the ball is an isolated activation at $\Phi^1$ but, by $\Phi^3$, its cell has merged into
+the surrounding brick/paddle context.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/cnn_layers_breakout.png}
+\caption{A real Breakout frame pushed through the \emph{frozen} DQN encoder, visualized as the
+channel-aggregate activation $\lVert\Phi^\ell(\cdot)\rVert$ at each depth (per-map normalized; the ball is
+circled at the same image location in every panel). At $\Phi^1$ (RF $8$px, $20\!\times\!20$) the ball is a
+\emph{separate} activation, distinct from the paddle below and the brick field above --- it satisfies
+Eq.~\ref{eq:rf}. By $\Phi^3$ (RF $36$px, $7\!\times\!7$) the cell at the ball's location has \emph{blended}
+ball, paddle, and bricks into one aggregate, so no linear read there can isolate the ball. The spatial
+grid coarsens $20\!\to\!9\!\to\!7$, but the obstacle is the growing receptive field, not the resolution:
+this is why the binder reads $\Phi^1$ for separation and $\Phi^3$ for content (Eq.~\ref{eq:bind}).}
+\label{fig:cnnlayers}
+\end{figure}
+
+\paragraph{The content depth is selected per slot, not fixed.} We read $\Phi^3$ for content \emph{in
+Breakout} because its median spacing $\Delta\!\approx\!37$px just clears $\Phi^3$'s receptive field
+($36$px) --- this is the output of a rule, not a constant. Per slot $k$, the content depth is the
+\emph{deepest separable} layer at that slot's local spacing,
+\begin{equation}
+\ell_{\text{content}}(k)=\max\{\ell:\ \mathrm{RF}_\ell+s<\Delta_k\},
+\label{eq:adaptdepth}
+\end{equation}
+the extent-corrected binding condition (Eq.~\ref{eq:rf}), with $s$ the nearest neighbour's extent; so
+Eq.~\ref{eq:bind} reads $\Phi^{\ell_{\text{content}}(k)}$ in place of the Breakout-specific $\Phi^3$. The
+local read stays at the shallowest layer $\Phi^1$; the content read goes as deep as separability allows
+and falls back toward $\Phi^1$ at tighter spacing, flagging the \emph{resolution floor} when even
+$\Phi^1$ cannot separate ($\mathrm{RF}_8+s\ge\Delta_k$ --- the foveal crop-zoom regime). The separability
+boundary is calibrated directly from the confound-free ablation-straddle probe rather than a hand-tuned
+scalar, and the resulting hard, non-differentiable depth switches are shown not to destabilize rollouts
+(Appendix~\ref{app:straddle}, Table~\ref{tab:stability}). This is what makes the read \emph{game-general}:
+$\Phi^3$ is Breakout's instantiation of a rule that re-derives the right depth on a new game from its
+observed geometry.
+
+\subsection*{\large\textsc{Part I --- The visual front-end (pixels $\to$ structured slots)}}
+
+\subsection{A learned, self-supervised front-end}
+\label{sec:seed}
+The binder reads encoder features at a \emph{position} for each entity, so the front-end's job is to
+produce, from pixels alone and with no labels, a small \emph{variable-count} set of persistent ``object
+files'' --- slots carrying position, orientation, presence, and identity. It rests on a few grounded,
+biologically-motivated priors that recur across its modules: a \emph{magnocellular} motion channel (fast,
+colour-blind) and a \emph{parvocellular} appearance channel (fine, chromatic)~\cite{magno}; \emph{proto-
+object} grouping (object-based attention --- the whole figure, not a motion box)~\cite{objattn}; foveated
+high-resolution reads; \emph{active sensing} (microsaccade probes); and \emph{efference copy} (the action
+predicts its own visual consequence). An earlier version seeded the binder with an imported unsupervised-
+keypoint detector (Transporter~\cite{transporter}, Fig.~\ref{fig:transp}) distilled into entities by hand-
+built motion/structure/active-sensing scores; here that hand-built, per-game seed is replaced end-to-end by
+a \emph{learned} front-end --- detection, identity, and a predictive feedback loop --- which we show
+produces attribute-complete, disentangled slots that \emph{generalize to an unseen game}
+(\S\ref{sec:frontresults}).
+
+\paragraph{Colour opponency (M1).} A single grayscale channel discards colour (a strong identity cue) and
+conflates motion with colour change. We first decorrelate RGB into opponent channels --- luminance and two
+chromatic axes --- and route them as the brain does~\cite{magno}: the \emph{magno} (motion) path reads
+\emph{luminance only} ($m_t=|L_t-L_{t-1}|$, $L=0.2126R+0.7152G+0.0722B$), and the \emph{parvo} (appearance)
+path reads chromatic magnitude $\sqrt{RG^2+BY^2}$. The signature: an \emph{isoluminant} object moves the
+magno channel by $0.0000$ yet is fully visible to parvo --- the colour-blindness of motion holds end-to-end
+in the full pipeline.
+
+\paragraph{The proposer: dense sub-pixel detection.} A learned, fully-convolutional head emits a dense
+objectness heatmap; each peak is collapsed to a sub-pixel keypoint by a \emph{spatial softmax} (the
+intensity-weighted mean location, differentiable):
+\begin{equation}
+\vp_k \;=\; \sum_{u} \mathrm{softmax}(H_k)[u]\,\,\mathbf{g}[u], \qquad \mathbf{g}[u]\in[-1,1]^2.
+\label{eq:ssm}
+\end{equation}
+A \emph{global} softmax averages multiple lobes into a coarse $6.0$px estimate; restricting it to a window
+around the argmax peak recovers $1.8$px sub-pixel precision. A presence logit $\pi_k$ (the peak's sharpness)
+makes the count \emph{variable}. Training is self-supervised by \emph{transport reconstruction} (rebuild a
+later frame by copying features only at keypoints~\cite{transporter}) plus a motion$\cup$chroma
+\emph{coverage} loss so that small, rare movers are not dropped. The result, on one front-end across all
+three games: detection coverage $95$--$100\%$, and --- with oracle identity --- binding $R^2=0.97$ (Combat)
+/ $0.99$ (Breakout), confirming \emph{constructively} that precision was never the binding wall.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/transporter_breakout.png}
+\caption{Unsupervised keypoint detection, the ancestor of the learned proposer (Transporter on a Breakout
+frame). \emph{(a)} keypoints, each a spatial-softmax (Eq.~\ref{eq:ssm}) of a learned heatmap; \emph{(b)} the
+per-channel heatmaps; \emph{(c)} the transport reconstruction --- the self-supervised signal that pulls
+keypoints onto moving structure, with no labels. The learned front-end keeps this objective and adds a
+sub-pixel local read, a presence logit, and a learned associator.}
+\label{fig:transp}
+\end{figure}
+
+\paragraph{The associator: learned identity over time (the data-association result).} Detection is per
+frame; an entity must keep a \emph{stable identity} through motion, occlusion, and crossings, while the
+count changes as entities spawn and die. This data association is the front-end's hard core: a hand-built
+tracker provably could not cross it (a persistence rule made identity churn \emph{worse}). We learn it.
+Each slot is matched to detections by a motion-primary affinity $a_{ij}=w_p\,\mathrm{sim}_p(\hat\vp_i,\vp_j)
++w_e\,\mathrm{sim}_e(e_i,e_j)$ ($w_p\!\gg\!w_e$), with $\hat\vp$ a constant-velocity-plus-learned-residual
+prediction; the assignment is a differentiable Sinkhorn optimal transport~\cite{sinkhorn} at training (hard
+Hungarian at inference), births/deaths gate on presence, and supervision is label-free --- forward--backward
+\emph{cycle-consistency}~\cite{cycle} plus a contrastive re-identification term. This is the FINST / object-
+file account of identity made learnable~\cite{finst}. It closes the wall: ball binding rises to $R^2=0.99$
+\emph{without} oracle identity (vs.\ $0.49$ for the hand-built persistence pin); decorrelated multi-entity
+separation gaps run $+0.62$ to $+1.23$ (vs.\ a $+0.30$ bar); the transient shell binds at $R^2=0.97$; and on
+the identical-tank \emph{crossing} --- where appearance is useless and a hand tracker switches identity
+$35$--$66\%$ of the time --- the learned associator switches only $19\%$. No oracle, no per-game tuning, no
+teacher.\footnote{\code{phase0/proposer.py} (dense sub-pixel detection); \code{phase0/associator.py}
+(Sinkhorn affinity, cycle-consistency); \code{phase0/m1\_opponency.py} (colour opponency).}
+
+\paragraph{Predictive-coding loop.} A feed-forward front-end re-encodes the large static scene every frame,
+drowning the small dynamic signal, and never uses the world model's prediction. We invert this with a
+single-pass predictive-coding loop~\cite{predcoding}: a top-down head $g$ renders a predicted feature map
+from the predicted slots $\hat\vz$, and the front-end carries only the residual $\varepsilon=\Phi-g(\hat\vz)$
+(the surprise). Static structure is predicted away ($\varepsilon/\Phi=0.23$ on walls --- a $77\%$
+cancellation), while movers and collisions stay bright ($\varepsilon$ is $10.3\times$ mover-concentrated vs.\
+$3.1\times$ for raw $\Phi$). The loop is deliberately scoped (\S\ref{sec:precision} and the corrigibility
+result): it feeds back to refine the \emph{read} (the residual reaches the binder, preserving binding at
+$R^2=0.94$--$0.96$), but never into \emph{identity} --- relabelling identical entities is a symmetry of the
+objective that feedback can only entrench, so association stays feed-forward.\footnote{\code{phase0/stage\_p0.py}
+(the residual precheck); \code{phase0/stage\_3a.py} (the preserve-first loop).}
+
+\subsection{What the front-end produces: attribute-complete, disentangled, generalizing slots}
+\label{sec:frontresults}
+We validate the front-end's output directly, from the \emph{bound latent} (not the emitted fields), with two
+batteries on all three games. \textbf{Attribute completeness (V1):} each entity attribute decodes from the
+$32$-d slot well above its base rate --- on Combat, position $R^2\,0.98$, identity $85\%$ (vs.\ $46\%$ base),
+orientation $R^2\,0.85$, variable-count presence $R^2\,0.97$ (velocity is a deliberately weak single-frame
+quantity, $R^2\,0.40$ from the window, recovered by rollout). \textbf{Disentanglement (V2),} by single-factor
+intervention: translating an entity moves only its position decode, recolouring moves only appearance, and
+rotating moves only orientation --- a factor$\times$attribute diagonal-dominance of $0.92$ (appearance) and
+$0.97$ (orientation), with the isoluminant-recolour leak on the motion channel measured at exactly $0.0000$
+(the magno/parvo separation is architectural, not learned-and-hoped).
+
+\textbf{Generalization to an unseen game.} The strongest test: retrain the front-end on \emph{two} games and
+run the full battery on the \emph{held-out} third, with zero exposure. Held-out Breakout decodes position
+$R^2\,0.98$, identity $100\%$, appearance disentanglement $0.90$; held-out Pong decodes position $R^2\,1.00$,
+identity $100\%$, appearance disentanglement $0.99$ --- in both cases statistically indistinguishable from
+the jointly-trained front-end. \emph{One learned, self-supervised front-end replaces the per-game seed and
+produces attribute-complete, disentangled slots on a game it never saw} --- the perception half of cross-game
+transfer, and the removal of the last per-game scaffold.\footnote{\code{phase0/v1\_combat.py},
+\code{phase0/v2\_pose.py} (the V1/V2 batteries); \code{phase0/train\_loo.py} (leave-one-game-out training).}
+
+\subsection*{\large\textsc{Part II --- The world model (slots $\to$ dynamics)}}
+
+\subsection{Conditional binder: a position-indexed bilinear read}
+\label{sec:bind}
+With a position $\vp_k\in[-1,1]^2$ in hand for each entity (\S\ref{sec:seed}), binding becomes a
+\emph{read}, not a competition: slot $k$ simply samples the encoder's local and content maps at its own
+position by bilinear interpolation $\mathcal{B}$, and is conditioned on that position:
+\begin{equation}
+\vz_k \;=\; g_\phi\!\Big(\underbrace{\mathcal{B}(\Phi^{1},\vp_k)}_{\text{local, RF }8}\;\Vert\;
+\underbrace{\mathcal{B}(\Phi^{3},\vp_k)}_{\text{content, RF }36}\;\Vert\;\gamma(\vp_k)\Big),
+\qquad \mathcal{B}(\Phi,\vp)=\!\!\sum_{i\in\mathcal{N}(\vp)}\!\! w_i(\vp)\,\Phi[:,i],
+\label{eq:bind}
+\end{equation}
+with $\gamma$ a positional embedding and $w_i$ the bilinear weights over the four grid neighbours
+$\mathcal{N}(\vp)$ of $\vp$. There is \textbf{no cross-attention} --- no competition among slots for
+pixels, no iterative refinement. This is the deliberate departure from iterative slot
+attention~\cite{slotattn}, whose update
+\[ \vz \leftarrow \mathrm{GRU}\Big(\vz,\ \mathrm{softmax}_{\text{slots}}\!\big(\tfrac{Q(\vz)K(\Phi)^\top}{\sqrt d}\big)\,V(\Phi)\Big) \]
+fails here in two ways: it (a) reads the wide-RF $\Phi$ and so smears neighbouring entities together, and
+(b) admits a constant-attention fixed point that variance regularization cannot escape
+($\partial \mathrm{Var}/\partial \vz\!\to\!0$). Because Eq.~\ref{eq:bind} instead reads each entity's
+\emph{own} local features at a known location, the slots stay separated even when two entities' positions
+are correlated --- the property verified in \S\ref{sec:exp} (Fig.~\ref{fig:sep}), and the reason a
+ball-tracking opponent does not collapse into the ball's slot.
+
+\paragraph{Variable-count binding.}
+When the front-end emits a \emph{time-varying} set of entities (\S\ref{sec:seed}), the binder is extended
+with a per-slot \emph{presence mask}: a present slot reads at its tracked position as in
+Eq.~\ref{eq:bind}; an absent slot is filled with a learned empty-slot embedding $e_\varnothing$ and is
+excluded from the relational layers via a key-padding mask, so a missing entity neither reads stale pixels
+nor leaks attention. This makes births and deaths first-class --- a freshly-spawned shell takes a slot the
+frame it is confirmed and releases it when it dies --- while staying \emph{bit-identical} to the
+fixed-count binder when all slots are present (the closed games are unaffected). On Combat, masked binding
+of the transient shell recovers mover position at $R^2\!=\!+0.89$ with empty-slot variance $0.000$.
+\footnote{\code{phase1/jepa/models.py} (\texttt{variable\_count}: presence mask, $e_\varnothing$,
+key-padding in the relational layers); \code{phase2/portability/combat\_vc.py} (variable-count binding
+eval).}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.6\textwidth]{figures/slot_masks.png}\\[5pt]
+\includegraphics[width=\textwidth]{figures/strip_slots.png}
+\caption{Binding. \emph{Top:} an unsupervised binder's slots tile space (vertical strips), not objects
+--- it fails Eq.~\ref{eq:rf}. \emph{Bottom:} the position-indexed read tracks ball and paddle over a
+rollout (``what the model sees'' $+$ the per-slot encoding $\vz\!\in\!\R^{5\times32}$), giving a clean
+diagonal (ball-slot $\to$ ball $0.97$ / paddle $0.12$ on decorrelated data).}
+\label{fig:binding}
+\end{figure}
+
+\subsection{Orientation: an optional pose channel for anisotropic entities}
+\label{sec:pose}
+Position and appearance do not suffice when an entity has a \emph{heading} that its actions change without
+moving it --- a tank that rotates in place. Such an action produces $\approx\!0$ translation, so it is
+invisible both to a position-only state and to the displacement agency test (\S\ref{sec:seed}). We
+therefore add an \emph{optional} per-slot orientation term, read from \emph{pixels} (the encoder maps are
+too coarse --- conv downsampling destroys a small sprite's anisotropy, Appendix~\ref{app:ori}). At the
+seed position we grow a \emph{proto-object} --- object-based attention~\cite{objattn}: motion only
+\emph{locates} the entity, then the support is grown from that seed over appearance (the contour-bounded
+connected component of pixels within $\tau\!=\!0.3$ of the seed intensity), masking the \emph{whole}
+figure, body and barrel, regardless of motion. On that support $M_k$ we take the intensity-weighted
+central second moments $\mu_{20},\mu_{02},\mu_{11}$ and form a wrap-free orientation tensor
+\begin{equation}
+\vo_k=\frac{[\,\mu_{20}-\mu_{02},\ 2\mu_{11}\,]}{\mu_{20}+\mu_{02}}\ \big(\propto[\cos2\theta_k,\sin2\theta_k]\big),
+\qquad \theta_k=\tfrac12\,\mathrm{atan2}(o_{k,y},o_{k,x}),
+\label{eq:ori}
+\end{equation}
+whose direction is the principal axis (mod $\pi$) and whose magnitude $\lVert\vo_k\rVert$ is the anisotropy
+--- a built-in confidence (low for a near-isotropic or poorly-resolved entity). It enters the slot state
+\emph{additively}, as a residual on the binder output (Eq.~\ref{eq:bind}) through a small MLP:
+\[ \vz_k \leftarrow \vz_k + \psi_\eta(\vo_k),\qquad \psi_\eta:\R^2\!\to\!\R^{d}. \]
+Because it is additive and supplied only where needed ($\vo\!=\!\varnothing$ for axis-aligned
+Breakout/Pong $\Rightarrow$ no contribution), it is a strict, backward-compatible extension --- the closed
+games are bit-for-bit unchanged.\footnote{\code{phase1/jepa/models.py} (\texttt{bind\_cond(...,
+ori)}: the additive \texttt{ori\_mlp} pose residual); \code{phase2/portability/combat\_agency\_floor.py}
+(the proto-object support + second-moment read of Eq.~\ref{eq:ori}).}
+
+\paragraph{Predicting pose: a self-caused efference-copy head.}
+Orientation lives \emph{in} the slot, but its \emph{prediction} cannot be recovered the way velocity is.
+Differencing the noisy slot$\to\vo$ readout to get $\Delta\theta$ is low signal-to-noise --- the phase-1
+lesson that ``velocity is a fragile difference of nearly-equal slots'' reborn for pose --- so a relational
+predictor asked to emit $\Delta\theta$ by slot-differencing under a shared output loss cannot match a
+direct read (\S\ref{sec:exp}). We therefore decompose pose change into the two sources a world model must
+keep separate. The \emph{self-caused} term is supplied by a small \emph{action$\to\Delta\vo$ head} --- an
+efference copy: $\Delta\vo^{\text{self}}=\mathrm{head}([\,\vo,a\,])$, trained on its own integrated pose
+(scheduled sampling) so it stays accurate through rollout, and written back into the slot's orientation
+channel. The \emph{world-caused} term (a collision or contact that torques an entity) stays in the
+relational predictor, expressed against a constant-velocity pose baseline so smooth extrapolation is free.
+The general rule is $\Delta\vo=\underbrace{\text{CV}}_{\text{inertia}}+\underbrace{\text{relational}}_{\text{world-caused}}+\underbrace{\text{head}}_{\text{self-caused}}$;
+axis-aligned games carry none of it. This is the analogue, for pose, of attaching the action only to the
+effector slot in the predictor (\S\ref{sec:pred}): the head is the body's own copy of its motor command,
+the relational core is everything the world does to it.\footnote{\code{phase2/portability/combat\_orientation\_head.py}
+(the action$\to\Delta\vo$ efference head); \code{phase2/portability/combat\_headslot.py} (write-back into
+the slot's pose channel); \code{phase2/portability/combat\_orientation\_general.py} (the CV-baseline
+relational test that isolates self- vs world-caused).} Appendix~\ref{app:ori}
+gives the read in full, the issues we hit, and the validation.
+
+\subsection{Relational predictor}
+\label{sec:pred}
+Given the bound slots, the predictor forecasts the next step's entity states in \emph{slot space} (not
+pixels). It reads a window of $w\!=\!2$ consecutive slot-sets so that velocity --- a slot
+\emph{difference} --- is available; per slot it projects that window, attaches the action \emph{only} to
+the effector slot (the agent acts on its own body), passes all slots through $L$ relational
+self-attention layers, and adds a \emph{zero-initialized residual} --- so the predictor starts as the
+identity (``predict no change'') and learns only the corrections:
+\begin{equation}
+\begin{aligned}
+h_k^{0}&=W_{\text{in}}[\vz_{t-1,k}\Vert\vz_{t,k}]+\mathbb{1}[k\!=\!e]\,W_a a,\qquad
+h^{\ell}=h^{\ell-1}+\mathrm{MHSA}(h^{\ell-1}),\ \ h^{\ell}\!\mathrel{+}=\mathrm{MLP}(h^{\ell}),\\[2pt]
+\hat\vz_{t+1,k}&=\vz_{t,k}+W_{\text{out}}\,h_k^{L}\qquad(W_{\text{out}}\!=\!0\ \text{at init}).
+\end{aligned}
+\label{eq:pred}
+\end{equation}
+The self-attention $\mathrm{MHSA}$ over the $K$ slots is the \emph{only} place the slots exchange
+information, so it is where the interactions (ball--paddle, ball--wall) emerge. Trained on the JEPA objective
+$\mathcal{L}=\lVert\hat\vz_{t+1}-\mathrm{sg}(\vz_{t+1}^{\text{enc}})\rVert^2$ (stop-grad target), the
+predictor \emph{bends} at bounces and beats a constant-velocity baseline by $2.7$--$12\times$ across
+collision geometries (Fig.~\ref{fig:dyn}). Its limitation --- straight-segment drift in
+\emph{predicted} slots under autoregression --- is the precision issue of \S\ref{sec:precision}.\footnote{\code{phase1/jepa/models.py}
+(the relational predictor / MHSA core); \code{phase1/jepa/rollout.py} (autoregressive rollout).}
+
+\subsection{Frozen-core conditioning and the gated coupling}
+\label{sec:couple}
+Some interactions involve an entity that is not itself a slot --- a brick field, say --- and we want to
+add them \emph{without retraining the frozen core}. The field is read locally at the slot's position,
+$r_k=\mathrm{read}(\rho,\vp_k)$, and injected into that slot's predictor \emph{input}; the field's
+\emph{effect} is then read off as the counterfactual (gated) difference between predicting with and
+without it,
+\begin{equation}
+\Delta_{\text{couple}} \;=\; f(\vz, r) - f(\vz, \varnothing),
+\label{eq:gate}
+\end{equation}
+which isolates ``what does occupancy change about the predicted dynamics'' (present vs.\ absent). The
+module is masked and zero-initialized, so the frozen core is preserved by construction outside its
+region, and disjoint modules compose by addition.\footnote{\code{phase1/jepa/gen3\_gated\_coupling.py}
+(the gated coupling of Eq.~\ref{eq:gate}); \code{phase1/jepa/residual\_field.py} (the entity-subtracted
+residual field $\rho$).}
+
+\section{Grounded priors and the decorrelation recipe}
+\label{sec:recipe}
+The model's recurring failure is that a fine, offset-dependent interaction is collapsed to its
+\emph{average} over the offset: the loss takes any shortcut the data allows (shortcut
+learning~\cite{shortcut}). For occupancy-dependent collision, a frozen-core additive residual learned
+the \emph{wrong sign} at the natural $2.8\%$ collision rate; for paddle ``english'' the model predicted
+$\sim$straight-up regardless of contact offset (corr $-0.24$).
+
+The fix, on a frozen core, is five steps. \textbf{(1) Localize} with three model-light probes: an
+\emph{oracle} $R^2(\text{true variable}\!\to\!\text{outcome})$ (rules out a discontinuity; occupancy
+$\to$ reversal AUC $1.00$, offset $\to v_x$ corr $0.999$); a \emph{coverage/confound} test
+$\mathrm{AUC}(\text{geometry}\!\to\!\text{class})\!\approx\!0.5$; and a \emph{counterfactual}
+$\mathrm{corr}(\text{model output},\text{variable})$ ($-0.24$ for english $\Rightarrow$ ignored).
+\textbf{(2) Cover} on the natural manifold (a behavior the policy never produced: sparse boards;
+full-width strikes), not synthetic states. \textbf{(3) Condition} via Eq.~\ref{eq:gate}.
+\textbf{(4) Make necessary} by decorrelating until $\mathrm{AUC}\!=\!0.496$ --- a property of the
+\emph{data}: a hand-coded gating loss \emph{hurt} ($0.53$ vs $0.79$) by over-constraining where
+$\mathcal{L}$ already sufficed. \textbf{(5) Freeze} the core. Fig.~\ref{fig:recipe} shows the result is
+a per-case distribution, not a mean: a strong-correct mode and (pre-decorrelation) a backwards mode.
+
+\begin{figure}[t]
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/dz_phi_scatter.png}
+\caption{Encoder non-laziness: $\lVert\Delta\vz\rVert\!\propto\!\phi$ (corr $0.94$).}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/g1a_action_paddle.png}
+\caption{Agency: held-fixed-state counterfactuals, action $\to$ effector (direction $100\%$).}\end{subfigure}
+\caption{Two grounded priors, measured. (a) the rate prior (motion grounds the dynamic latent);
+(b) agency (the action moves exactly one entity --- how the effector is discovered).}
+\label{fig:priors}
+\end{figure}
+
+\section{Evaluation: a BFO-grounded probe with a confound-robust gate}
+\label{sec:bfo}
+We score the latent against a fragment of Basic Formal Ontology~\cite{bfo}: continuants, qualities,
+occurrents, participation, roles. The ontology is a \emph{post-hoc yardstick}, never a training signal.
+Each element is scored by \textbf{decode + intervention + baseline}. For a continuant/quality we fit a
+linear readout $R^2(\vz_k\!\to\!y_e)$ for every (slot $k$, entity $e$) and form the matrix $R_{k,e}$;
+specialization is the \emph{separation gap} on \emph{decorrelated} data,
+\begin{equation}
+\mathrm{gap}_e \;=\; R_{\sigma(e),e}\;-\;\max_{e'\neq e} R_{\sigma(e),e'},
+\label{eq:gap}
+\end{equation}
+with $\sigma$ the Hungarian slot$\to$entity assignment. The diagonal $R_{\sigma(e),e}$ alone is
+\emph{not} binding --- a slot that decodes its entity's position \emph{and} its correlated neighbour's
+has $\mathrm{gap}\!\le\!0$. Eq.~\ref{eq:gap} on decorrelated data is now a default gate; it caught a
+tracking confound in our Pong result (\S\ref{sec:exp}). Occurrents are scored by event decode (AP over
+base rate) \emph{and} a rollout-consequence intervention; roles by the action counterfactual.
+
+\section{Experiments}
+\label{sec:exp}
+\paragraph{Strategy.} We climb a complexity ladder --- home-grown deterministic simulators (exact
+ground truth for probing), then real emulators, then 3D --- each adding one structural demand so a
+failure localizes. This consolidation covers a custom Breakout and a custom Pong, same code, plus a
+Combat tank game whose new structural demand is a \emph{heading} the agent changes by rotating in place.
+
+\paragraph{Breakout: binding, dynamics, and the recipe.} Binding is clean on \emph{decorrelated}
+(random-policy) data: ball-slot $\to$ ball $0.97$ / paddle $0.12$ (vs $0.86$ under cross-attention).
+Given binding, the predictor learns interactions: on crutch-honest rollouts it bends at a bounce and
+beats constant velocity on $7/8$ geometries by $2.7$--$12\times$ (Fig.~\ref{fig:dyn}). The recipe is
+applied to two interactions, Table~\ref{tab:recipe}: bricks (an unseeded entity, a queried occupancy
+field) and english (a control surface latent in the paddle slot). One-step brick collision rises
+$0.26\!\to\!0.81$; at the \emph{rollout} level the field-conditioned trajectory tracks the true bounce
+to $11.9$px, inside the $18.5$px catch tolerance (Fig.~\ref{fig:recipe}). The two modules, masked to
+disjoint regions, compose without retraining.
+
+\begin{figure}[t]
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/bounce_phaseB_multi.png}
+\caption{Predicted (solid) bends at bounces; CV (dashed) sails through. $2.7$--$12\times$ over CV.}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/g2b_coupling_percase.png}
+\caption{Recipe result is a \emph{distribution}: a correct mode and a backwards mode the mean hides.}\end{subfigure}
+\caption{Dynamics (a) and the occupancy-coupling per-case distribution (b). The mean ``works'' hides a
+$\sim$40\% backwards mode pre-decorrelation --- why the gate is per-case, not pooled.}
+\label{fig:dyn}\label{fig:recipe}
+\end{figure}
+
+\paragraph{Pong: cross-game transfer, and the confound the gate caught.} The same architecture/recipe
+port with no per-game code; the new entity is a \emph{slow/often-stationary opponent}. The motion seed
+fails it ($94$/$124$px on still/slow), while the structural and active-sensing channels recover it to
+$\sim 5$px (Fig.~\ref{fig:seed}). \emph{Binding required Eq.~\ref{eq:gap}}: the opponent tracks the
+ball (corr $=+1.00$), so a high diagonal $R^2$ proves localization, not separation. On decorrelated
+(random-opponent) data the motion seed is \emph{not bound} (gap $-0.849$: its opponent slot decodes the
+\emph{ball}), while structural/active-sensing seeds are cleanly separated ($+0.760/+0.790$,
+Fig.~\ref{fig:sep}). Mechanistically this needed \emph{no decorrelated training} --- Eq.~\ref{eq:bind}
+separates correlated entities given a correct seed, because each slot reads its entity's own features.
+
+\begin{figure}[t]
+\begin{subfigure}{0.33\textwidth}\centering\includegraphics[width=\linewidth]{figures/seed_robustness.png}
+\caption{Perception by speed bin.}\label{fig:seed}\end{subfigure}\hfill
+\begin{subfigure}{0.30\textwidth}\centering\includegraphics[width=\linewidth]{figures/separation_gap.png}
+\caption{Decorrelated separation.}\label{fig:sep}\end{subfigure}\hfill
+\begin{subfigure}{0.33\textwidth}\centering\includegraphics[width=\linewidth]{figures/necessity.png}
+\caption{Aiming necessity.}\label{fig:nec}\end{subfigure}
+\caption{Pong cross-game (a,b) and the control negative (c). (a) the motion seed misses the still
+opponent; (b) the diagonal-binding ``win'' is a tracking confound --- only the decorrelated gap is
+honest; (c) the world-model planner does not beat reaction on routed aiming (the precision limit,
+\S\ref{sec:precision}).}
+\end{figure}
+
+\paragraph{Combat: a heading channel, and rotation agency without an oracle.} The same pipeline ports to a
+top-down tank game whose new demand is a \emph{heading} the agent changes by rotating in place --- which
+produces $\approx\!0$ translation and so is invisible to a position-only state and to the displacement
+agency test (App.~\ref{app:ori} details the pixels-only pose channel). Read from pixels and carried in the
+slot state, the heading closes agency \emph{end-to-end with no oracle}: a belief-routed predictor's
+next-orientation error is $0.159$ under the true action vs $0.281$ under \textsc{noop}. Crucially the model
+\emph{anticipates} the action-driven turn rather than extrapolating it: a direct $a\!\to\!\Delta\vo$ head
+predicts the orientation increment at $+0.55$ cosine to the truth at turn \emph{onsets}, robust across four
+disjoint seed bands, where constant velocity points the wrong way (negative on every band) --- a capability
+no loss-reweighting of the shared predictor achieves (a $\beta$-sweep wins on $0/4$ bands;
+App.~\ref{app:ori}). The advantage \emph{compounds} over a strided rollout through the turn: CV collapses to
+$0.46$ cosine at four steps while the head holds $0.73$. Combat also forces the \emph{variable-count}
+front-end (\S\ref{sec:seed}--\ref{sec:bind}): the transient shell spawns and dies, so the fused
+blob-MOT tracker and masked binding are what give it a slot --- recovering mover position at
+$R^2\!=\!+0.89$ where the fixed-count cast cannot represent the projectile at all (Fig.~\ref{fig:combat}).
+Two residuals remain, neither observability:
+identical-tank \emph{identity} through crossings (a tracker re-ID problem --- permutation-equivariant
+prediction makes a label swap cost the scene $\approx\!0$), and the same long-horizon \emph{precision}
+ceiling as Breakout/Pong, now localized to perception (\S\ref{sec:precision}).\footnote{\code{phase2/portability/combat\_agency\_endtoend.py}
+(end-to-end rotation agency, no oracle); \code{phase2/portability/combat\_vc.py} (variable-count shell
+binding); \code{phase2/portability/combat\_bfo.py} (the Combat scorecard, App.~\ref{app:bfo}).}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/combat_base.png}
+\caption{Combat from pixels, the architecture at work. Three frames of a rollout ($t\!=\!32,74,116$):
+the maze, the green player tank with its true \emph{heading} (red), the blue enemy tank, and a yellow
+shell. Overlays show the fused \emph{blob-MOT} tracks (cyan tank tracks, yellow shell track --- the
+variable-count, motion$\oplus$appearance front-end of \S\ref{sec:seed}) and the magenta constant-velocity
+\emph{position rollout}. The shell is a transient entity the variable-count binder (\S\ref{sec:bind})
+gives a slot on spawn and releases on death.}
+\label{fig:combat}
+\end{figure}
+
+\paragraph{BFO scorecard (Breakout).} Continuants and positions are \emph{encoded+used}; occurrents are
+\emph{readable but not simulated} (brick-destruction decodes with $24\times$ lift, weak use-check);
+the effector role is \emph{used (causal) but not statically decodable} --- the correct signature of a
+role. The one-glance read: the model \emph{perceives more than it simulates}, and that gap is the
+predictor's, not perception's. Qualitative rollouts in Fig.~\ref{fig:strips}.
+
+\begin{figure}[t]
+\begin{subfigure}{\textwidth}\centering\includegraphics[width=0.82\textwidth]{figures/strip_pong.png}
+\caption{Pong: predicted vs.\ realized rollout (pixels-only seed).}\end{subfigure}\\[2pt]
+\begin{subfigure}{0.5\textwidth}\centering\includegraphics[width=\textwidth]{figures/strip_keepalive.png}
+\caption{Breakout keep-alive: predicted ball path + crossing.}\end{subfigure}\hfill
+\begin{subfigure}{0.5\textwidth}\centering\includegraphics[width=\textwidth]{figures/strip_winsweep.png}
+\caption{Breakout full game, pixels-only seed (board clears).}\end{subfigure}
+\caption{The architecture at work across behaviors and games (filmstrips; animations in the
+supplement). Pixels-only perception throughout.}
+\label{fig:strips}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Bricks (unseeded entity) & English (control surface) \\
+\midrule
+confound (coverage) & dense board shields rows; geom $\Leftrightarrow$ occ & tracking centers ball ($1\%$ edge) \\
+coverage fix & legal sparse boards, natural play & full-width-strike policy \\
+oracle (learnable) & occ $\to$ reversal AUC $1.00$ & offset $\to v_x$ corr $0.999$ \\
+decorrelation cert.\ (Eq.~\ref{eq:gap}-style) & AUC $0.496$ & full-width, edge-populated \\
+result & $0.26\!\to\!0.81$ one-step; rollout $11.9$px $<$ tol & corr $-0.24\!\to\!+0.97$ \\
+\bottomrule
+\end{tabular}
+\caption{The recipe on two structurally different interactions; the modules compose on a frozen core.}
+\label{tab:recipe}
+\end{table}
+
+\section{The precision limit, scoped --- and localized to perception}
+\label{sec:precision}
+Necessity is not prediction accuracy: keep-alive is reaction-solvable, so a competent predictor is not
+\emph{required}. We test \emph{aiming} --- route the ball to a chosen target. The honest result is
+negative (Fig.~\ref{fig:nec}): at $n\!=\!84$ the world-model planner ($0.05$) is indistinguishable from
+reaction ($0.00$, Fisher $p\!=\!0.12$), while an oracle-model planner solves $1.00$. The decomposition
+is decisive: the task is solvable and the components work; the entire gap is long-horizon open-loop
+precision ($\sim 12$px compounding over a $\sim 22$-step routed shot).
+
+\paragraph{The limit is the detector, not the slot.} A seed-isolation decomposition on Combat localizes
+\emph{where} that precision is lost, and overturns the ``slot/readout representational ceiling'' we had
+carried. Feeding an \emph{oracle} seed, a linear readout decodes entity position from the slot at
+$1.8$px --- the slot \emph{can} carry near-pixel precision. The same readout under the \emph{detector}
+seed sits at $21.7$px, and the end-to-end rollout at $60.3$px (the readout amplifies seed error
+$\sim\!3\times$). So precision is \emph{perception-limited} --- the pixels-only detector, not the slot
+representation or the predictor's capacity --- which is exactly what a measurement front-end repairs and
+explains why the fused blob-MOT tracker (already $6$--$12$px) is the lever.\footnote{\code{phase2/portability/combat\_precision.py}
+(the oracle-vs-detector seed decomposition: $1.8$px / $21.7$px / $60.3$px).}
+
+\paragraph{Scoping.} We treat the residual as a deliberate
+non-goal: open-loop one-shot accuracy is the worst case, and feedback-affording settings turn precision
+into closed-loop calibration. We will \emph{prove} this with a precision \emph{tool} (its output entering
+the observation) on a \emph{leading} task (a moving target the model anticipates, the tool aims at),
+retaining the necessity control (world-model$+$tool vs reaction$+$tool) --- which closes both holes:
+precision becomes sidesteppable, and necessity (which open-loop aiming failed) is established because
+only the model can lead a mover. The decomposition above sharpens \emph{why} the tool is the right move:
+the gap is a perception measurement, not a representational wall. Future work.
+
+\section{Open: efficiency, and the ladder}
+\label{sec:open}
+The motivating claim --- entity structure makes world-modeling \emph{sample-efficient} --- is not
+measured here, and we make no efficiency claim. The next experiment is a controlled comparison against a
+pixel-CNN/MLP world model, most informatively as \emph{transfer} efficiency (entity-JEPA learns game
+$N{+}1$ in fewer samples because structure transfers), which would unify generalization and efficiency.
+We adopt active sensing for embodiment-generality, not FLOPs. The ladder continues through games adding
+one demand each --- opponent agent (Pong, done), moving/spawning fields (Space Invaders), topology and
+multiple adversaries, long-horizon credit --- toward embodied settings where the active-sensing
+front-end is free.
+
+\section{Related work}
+Object-centric representation: Slot Attention~\cite{slotattn}, conditional/tracked video variants
+SAVi~\cite{savi}; unsupervised keypoints for control (Transporter~\cite{transporter}), imported here.
+Relational/field dynamics: Interaction Networks~\cite{in}, Neural Relational Inference~\cite{nri},
+graph-network simulators~\cite{gns}, contrastive structured world models (C-SWM~\cite{cswm}).
+Self-supervised prediction: JEPA~\cite{ijepa,vjepa}. World models for control (cross-domain targets):
+Dreamer~\cite{dreamerv3}, IRIS~\cite{iris}, Genie~\cite{genie}, MuZero~\cite{muzero}. The perceptual
+front-end draws on visual neuroscience (magno/parvocellular channels, microsaccades/active vision) as a
+principled menu, operationalized and measured rather than modeled.
+
+\section{Conclusion}
+An entity-centric JEPA, seeded by a pixels-only grounded front-end, binds entities by a
+position-indexed read, learns their interactions, acquires fine interactions a prediction loss averages
+out via a decorrelation recipe, and ports to a second game --- with a BFO-grounded, confound-robust
+probe that makes ``does it encode the world'' a legible cross-game measurement. We are explicit that
+control precision is a measured limit to be met by tool-use, and that the efficiency thesis is the next
+experiment, not a present claim.
+
+\appendix
+\section{Receptive-field separation: the ablation-straddle probe}
+\label{app:straddle}
+This appendix gives the full methodology and results behind the binding condition (Eq.~\ref{eq:rf}) and
+the adaptive read-scale selection (\S\ref{sec:open}). The claim under test is that whether a slot's read
+at one entity is contaminated by a neighbour is an \emph{architectural} property --- it depends only on
+the read layer's receptive field $\mathrm{RF}_\ell$ versus the inter-entity spacing $\Delta$, not on any
+trained readout or game-specific statistic. We measure this directly, with an ablation, so that nothing
+is decoded and there is no entity--entity correlation to confound the result.
+
+\paragraph{Setup.} On a blank $84\times84$ canvas we draw two boxes at \emph{independently} sampled
+positions: a ``big'' entity (extent $\approx 20$px, value $200$) and a ``small'' entity
+($\approx 3$px, value $255$); their separation $\Delta$ (in $84$-px input space) is therefore random and
+uncorrelated with anything. Each frame is passed through the \emph{frozen} encoder $f_\theta$
+(Eq.~\ref{eq:enc}, the trained Breakout weights), yielding the maps $\Phi^1,\Phi^2,\Phi^3$. For a layer
+$\ell$ we read a $3\times3$ bilinear patch $\mathcal{P}_\ell(\vp)$ --- the same read the binder uses
+(Eq.~\ref{eq:bind}) --- at each entity's centre, under three renders: \texttt{both} (both entities),
+\texttt{solo} (that entity alone).
+
+\paragraph{The metric (an ablation, no readout).} The \emph{straddle} of layer $\ell$ is the relative
+change in an entity's patch caused by \emph{adding} the other entity:
+\begin{equation}
+\mathrm{straddle}(\ell)=\tfrac12\!\left(
+\frac{\lVert \mathcal{P}^{\text{both}}_\ell(\vp_{\text{big}})-\mathcal{P}^{\text{solo}}_\ell(\vp_{\text{big}})\rVert}
+     {\lVert \mathcal{P}^{\text{solo}}_\ell(\vp_{\text{big}})\rVert}
++\frac{\lVert \mathcal{P}^{\text{both}}_\ell(\vp_{\text{small}})-\mathcal{P}^{\text{solo}}_\ell(\vp_{\text{small}})\rVert}
+     {\lVert \mathcal{P}^{\text{solo}}_\ell(\vp_{\text{small}})\rVert}\right).
+\label{eq:straddle}
+\end{equation}
+If $\ell$'s receptive field at one entity does not reach the other, adding the other leaves the patch
+unchanged and $\mathrm{straddle}\!\approx\!0$ (separated); if it reaches across, the patch changes and
+$\mathrm{straddle}$ is large (entangled). The quantity is a raw feature-vector difference --- no decoder,
+no learned probe, and independently-sampled positions --- so it measures receptive-field overlap as a
+perturbation and is confound-free by construction. We report the median over $1500$ random layouts per
+spacing bin (Fig.~\ref{fig:straddle}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\textwidth]{figures/straddle_heatmap.png}
+\caption{Ablation straddle (Eq.~\ref{eq:straddle}), median over $1500$ independent two-entity layouts, on
+the frozen encoder. Green $\approx0$ = separated, red = entangled. Each layer's entanglement switches on
+precisely as the spacing drops below its receptive field: $\varphi^1$ (RF 8) is clean for spacing
+$\gtrsim$22px, $\varphi^2$ (RF 20) $\gtrsim$38px, $\varphi^3$ (RF 36) $\gtrsim$55px.}
+\label{fig:straddle}
+\end{figure}
+
+\paragraph{Reading the result.} Down each column, a layer separates exactly once the spacing exceeds
+$\sim$its receptive field, so the \emph{deepest separable} layer at any spacing is the deepest $\ell$
+with $\mathrm{RF}_\ell<\Delta$ --- i.e.\ $\ell_{\text{sep}}$ of the selection rule (\S\ref{sec:open}). The
+top row (spacing $<12$px) is entangled at \emph{every} layer: no read can separate, which is the
+\emph{resolution floor} (the flag case for the adaptive rung, where the foveal crop-zoom is required).
+The thresholds ($\sim$22/38/55px) sit above the bare receptive fields (8/20/36px) by roughly the entity
+extent ($\sim$20px): two entities of extent $s$ do not separate until $\Delta>\mathrm{RF}_\ell+s$, since
+the window must clear the neighbour's body, not just its centre. The adaptive rule therefore uses the
+extent-corrected condition $\ell_{\text{sep}}=\max\{\ell:\mathrm{RF}_\ell+s<\Delta\}$, with $s$ the
+nearest neighbour's observed extent (the contaminant, not the slot's own body), calibrated directly from
+this probe rather than a hand-tuned scalar --- the detector's heatmap spread is too flat to serve as $s$. The probe reads at the entities' true centres to isolate the
+receptive-field effect; at deployment the read is at the observed keypoint instead. Code:
+\texttt{portability/adaptive\_layer.py}; data: \texttt{results/adaptive\_layer.npz}.
+
+\paragraph{Stability of the hard selection.} The rule is not differentiable, so the discontinuity could
+in principle bite: as spacing crosses a layer threshold the content read jumps
+($\varphi^3\!\to\!\varphi^2$), so the slot encoding is discontinuous in geometry. The worry is rollout
+flicker --- an entity drifting across a boundary flips the layer frame-to-frame and injects jitter into
+the prediction. We measure this directly on crutch-honest rollouts across three regimes: Breakout and
+Pong (normal play, where the rule mostly reproduces the fixed $\varphi^1/\varphi^3$ choice and flips only
+on the ball's approach) and a scale-varying layout (off-scale entities, where flips are frequent). For
+fixed selection, the hard adaptive rule, and the rule with \emph{hysteresis} (sticky selection: flip
+only once geometry crosses by a margin), we report the per-slot layer-flip rate, the slot-encoding jitter
+$\lVert z_t-z_{t-1}\rVert$ at flip vs.\ non-flip frames, and the rollout error against fixed
+(Table~\ref{tab:stability}).
+
+Two pre-registered conditions would motivate a soft, differentiable blend: jitter at flips substantially
+exceeding ordinary-motion jitter, \emph{and} rollout error worse than fixed. Neither holds. Flips are
+rare ($2$--$6\%$); jitter at flips is indistinguishable from non-flip motion on the normal games and only
+$1.24\times$ it in the hard regime (where the small fast entity's ordinary jitter is already large); and
+the adaptive rollout error never exceeds fixed --- it is \emph{better} on Breakout/Pong ($-0.2/-0.7$px)
+and statistically tied on the scale-varying layout ($+0.4$px on a $16.8$px baseline). Hysteresis cleanly
+removes the few flips on the normal games at no error cost but is net-neutral-to-slightly-worse in the
+hard regime (rarer but larger held jumps), so we ship the bare rule. We therefore adopt the hard rule as
+the deployed read-scale selector and \emph{defer} the trainable soft-attention variant \emph{with
+evidence} rather than skipping it: this table is its motivating gate, and it did not fire. One honest
+caveat: the measured quantity is the decoded-position discontinuity --- what rollouts actually integrate,
+hence the relevant signal --- while the raw appearance-feature jump at a flip would require the trained
+predictor that the soft variant \emph{is}, and is left to that work. Data:
+\texttt{results/adaptive\_stability.npz}.
+
+\begin{table}[h]\centering\small
+\caption{Hard-selection stability across three regimes. Flip rate $=$ fraction of rollout frames a slot's
+content layer changes; jitter $=\lVert z_t-z_{t-1}\rVert$ at flip vs.\ non-flip frames; rollout error
+relative to the fixed $\varphi^1/\varphi^3$ baseline (parenthetical $\Delta$ vs.\ fixed). The
+discontinuity neither adds jitter beyond ordinary motion nor degrades rollout error in any regime.}
+\label{tab:stability}
+\begin{tabular}{llcccc}
+\toprule
+Regime & Variant & Flip rate & Jitter@flip & Jitter@non & Roll.\ err (px) \\
+\midrule
+Breakout & fixed & $0.0\%$ & $0.0$ & $3.5$ & $0.5$ \\
+ & adaptive & $3.6\%$ & $3.8$ & $3.5$ & $0.3$ \,($-0.2$) \\
+ & \;\;+hysteresis & $0.0\%$ & $0.0$ & $3.4$ & $0.2$ \,($-0.3$) \\
+\midrule
+Pong & fixed & $0.0\%$ & $0.0$ & $3.4$ & $1.2$ \\
+ & adaptive & $5.9\%$ & $3.1$ & $3.0$ & $0.5$ \,($-0.7$) \\
+ & \;\;+hysteresis & $2.0\%$ & $3.1$ & $2.7$ & $0.3$ \,($-0.9$) \\
+\midrule
+Scale-varying & fixed & $0.0\%$ & $0.0$ & $16.4$ & $16.8$ \\
+ & adaptive & $2.0\%$ & $14.8$ & $11.9$ & $17.1$ \,($+0.4$) \\
+ & \;\;+hysteresis & $0.3\%$ & $21.5$ & $11.0$ & $17.5$ \,($+0.8$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Orientation: the pose channel in detail}
+\label{app:ori}
+Combat adds an entity property the earlier games lack: a \emph{heading} the agent changes by rotating in
+place. A rotate action produces $\approx\!0$ translation, so it is invisible to a position-only state and
+to the displacement agency test. We read orientation from pixels and inject it into the slot state
+(Eq.~\ref{eq:ori}). It must come from \emph{pixels}: the DQN stack's conv1 stride-4 downsampling destroys
+the fine anisotropy of a $\sim\!5$px sprite --- the orientation signal in the conv maps is effectively
+zero --- so the pose channel is a separate, fine-resolution read.
+
+\paragraph{The read, and why the \emph{support} is the whole story.} Given the support $M_k$, the tensor
+$\vo_k$ (Eq.~\ref{eq:ori}) is a standard intensity-weighted second-moment axis. The difficulty is which
+pixels enter $M_k$. Defining it by \emph{motion} (the frame-difference bounding box) fails: a translating
+tank's frame-difference is its body edges, and the thin barrel --- which carries the heading --- barely
+moves and is dropped, leaving a near-square body whose principal axis is ill-defined
+($\lVert\vo_k\rVert\!\to\!0$). The fix is an \emph{object-based-attention proto-object}~\cite{objattn}:
+motion only \emph{locates} the entity (the attention-capturing transient), and the support is then grown
+from that seed over \emph{appearance} --- a contour-bounded connected component of intensity-similar
+pixels --- so it fills the whole figure, body and barrel, whether or not the barrel moved
+(Fig.~\ref{fig:oriB_support}). The mask is adaptive (no fixed window) and game-general (``attend to a
+moving point, spread to fill its figure'').
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\textwidth]{figures/oriB_support.png}
+\caption{The proto-object support on a real Combat tank. Motion locates the tank; an object-based-attention
+region-grow over appearance (cyan) masks the \emph{whole} figure --- body \emph{and} barrel --- so the
+moment axis (cyan line) matches the true heading (red) on both straight and turning frames, with healthy
+confidence $\lVert\vo\rVert$. The earlier motion-defined support dropped the barrel and collapsed the axis
+on straight phases.}
+\label{fig:oriB_support}
+\end{figure}
+
+\paragraph{The issues we hit (each a measured negative).}
+\emph{(i) A foveated read is needed.} At the native $\sim\!5$px the moment axis cannot separate rotation
+from discretization jitter; a $2\times$ foveated crop ($\sim\!10$px, cropped from the native render, not
+an upsample of the $84\times84$) is the minimum that reads cleanly.
+\emph{(ii) Pose-in-state fixed the readout but not, at first, agency.} Injecting $\vo$ raised the
+slot-state variance $\sim\!100\times$ (curing an ill-conditioned position readout that had made rollouts
+diverge), yet the predictor still ignored the action --- $\Delta\theta$ prediction was identical with the
+true action and with NOOP. This looked like an intrinsic observability floor.
+\emph{(iii) It was a windowing artifact, not a floor.} The orientation \emph{estimate} collapsed to zero
+on straight phases (Fig.~\ref{fig:oriB_track}, grey) --- the motion support dropping the barrel above.
+\emph{Decorrelated} runs showed the \emph{same} read tracking cleanly ($\lVert\vo\rVert\!\approx\!0.66$) at
+the \emph{same} resolution whenever the entity was actively rotating, ruling out a $5$px floor. The
+proto-object support removed the collapse (Fig.~\ref{fig:oriB_track}, cyan: heading tracked to
+$\sim\!5^\circ$ on straight and turning).
+\emph{(iv) A plain geometry bug.} The rendered barrel could leave the game-window boundary and clip the
+read; fixing it lifted confidence to $\lVert\vo\rVert\!\approx\!0.6$.
+\emph{(v) Agency is then learnable.} On the clean read, per-step $a\!\to\!\Delta\theta$ is $+0.59$
+(rotation-frame $|\Delta\theta|$ $7.5^\circ$ vs $0.3^\circ$ on straight, SNR $\sim\!23\times$), and a
+predictor retrained on it \emph{uses} the action ($\Delta\theta$ error $0.131$ under the true action vs
+$0.225$ under NOOP, oracle-routed to isolate the read, reversing the earlier null).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.86\textwidth]{figures/oriB_tracking.png}
+\caption{Estimated vs.\ true player heading over a rollout. The motion-bbox support (grey) drifts and
+collapses through the straight phase (frames $\sim\!40$--$75$); the proto-object read (cyan) tracks the
+true heading (red) throughout, straight and turning. Same encoder, same $\sim\!5$px sprite --- the
+difference is entirely the support.}
+\label{fig:oriB_track}
+\end{figure}
+
+\paragraph{Closing it without the oracle, and anticipating the turn.} Replacing the oracle with a
+\emph{deployed} belief $P(\text{slot}=\text{player})$ from observed action--$(\text{translation},\Delta\theta)$
+correlation reproduces the result end-to-end: next-orientation error $0.159$ under the true action vs
+$0.281$ under \textsc{noop}, no oracle and no per-game cue. But beating the \emph{null} (\textsc{noop}) is a
+weak bar; against the strong \emph{constant-velocity} baseline the shared relational predictor does
+\emph{not} anticipate a turn (it is CV-like at onset), and no onset-weighting of its loss balances onset
+against smooth extrapolation --- a $\beta$-sweep, scored in $\vo$-tensor space across four disjoint seed
+bands, wins on $0/4$. The resolution is to \emph{decouple}: since $\vo=A[\cos2\theta,\sin2\theta]$, a
+heading change $\delta\theta$ rotates $\vo$ by $2\delta\theta$, so $\Delta\vo$ is an action-conditioned
+\emph{linear} map on the current pose --- unreadable from near-zero pre-onset dynamics but trivial from the
+action. A small head predicting $\Delta\vo$ from $[\vo_t,a]$ (gated by the belief) beats CV at onset by
+$+0.55$ vs negative cosine ($4/4$ bands), and the gap compounds over rollout (CV collapses to $0.46$ at
+four strided steps through a turn while the head holds $0.73$). Two negatives bound the design. First, the
+predictor cannot do this itself: putting orientation \emph{in} the slot and predicting it relationally
+fails because $\Delta\vo$ must then be read by differencing a noisy slot$\to\!\vo$ readout, drowning the
+small increment ($+0.1$ vs the head's $+0.55$) --- the same ``velocity-is-a-fragile-difference'' trap that
+forced explicit-velocity supervision earlier. Second, feeding the clean heading \emph{back} into the slot
+so the predictor might couple it to \emph{position} does not help: a heading-aware vs.\ heading-blind
+ablation is bit-identical, the predictor assigning heading zero weight because position is near-perfectly
+constant-velocity at this scale, and the residual scene-prediction error is the slot-precision ceiling of
+\S\ref{sec:precision}, not orientation. Orientation is thus a \emph{decoupled, self-caused} channel: read
+from pixels, predicted by an efference-copy head, kept out of the relational predictor.
+
+\paragraph{The methodological law.} Before concluding a quantity is unobservable, verify that the
+perception read's \emph{support actually contains the discriminative part}. A windowed data-correlation
+($+0.55$ over a horizon) certified neither per-step learnability nor a floor; the ``floor'' was an artifact
+of the support, and a barrel-vector estimator we had dismissed turned out to have been evaluated on the
+same barrel-excluding window (it gives clean \emph{absolute} heading once the support is fixed; the moment
+axis is used for $\Delta\theta$, as its mod-$\pi$ form is flip-free). Validate the read against the exact
+quantity the consumer needs.
+
+\section{BFO scorecards (per game)}
+\label{app:bfo}
+
+\paragraph{How each indicator is computed.} Each structure is probed by three operations on the frozen
+model's slots; the true state is used only as the eval target.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Decode} (is it \textsc{encoded}?) --- a cross-validated linear probe maps the slots to the true
+quantity: $R^2$ (variance explained) for continuous quantities, average precision (AP) against the
+\emph{base rate} (event prevalence) for binary events, with the \emph{lift} $=\text{AP}/\text{base}$.
+\textsc{encoded} iff the decode clears base/chance.
+\item \emph{Separation} (is a continuant \textsc{bound}, not confounded?) --- the decode is re-run on
+\emph{decorrelated} play and scored by the off-diagonal gap $g=R^2(\text{own})-\max_{j}R^2(\text{other}_j)$
+(Eq.~\ref{eq:gap}). On correlated play a slot can decode a neighbour's position (e.g.\
+opponent-tracks-ball), so only $g$ on decorrelated data is confound-robust; \textsc{separated} iff
+$g\ge0.3$.
+\item \emph{Use} (is it \textsc{used}, or merely present?) --- intervene on the structure (ablate the field,
+drop a participant, route the action elsewhere) and measure the change in the predictor's output
+($\Delta$dynamics, $\Delta$AP, a counterfactual ratio). A structure can be \textsc{encoded} yet not
+\textsc{used}.
+\end{itemize}
+Categories are BFO: continuants (objects), qualities (their properties), occurrents (events), participations
+(which entities an event binds), roles (function). A \emph{role} is the diagnostic case --- it should be
+\textsc{used} (causal) but \emph{not} statically decodable; that signature is correct, not a failure.
+Legend: $\checkmark$ encoded$+$used; $\sim$ encoded/separated, use weak; $\triangleright$ used (causal),
+decode-weak (role); $\times$ absent; --- N/A (degenerate).
+
+\begin{table}[h]\centering\footnotesize
+\caption{Breakout (combined model: base $+$ brick-field $+$ english; pixels-only seed). \textbf{6/13
+encoded$+$used, 11/13 present.}}
+\label{tab:bfo_breakout}
+\begin{tabular}{@{}llll@{}}
+\toprule
+structure & decode & use / separation & status \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Continuants (3/3)}}\\
+ball & $R^2\,1.00$ & own/other $17.9\times$ & $\checkmark$ encoded$+$used \\
+paddle & $R^2\,1.00$ & own/other $5.9\times$ & $\checkmark$ encoded$+$used \\
+brick field & occ.\ bal-acc $0.56$ (chance $.50$) & ablation $\Delta$dyn $61\%$ & $\checkmark$ explicit field \\
+\multicolumn{4}{@{}l}{\emph{Qualities (2/6)}}\\
+ball.position & $R^2\,1.00$ & use $1.00$ & $\checkmark$ encoded$+$used \\
+paddle.position & $R^2\,1.00$ & use $1.00$ & $\checkmark$ encoded$+$used \\
+ball.velocity & $R^2\,0.64$ & --- & $\sim$ use weak \\
+paddle.velocity & $R^2\,0.32$ & --- & $\sim$ weak \\
+paddle.shape,\ brick.position & --- & --- & — N/A (constant) \\
+\multicolumn{4}{@{}l}{\emph{Occurrents (0/4)}}\\
+paddle\_bounce & AP $0.01$ ($5\times$ base) & particip.\ $\Delta$ weak & $\sim$ readable, not simulated \\
+wall\_bounce & AP $0.17$ ($15\times$) & particip.\ $\Delta$ weak & $\sim$ readable, not simulated \\
+brick\_destroy & AP $0.19$ ($17\times$) & particip.\ $\Delta$ weak & $\sim$ readable, not simulated \\
+life\_lost & AP $0.00$ ($0\times$) & --- & $\times$ absent \\
+\multicolumn{4}{@{}l}{\emph{Participations (1/1) \& Roles}}\\
+brick\_destroy : ball$+$brick & $R^2\,0.96$ & ablation $\Delta$AP $0.12$ & $\checkmark$ encoded$+$used \\
+effector (role) & action-dec.\ $0.44$ (base $.33$) & cf $4.1\times$ & $\triangleright$ used, decode-weak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\footnotesize
+\caption{Pong (seed C2, pixels-only). \textbf{Continuant separation 3/3} on the decorrelated gate;
+decorrelation sanity $\max|\text{inter-entity pos.\ corr}|=0.17$. Occurrents/participations N/A (no field).}
+\label{tab:bfo_pong}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+structure & decorr.\ decode & sep.\ gap $g$ & dynamics vs CV & status \\
+\midrule
+ball & $R^2\,0.998$ & $+0.829$ & $0.032$ vs $0.047$ & $\checkmark$ separated$+$used (beats CV) \\
+paddle & $R^2\,1.000$ & $+0.724$ & $0.075$ vs $0.060$ & $\sim$ separated (ties CV) \\
+opponent & $R^2\,1.000$ & $+0.717$ & $0.024$ vs $0.017$ & $\sim$ separated (ties CV) \\
+\midrule
+effector (role) & \multicolumn{3}{l}{action$\to$displacement lands on true effector ($100\%$)} & $\checkmark$ used \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\footnotesize
+\caption{Combat (head $+$ variable-count front-end, \textbf{work in progress}). Tanks bind; orientation is
+carried via the efference head; and the transient \emph{shell now binds} under the variable-count
+front-end (\S\ref{sec:bind}, Gate 2: mover position $R^2\,{+}0.89$, empty-slot var $0.000$). The remaining
+gap is the fire/hit \emph{occurrents} --- the win/lose dynamics --- which need the rollout head (Gate 3),
+not perception.}
+\label{tab:bfo_combat}
+\begin{tabular}{@{}llll@{}}
+\toprule
+structure & decode & base & status \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Continuants \& qualities}}\\
+tank.position & $R^2\,+0.37$ & --- & modeled (modest; precision ceiling) \\
+opponent.position & $R^2\,+0.13$ & --- & $\sim$ weak \\
+tank.heading (slot latent) & $R^2\,{-}0.00$ & --- & via head, not the slot (App.~\ref{app:ori}) \\
+\multicolumn{4}{@{}l}{\emph{Shell continuant (variable-count --- now bound, Gate 2)}}\\
+shell bound (var-count) & mover pos.\ $R^2\,{+}0.89$ & --- & $\checkmark$ bound (empty-slot var $0.000$) \\
+shell present? (fixed-count) & AP $0.21$ & $0.23$ & $\times$ absent without var-count \\
+shell position (fixed-count) & $R^2\,0.07$ & --- & $\times$ absent without var-count \\
+\multicolumn{4}{@{}l}{\emph{Occurrents (win/lose dynamics)}}\\
+opp\_fire perceived & AP $0.02$ & $0.02$ & $\times$ absent \\
+my shot will hit ($\le25$ ahead) & --- & $0.00$ & not forecastable \\
+I will be hit ($\le25$ ahead) & --- & $0.00$ & not forecastable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The one-glance reads: \emph{Breakout} --- the model perceives more than it simulates (continuants
+and positions bound$+$used; events readable but not simulated; the gap is the predictor's, not
+perception's). \emph{Pong} --- all three entities separate on the honest (decorrelated) gate, the result
+the cross-game port turned on. \emph{Combat} --- tanks (position, and orientation via the head) are
+modelled and the transient shell now binds under the variable-count front-end; the open gap is narrowed
+to the fire/hit \emph{events} (the rollout head, Gate 3), not perception.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{objattn} Egly, Driver \& Rafal. Shifting visual attention between objects and locations. JEP:General 1994; Walther \& Koch. Modeling attention to salient proto-objects. Neural Networks 2006. (object-based attention / proto-objects.)
+\bibitem{magno} Livingstone \& Hubel. Segregation of form, color, movement, and depth. Science 1988. (magno/parvo pathways); Buchsbaum \& Gottschalk. Optimum colour information transmission in the retina. Proc.\ R.\ Soc.\ B 1983. (opponent channels.)
+\bibitem{sinkhorn} Cuturi. Sinkhorn Distances: Lightspeed Computation of Optimal Transport. NeurIPS 2013; Kuhn. The Hungarian Method. Naval Res.\ Logist.\ 1955.
+\bibitem{cycle} Wang, Jabri \& Efros. Learning Correspondence from the Cycle-Consistency of Time. CVPR 2019.
+\bibitem{finst} Pylyshyn. The role of location indexes in spatial perception (FINST). Cognition 1989; Kahneman, Treisman \& Gibbs. The reviewing of object files. Cognitive Psychology 1992.
+\bibitem{predcoding} Rao \& Ballard. Predictive coding in the visual cortex. Nature Neuroscience 1999; Friston. The free-energy principle. Nat.\ Rev.\ Neurosci.\ 2010.
+\bibitem{dqn} Mnih et al. Human-level control through deep reinforcement learning. Nature 2015. (the $8/4\!\cdot\!4/2\!\cdot\!3/1$ Atari conv stack + frame stacking.)
+\bibitem{erf} Luo et al. Understanding the Effective Receptive Field in Deep Convolutional Neural Networks. NeurIPS 2016.
+\bibitem{slotattn} Locatello et al. Object-Centric Learning with Slot Attention. NeurIPS 2020.
+\bibitem{savi} Kipf et al. Conditional Object-Centric Learning from Video (SAVi). ICLR 2022.
+\bibitem{transporter} Kulkarni et al. Unsupervised Learning of Object Keypoints for Perception and Control. NeurIPS 2019.
+\bibitem{in} Battaglia et al. Interaction Networks. NeurIPS 2016.
+\bibitem{nri} Kipf et al. Neural Relational Inference. ICML 2018.
+\bibitem{gns} Sanchez-Gonzalez et al. Learning to Simulate Complex Physics with Graph Networks. ICML 2020.
+\bibitem{cswm} Kipf et al. Contrastive Learning of Structured World Models. ICLR 2020.
+\bibitem{ijepa} Assran et al. Self-Supervised Learning from Images with a JEPA. CVPR 2023.
+\bibitem{vjepa} Bardes et al. V-JEPA. 2024.
+\bibitem{dreamerv3} Hafner et al. Mastering Diverse Domains through World Models (DreamerV3). 2023.
+\bibitem{iris} Micheli et al. Transformers are Sample-Efficient World Models (IRIS). ICLR 2023.
+\bibitem{genie} Bruce et al. Genie: Generative Interactive Environments. ICML 2024.
+\bibitem{muzero} Schrittwieser et al. Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model. Nature 2020.
+\bibitem{shortcut} Geirhos et al. Shortcut Learning in Deep Neural Networks. Nature Machine Intelligence 2020.
+\bibitem{bfo} Arp, Smith, Spear. Building Ontologies with Basic Formal Ontology. MIT Press 2015.
+\end{thebibliography}
+
+\end{document}

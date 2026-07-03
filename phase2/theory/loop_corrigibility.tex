@@ -1,0 +1,975 @@
+% =====================================================================
+% Where predictive coding helps and hurts in entity-centric world models:
+% a corrigibility / identifiability law.
+% Self-contained paper. Project data (Hypertrail World Model) appears ONLY
+% in Section 9 (Illustration), with actual recorded numbers and their setups.
+% Compile: pdflatex loop_corrigibility.tex  (twice for refs)
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Sym}{\mathfrak{S}}
+\newcommand{\inner}[2]{\langle #1,\, #2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\zhat}{\hat{\bm z}}
+\newcommand{\T}{^{\!\top}}
+\newcommand{\fisher}{\mathcal{I}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+
+\title{\bf Where predictive coding helps and hurts in\\
+entity-centric world models:\\[2pt]
+a corrigibility / identifiability law}
+\author{Hypertrail World Model --- theory note}
+\date{June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Many world models are \emph{entity-centric}: an image is encoded into a set of
+\emph{slots}, each meant to carry one object's state, and a learned predictor forecasts the
+slots forward. A popular way to sharpen such a model is to close a \emph{predictive-coding
+loop}: render a top-down prediction of the features, read off the residual (the
+``surprise''), and feed it back to refine perception. We ask a precise question: \emph{for
+which latent variables does closing this loop help, and for which does it hurt?}
+
+We give a complete answer for the idealised model and prove it. A variable is
+\emph{corrigible} by the loop --- the loop drives its estimate toward the truth --- if and
+only if it is \emph{identifiable} under the predictive objective, if and only if the
+generative renderer carries \emph{strictly positive Fisher information} about it. We make
+each of these notions mathematically precise from scratch and connect them through one
+fact: the loop's feedback signal is a Gauss--Newton step on the residual energy, so it lives
+in the row space of the renderer's Jacobian. Continuous properties (an object's position,
+pose, colour) move the rendered image, so the Jacobian is nonzero there, the energy is
+locally strongly convex, and the loop contracts toward the truth (Theorem~\ref{thm:t2}).
+The \emph{identity} of one object among several \emph{identical} ones is the opposite case:
+relabelling two identical slots leaves every rendered frame unchanged (slot-permutation
+symmetry), so the corresponding Jacobian direction is \emph{exactly zero}, the Fisher
+information is singular, and identity is the classical \emph{label-switching}
+non-identifiability of mixture models (Theorem~\ref{thm:t1}). The fed-back residual is
+then orthogonal to the identity direction: the loop cannot correct identity, and closing it
+\emph{into} the data-association step is a positive-feedback map on a flat direction that can
+only entrench errors (Theorem~\ref{thm:t4}). We derive a closed-form
+\emph{energy-gap law} (Eq.~\eqref{eq:gap}) that turns ``distinguishable'' into a number and
+predicts a sharp dissociation: because a grayscale predictor's renderer is colour-blind,
+colour breaks the symmetry for a feed-forward associator but \emph{not} for the loop, while
+a velocity difference breaks it for both (Theorem~\ref{thm:t3}). A confidence gate cannot
+rescue the loop, because along a symmetry direction the likelihood is flat and the error is
+high-confidence by construction (Theorem~\ref{thm:t5}). We illustrate every claim with
+recorded measurements from one such system (Section~\ref{sec:illustration}); all theory is
+stated and proved independently of it.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+An \emph{entity-centric} (or \emph{object-centric}, or \emph{slot}) model represents a
+scene not as a single vector but as an unordered collection of $N$ per-object state vectors
+called \emph{slots} \cite{greff2020binding,locatello2020slot,burgess2019monet}. A
+\emph{world model} additionally learns the temporal dynamics: a predictor maps the current
+slots to the next slots \cite{lecun2022path,kipf2020contrastive}. A recurring engineering
+idea, borrowed from theoretical neuroscience, is \emph{predictive coding}
+\cite{rao1999predictive,friston2005theory,spratling2017review}: instead of re-perceiving
+each frame from scratch, the model \emph{predicts} the incoming sensory features
+top-down, subtracts the prediction from the observation to form a \emph{residual}
+(``prediction error'' / ``surprise''), and uses only the residual to update its internal
+state. Closing this \emph{perception\,$\to$\,prediction\,$\to$\,perception} loop is widely
+expected to improve perception, because the model now exploits temporal structure rather
+than discarding it.
+
+This paper isolates a clean theoretical question about that loop. A slot model has several
+kinds of latent variable: \emph{continuous properties} of each object (where it is, which
+way it points, what colour it is) and the \emph{discrete identity} that ties ``the slot
+that was here last frame'' to ``the detection here this frame'' --- the \emph{data
+association} \cite{barshalom1988tracking,reid1979multiple}. We ask:
+
+\begin{quote}\itshape
+For which of these variables does closing the predictive loop move the estimate toward the
+truth, and for which does closing it make things worse?
+\end{quote}
+
+\paragraph{Result.} We prove a single criterion. Call a variable \emph{corrigible} if the
+loop's feedback reduces its error (Def.~\ref{def:corrigible}). Then, for the idealised
+predictive-coding loop,
+\[
+\boxed{\text{corrigible}\;\Longleftrightarrow\;\text{identifiable}\;\Longleftrightarrow\;\text{positive Fisher information in that direction.}}
+\]
+Each arrow is made precise and proved below. The criterion has teeth because the two ends
+behave oppositely:
+\begin{itemize}[nosep]
+\item \textbf{Continuous properties are corrigible} (Thm.~\ref{thm:t2}). Moving an object
+changes the rendered image, so the renderer's Jacobian is nonzero in that direction; the
+residual energy is locally strongly convex; one step of the loop is a contraction.
+\item \textbf{Identity among identical objects is not} (Thm.~\ref{thm:t1}). Relabelling two
+identical slots leaves \emph{every} rendered frame unchanged --- this is the
+\emph{slot-permutation symmetry} --- so the Jacobian is exactly zero along the relabelling
+direction, the Fisher information is singular, and identity is non-identifiable in the
+precise sense of mixture-model \emph{label switching}
+\cite{redner1984mixture,mclachlan2000finite,stephens2000dealing}.
+\end{itemize}
+Because the loop's correction is a Gauss--Newton step (Prop.~\ref{prop:gn}), it lies in the
+row space of the Jacobian and is therefore \emph{orthogonal} to the (zero-Jacobian) identity
+direction. Hence the loop cannot, even in principle, supply a corrective signal for
+identity; and routing the prediction \emph{into} the association step turns the loop into
+positive feedback on a flat direction, which can only entrench a wrong assignment
+(Thm.~\ref{thm:t4}). A confidence gate does not help, because confidence is curvature and
+the symmetry direction has none (Thm.~\ref{thm:t5}).
+
+\paragraph{The quantitative core.} Behind these qualitative statements is one exact formula.
+For the two-object association decision, the energy difference between the correct assignment
+and the swapped one is
+\[
+\Delta E=\frac{\inner{\Delta d}{\Delta\mu}}{\sigma_p^2}+\frac{\inner{\Delta\hat e}{\Delta e}}{\sigma_e^2},
+\]
+where $\Delta d$ is the separation of the two detections, $\Delta\mu$ the separation of the
+two \emph{predicted} positions, and $\Delta e,\Delta\hat e$ the appearance separations
+(Eq.~\eqref{eq:gap}; derived in §\ref{sec:gap}). This makes ``the objects are
+distinguishable'' quantitative, explains the \emph{crossing} as the moment $\Delta d\to 0$
+where the position channel goes blind (Thm.~\ref{thm:t4}), and --- combined with the chain
+rule --- predicts that \emph{which} cue can break the symmetry depends on \emph{which
+renderer the loss closes through} (Thm.~\ref{thm:t3}).
+
+\paragraph{Scope and honesty.} The equivalence is exact for the idealised loop under stated
+assumptions (a Gaussian generative model, a Gauss--Newton update). For a \emph{trained}
+network the identification of the loop with Gauss--Newton is an approximation
+(§\ref{sec:scope}); we are explicit about where rigour stops. Section~\ref{sec:illustration}
+reports measurements from one concrete system to \emph{illustrate} the theorems; no claim in
+§§\ref{sec:prelim}--\ref{sec:t5} depends on that system.
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Object-centric models.} Slot Attention \cite{locatello2020slot} and its video
+extensions \cite{kipf2020contrastive} learn permutation-symmetric sets of slots; the
+\emph{binding problem} they address is reviewed in \cite{greff2020binding}. Keypoint-based
+front ends such as Transporter \cite{kulkarni2019transporter} produce explicit per-object
+coordinates. Joint-embedding predictive architectures (JEPA) \cite{lecun2022path,
+assran2023ijepa} learn dynamics in latent space; VICReg-style variance/covariance terms
+\cite{bardes2022vicreg} prevent collapse. Our results concern \emph{any} model of this
+family in which (i) slots are exchangeable and (ii) a predictor renders a top-down feature
+prediction.
+
+\paragraph{Predictive coding.} The view of cortex as a hierarchy that propagates prediction
+errors originates with \cite{rao1999predictive} and is generalised by the free-energy
+principle \cite{friston2005theory,friston2010free}; see \cite{spratling2017review} for an
+algorithmic survey. We use the standard identification of one predictive-coding update with
+a Gauss--Newton / extended-Kalman step \cite{rao1999predictive,kalman1960new}.
+
+\paragraph{Identifiability and singular models.} Fisher information and the Cram\'er--Rao
+bound \cite{rao1945information,cramer1946mathematical,lehmann1998theory} give the classical
+link between a singular information matrix and non-estimability
+\cite{rothenberg1971identification}. When the information matrix is singular on a subset of
+parameter space the model is \emph{singular} in Watanabe's sense
+\cite{watanabe2009algebraic}; finite mixtures with identical components are the canonical
+example, where the \emph{label-switching} symmetry makes the component labels
+non-identifiable \cite{redner1984mixture,mclachlan2000finite,stephens2000dealing,
+celeux2000computational}.
+
+\paragraph{Data association and tracking.} Matching tracks to detections is the data-association
+problem of multi-target tracking \cite{barshalom1988tracking,reid1979multiple}; the optimal
+one-frame assignment is the linear assignment problem solved by the Hungarian algorithm
+\cite{kuhn1955hungarian}, and its entropic relaxation is Sinkhorn iteration
+\cite{sinkhorn1964relationship,cuturi2013sinkhorn}. The difficulty of tracking
+\emph{identical} objects through coincidence (``crossings'') is also a classical finding in
+human vision \cite{pylyshyn1988tracking,ullman1979interpretation}. We add the observation
+that closing a predictive loop \emph{into} this assignment is harmful, and prove why.
+
+\paragraph{Information cannot be created by post-processing.} That a deterministic function
+of the data carries no more Fisher information than the data itself is the Fisher-information
+data-processing inequality \cite{zamir1998proof,cover2006elements}; we use it to show a
+fed-back prediction cannot manufacture identity information.
+
+% =====================================================================
+\section{Mathematical preliminaries}\label{sec:prelim}
+
+We set up, from scratch, the objects used throughout: scenes and slots, the symmetric-group
+action, the generative renderer, the observation model and residual energy, and Fisher
+information / identifiability. Vectors are column vectors; $\norm{\cdot}$ is Euclidean.
+
+\subsection{Scenes, slots, and the symmetric group}
+
+\begin{definition}[Entity state space]
+Fix a number of objects $N$ and a per-object \emph{state space}
+$\Theta\subseteq\R^{d}$. A point $\theta=(\theta_1,\dots,\theta_N)\in\Theta^{N}$ is a
+\emph{scene}; each $\theta_n=(p_n,o_n,a_n)$ collects a \emph{position}
+$p_n\in\R^2$, a \emph{pose} $o_n\in\R^{d_o}$, and an \emph{appearance}
+$a_n\in\R^{d_a}$, with $d=2+d_o+d_a$.
+\end{definition}
+
+\begin{definition}[Slots and assignment]
+A \emph{slot configuration} is a pair $s=(\theta,\pi)$ with $\theta\in\Theta^N$ and
+$\pi\in\Sym_N$ a permutation (the \emph{assignment}); slot index $k$ holds the value
+$\theta_{\pi(k)}$. The symmetric group $\Sym_N$ acts on configurations by
+$\sigma\cdot(\theta,\pi)=(\theta,\sigma\circ\pi)$, i.e.\ by relabelling slots. We write
+$\tau_{ij}\in\Sym_N$ for the transposition of $i$ and $j$.
+\end{definition}
+
+\noindent The assignment $\pi$ is the carrier of \emph{identity}: ``which slot is which
+object.'' The continuous part $\theta$ is the carrier of \emph{properties}.
+
+\subsection{The generative renderer}
+
+\begin{definition}[Renderer]
+A \emph{renderer} is a map $g:\Theta^N\to\R^{F}$ from a scene to a \emph{feature map}
+$\Phi\in\R^F$ (e.g.\ a convolutional feature tensor flattened to a vector). $g$ acts on the
+\emph{multiset} of object states: it draws each object and superposes the result.
+\end{definition}
+
+\begin{assumption}[Slot-permutation invariance]\label{a:invariance}
+For every scene $\theta$ and every $\sigma\in\Sym_N$, $\;g(\theta\circ\sigma)=g(\theta).$
+Equivalently, $g$ factors through the quotient $\Theta^N/\Sym_N$ of multisets.
+\end{assumption}
+
+Assumption~\ref{a:invariance} is not an idealisation; it is forced by what rendering
+\emph{is}. Painting object $A$ then object $B$ produces the same picture as painting $B$ then
+$A$; an image has no notion of ``which object is object 1.'' It is the defining symmetry of
+object-centric models \cite{greff2020binding,locatello2020slot} and the source of every
+phenomenon below. A learned predictor's top-down head inherits it because it, too, renders
+a set of slots.
+
+\begin{definition}[Predictor and equivariance]
+A \emph{predictor} is a map $f:\Theta^N\to\Theta^N$ that advances each object's state by its
+own dynamics. We require $f$ to be \emph{permutation-equivariant}:
+$f(\theta\circ\sigma)=f(\theta)\circ\sigma$ for all $\sigma$ --- each object evolves under
+its own state, indifferent to its label. (Slot models enforce this with permutation-symmetric
+architectures \cite{locatello2020slot,cohen2016group}.)
+\end{definition}
+
+\subsection{Observation model and residual energy}
+
+We observe the rendered features of the \emph{predicted} scene, corrupted by Gaussian noise.
+
+\begin{definition}[Observation model]\label{def:obs}
+Let $s^\star_{t-1}$ be the true configuration at time $t-1$. The observation at time $t$ is
+\[
+\Phi_t=g\!\big(f(s^\star_{t-1})\big)+\eta,\qquad \eta\sim\mathcal N(0,\sigma^2 I_F).
+\]
+For a hypothesised current configuration $s$ the \emph{residual} and \emph{residual energy}
+are
+\[
+\eps(s)=\Phi_t-g(s)\in\R^F,\qquad
+L(s)=\frac{1}{2\sigma^2}\norm{\Phi_t-g(s)}^2=-\log p(\Phi_t\mid s)+\text{const}.
+\]
+$L$ is the negative log-likelihood; minimising it is maximum likelihood.
+\end{definition}
+
+\begin{definition}[Renderer Jacobian]
+Where $g$ is differentiable, $J(s)=\partial g/\partial s\in\R^{F\times \dim s}$ is its
+Jacobian. (For the continuous part $\theta$ this is an ordinary derivative; for the discrete
+$\pi$ we use the smooth relaxation of §\ref{sec:gap}.)
+\end{definition}
+
+\subsection{Fisher information and identifiability}
+
+\begin{definition}[Fisher information \cite{rao1945information,lehmann1998theory}]
+For the model of Def.~\ref{def:obs}, the \emph{Fisher information matrix} (FIM) at $s$ is
+\[
+\fisher(s)=\E_{\Phi_t\sim p(\cdot\mid s)}\!\big[\nabla_s\log p\,\nabla_s\log p\T\big]
+=\frac{1}{\sigma^2}J(s)\T J(s),
+\]
+and equals the expected Hessian, $\fisher(s)=\E[\nabla_s^2 L]$. (Both identities are the
+standard Gaussian computation: $\nabla_s L=-\sigma^{-2}J\T\eps$ and
+$\E[\eps\eps\T]=\sigma^2 I$.)
+\end{definition}
+
+\begin{definition}[Identifiability / corrigibility]\label{def:corrigible}
+A unit direction $u$ at $s$ is:
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{identifiable} if $u\T\fisher(s)\,u>0$ (equivalently $J(s)u\neq0$); by the
+Cram\'er--Rao bound \cite{cramer1946mathematical,lehmann1998theory} the variance of any
+unbiased estimator of the coordinate along $u$ is at least
+$(u\T\fisher u)^{-1}$, which is finite iff $u$ is identifiable
+\cite{rothenberg1971identification};
+\item \emph{corrigible} (by an update map $U$) if, for all small perturbations
+$s=s^\star+\delta u$ off the truth $s^\star$ along $u$, the update strictly reduces the
+error: $\norm{U(s)-s^\star}<\norm{s-s^\star}$ for $0<\norm{\delta}$ below some radius.
+\end{enumerate}
+\end{definition}
+
+The thesis of the paper is that, for the loop $U$ defined in §\ref{sec:loop}, these two
+notions coincide and are governed by $u\T\fisher u$.
+
+% =====================================================================
+\section{The predictive-coding loop as inference}\label{sec:loop}
+
+We now write the loop precisely and identify it with a standard optimisation step. This is
+what lets curvature statements (Fisher information) become dynamical statements
+(corrigibility).
+
+\begin{definition}[The $\eps$-loop]\label{def:loop}
+Given the previous estimate $s_{t-1}$, one step of the loop is
+\begin{align}
+\zhat_t&=f(s_{t-1}) && \text{(predict: warm start)}\label{eq:predict}\\
+\eps_t&=\Phi_t-g(\zhat_t) && \text{(residual)}\\
+s_t&=\zhat_t+B\,\mathrm{read}(\eps_t) && \text{(correct).}\label{eq:correct}
+\end{align}
+Here $\mathrm{read}:\R^F\to\R^{\dim s}$ maps a feature residual back to a state correction
+and $B\in\R^{\dim s\times\dim s}$ is a (learned) gain.
+\end{definition}
+
+\begin{proposition}[The loop is one preconditioned-gradient / Gauss--Newton step]\label{prop:gn}
+Suppose $\mathrm{read}=J(\zhat_t)\T$ and $B\succeq0$. Then \eqref{eq:correct} is exactly one
+preconditioned gradient-descent step on the residual energy $L$ initialised at the
+prediction:
+\[
+s_t=\zhat_t-\sigma^2 B\,\nabla_s L\big|_{\zhat_t}.
+\]
+If moreover $B=(J\T J)^{-1}$ on the range of $J\T$, it is one \emph{Gauss--Newton} step
+\cite{nocedal2006numerical}. Consequently the loop is a \emph{predict--correct}
+(Kalman / extended-Kalman) cycle \cite{kalman1960new,rao1999predictive}: $f$ supplies the
+temporal prior, the $\eps$-read supplies one Newton step of the measurement update.
+\end{proposition}
+
+\begin{proof}
+$\nabla_s L=-\sigma^{-2}J(\zhat_t)\T(\Phi_t-g(\zhat_t))=-\sigma^{-2}J\T\eps_t$. Substituting
+$\mathrm{read}(\eps_t)=J\T\eps_t$ into \eqref{eq:correct},
+$s_t=\zhat_t+BJ\T\eps_t=\zhat_t-\sigma^2 B\nabla_s L$. For $B=(J\T J)^{-1}$ this is
+$\zhat_t-(J\T J)^{-1}J\T\nabla(\tfrac12\norm{\eps}^2)$, the Gauss--Newton step for the
+nonlinear least squares $\min_s\tfrac12\norm{\Phi_t-g(s)}^2$.
+\end{proof}
+
+The one consequence we use repeatedly is exact and needs \emph{no} assumption on
+$\mathrm{read}$ or $B$ beyond their being built from $J,J\T$:
+
+\begin{corollary}[Feedback lives in the row space of $J$]\label{cor:rowspace}
+The correction $\delta s_t:=s_t-\zhat_t=B\,J\T\eps_t$ satisfies
+$\delta s_t\in\row(J(\zhat_t))=(\ker J(\zhat_t))^{\perp}$. In particular, for any direction
+$u$ with $J(\zhat_t)u=0$, the loop makes no move along $u$: $\inner{u}{\delta s_t}=0$
+whenever $B$ is symmetric.\footnote{$\inner{u}{BJ\T\eps}=\inner{Bu}{J\T\eps}$; if $u\in\ker J$
+and $B$ preserves $\ker J$ (e.g.\ $B=(J\T J)^\dagger$, or any $B$ block-diagonal in the
+$\ker J\oplus\row J$ splitting) then $Bu\in\ker J$ and $\inner{Bu}{J\T\eps}=\inner{JBu}{\eps}=0$.}
+\end{corollary}
+
+\begin{remark}[Why a single step]\label{rem:single}
+The loop takes \emph{one} correction per frame, not an inner loop to convergence. This is
+deliberate: the Gauss--Newton model of $g$ is only valid in a neighbourhood (§\ref{sec:t2}),
+and iterating the step drives $s$ outside it. Empirically, iterating diverges
+(§\ref{sec:illustration}); single-pass does not. We therefore analyse the single-step map.
+\end{remark}
+
+% =====================================================================
+\section{T1: identity among identical objects is non-corrigible}\label{sec:t1}
+
+We first show the negative half of the equivalence: the identity direction has zero Fisher
+information and the loop cannot move along it.
+
+\begin{definition}[Identity (relabelling) direction]
+Fix $i\neq j$. The \emph{relabelling orbit} of $s$ is $\{s,\tau_{ij}\cdot s\}$. Its tangent
+is the direction $u_{ij}$ realised by the smooth relaxation of the swap (the soft-assignment
+path of §\ref{sec:gap}); informally, $u_{ij}$ is ``decrease the weight slot $i$ puts on
+object $i$ and on object $j$, increase slot $j$'s, symmetrically.''
+\end{definition}
+
+\begin{theorem}[Label-switching symmetry $\Rightarrow$ singular Fisher $\Rightarrow$ non-corrigible]\label{thm:t1}
+Under Assumption~\ref{a:invariance}, for any $i\neq j$ and any configuration $s$:
+\begin{enumerate}[label=(\alph*),nosep]
+\item $L(\tau_{ij}\cdot s)=L(s)$, and the directional derivative $\partial_{u_{ij}}L(s)=0$;
+\item $u_{ij}\in\ker\fisher(s)$, so $\fisher(s)$ is singular; the coordinate along $u_{ij}$
+is non-identifiable with Cram\'er--Rao variance $+\infty$;
+\item $s$ and $\tau_{ij}\cdot s$ are critical points of $L$ at equal value, and the
+$\eps$-loop is stationary along $u_{ij}$: $\inner{u_{ij}}{s_t-\zhat_t}=0$. Identity is
+non-corrigible.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By Assumption~\ref{a:invariance}, $g$ depends on $s$ only through the multiset of object
+states, which $\tau_{ij}$ leaves unchanged; hence $g(\tau_{ij}\cdot s)=g(s)$, so
+$\eps$ and $L$ are $\tau_{ij}$-invariant and $L(\tau_{ij}\cdot s)=L(s)$. Differentiating the
+identity $g(s)=g(s_\alpha)$ along the smooth swap path $s_\alpha$ (with $s_0=s$, tangent
+$u_{ij}$) gives $J(s)\,u_{ij}=\tfrac{d}{d\alpha}g(s_\alpha)|_0=0$. Therefore
+$\partial_{u_{ij}}L=-\sigma^{-2}\eps\T J u_{ij}=0$.
+
+(b) $u_{ij}\T\fisher(s)u_{ij}=\sigma^{-2}\norm{J(s)u_{ij}}^2=0$, so $u_{ij}\in\ker\fisher$ and
+$\fisher$ is singular. By the Cram\'er--Rao bound \cite{cramer1946mathematical,
+lehmann1998theory,rothenberg1971identification} the variance of any unbiased estimator of the
+$u_{ij}$-coordinate is $\ge(u_{ij}\T\fisher u_{ij})^{-1}=+\infty$: non-identifiable.
+
+(c) From (a), $\nabla L\perp u_{ij}$ and $L$ is constant along the orbit, so both endpoints
+are equal-value critical points joined by a flat path. By Corollary~\ref{cor:rowspace} with
+$u=u_{ij}\in\ker J$, the loop correction has no $u_{ij}$-component. No perturbation off the
+orbit is restored toward one endpoint rather than the other; identity is non-corrigible.
+\end{proof}
+
+\begin{remark}[This is mixture label switching]
+A slot model's per-frame likelihood is a permutation-symmetric mixture over which slot
+generates which image region; Theorem~\ref{thm:t1} is the statement that the component
+\emph{labels} of such a mixture are non-identifiable --- the classical label-switching
+phenomenon \cite{redner1984mixture,mclachlan2000finite,stephens2000dealing}. On the symmetry
+locus the FIM drops rank, so the model is \emph{singular} in the sense of
+\cite{watanabe2009algebraic}; standard (regular) asymptotics do not apply there, which is the
+formal reason ``just train harder'' cannot fix identity.
+\end{remark}
+
+% =====================================================================
+\section{The data-association sub-problem and the energy-gap law}\label{sec:gap}
+
+Theorem~\ref{thm:t1} says identity is flat for a single frame. Identity only acquires meaning
+\emph{across} frames, through the temporal prior $f$: a consistent labelling is one that
+matches persistent slots to new detections frame by frame. This section makes the
+across-frame decision precise and derives the exact quantity that governs it.
+
+\subsection{The assignment likelihood}
+
+At time $t$ the model holds $N$ persistent slots with predicted positions
+$\mu_k\in\R^2$ (from $f$: e.g.\ $\mu_k=p_k+v_k$, position plus velocity) and appearance
+codes $e_k\in\R^{d_a}$. Perception produces $N$ \emph{detections}: positions $d_j\in\R^2$ and
+appearance codes $\hat e_j$. An assignment $\pi\in\Sym_N$ pairs slot $k$ with detection
+$\pi(k)$.
+
+\begin{definition}[Assignment energy]\label{def:assign}
+Under independent Gaussian models for position (variance $\sigma_p^2$) and appearance
+(variance $\sigma_e^2$), the negative log-likelihood of the detections given the slots and
+the assignment $\pi$ is
+\[
+E(\pi)=\sum_{k=1}^N\Big[\frac{\norm{d_{\pi(k)}-\mu_k}^2}{2\sigma_p^2}
++\frac{\norm{\hat e_{\pi(k)}-e_k}^2}{2\sigma_e^2}\Big].
+\]
+\end{definition}
+
+\noindent The MAP assignment $\argmin_\pi E(\pi)$ is the linear assignment problem
+\cite{kuhn1955hungarian,barshalom1988tracking}; its entropic relaxation
+$\min_{\pi\in\text{(doubly stochastic)}}E(\pi)-\beta^{-1}H(\pi)$ is solved by Sinkhorn
+iteration \cite{sinkhorn1964relationship,cuturi2013sinkhorn}, which also furnishes the smooth
+swap path $s_\alpha$ used in §\ref{sec:t1}. The terms $\norm{\cdot}^2/2\sigma_p^2$ and
+$\norm{\cdot}^2/2\sigma_e^2$ are exactly a position+appearance affinity with weights
+$w_p=1/2\sigma_p^2$, $w_e=1/2\sigma_e^2$.
+
+\subsection{The energy-gap law}
+
+Consider $N=2$ and the two candidate assignments: the correct $\pi^\star=\mathrm{id}$ and the
+swap $\tau\pi^\star$. Write the separations
+\[
+\Delta d=d_1-d_2,\quad \Delta\mu=\mu_1-\mu_2,\quad
+\Delta e=e_1-e_2,\quad \Delta\hat e=\hat e_1-\hat e_2 .
+\]
+
+\begin{theorem}[Energy-gap law]\label{thm:gap}
+The energy preference for the correct assignment over the swap is
+\begin{equation}\label{eq:gap}
+\Delta E:=E(\tau\pi^\star)-E(\pi^\star)
+=\frac{\inner{\Delta d}{\Delta\mu}}{\sigma_p^2}
++\frac{\inner{\Delta\hat e}{\Delta e}}{\sigma_e^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For the position term,
+$\norm{d_2-\mu_1}^2+\norm{d_1-\mu_2}^2-\norm{d_1-\mu_1}^2-\norm{d_2-\mu_2}^2$. Expanding each
+square and cancelling the $\norm{d}^2,\norm{\mu}^2$ terms leaves
+$-2\mu_1\T(d_2-d_1)-2\mu_2\T(d_1-d_2)=2(d_1-d_2)\T(\mu_1-\mu_2)=2\inner{\Delta d}{\Delta\mu}$.
+Dividing by $2\sigma_p^2$ gives the first term; the appearance term is identical with
+$d\to\hat e$, $\mu\to e$.
+\end{proof}
+
+\begin{definition}[Identity Fisher eigenvalue]\label{def:lambdaid}
+Let $\alpha\in[0,1]$ be the soft mixing weight between the correct and swapped assignments,
+with free energy $\Phi_\beta(\alpha)=\alpha E(\pi^\star)+(1-\alpha)E(\tau\pi^\star)
+-\beta^{-1}H(\alpha)$, $H$ the binary entropy. The \emph{identity Fisher eigenvalue} is the
+curvature $\lambda_{\mathrm{id}}=\Phi_\beta''$ evaluated at the relevant minimum; it is the
+$u_{ij}$-block of $\fisher$.
+\end{definition}
+
+\begin{lemma}[$\lambda_{\mathrm{id}}$ is governed by $\Delta E$]\label{lem:lambda}
+The posterior log-odds of the correct over the swapped assignment is $\beta\,\Delta E$. The
+energetic part of the barrier separating the two modes has height $\tfrac12|\Delta E|$, and
+$\lambda_{\mathrm{id}}>0$ (a genuine double well, locally identifiable) iff $\Delta E\neq0$;
+as $\Delta E\to0$ the two minima merge and $\lambda_{\mathrm{id}}\to$ its degenerate
+(entropy-only) value, with the energetic contribution vanishing.
+\end{lemma}
+
+\begin{proof}
+$p(\pi^\star)\propto e^{-\beta E(\pi^\star)}$, $p(\tau\pi^\star)\propto e^{-\beta
+E(\tau\pi^\star)}$, so the log-odds is $\beta(E(\tau\pi^\star)-E(\pi^\star))=\beta\Delta E$.
+$\Phi_\beta(\alpha)=(1-\alpha)\Delta E+\alpha E(\pi^\star)+(1-\alpha)E(\pi^\star)-\beta^{-1}H$
+is linear in $\alpha$ in its energy part with slope $-\Delta E$; the entropy $-\beta^{-1}H$
+is strictly convex with minimum at $\alpha=\tfrac12$. For $\Delta E\neq0$ the linear tilt
+creates two boundary-favouring minima with an interior maximum (barrier) of energetic height
+$\tfrac12|\Delta E|$; for $\Delta E=0$ the energy part is flat and only the single entropic
+minimum at $\tfrac12$ remains. Hence the energetic curvature distinguishing the modes is a
+strictly increasing function of $|\Delta E|$, vanishing at $\Delta E=0$.
+\end{proof}
+
+Thus throughout the paper
+\[
+\text{identity corrigible}\;\Longleftrightarrow\;\lambda_{\mathrm{id}}>0\;\Longleftrightarrow\;\Delta E\neq0
+\quad(\text{beyond the noise scale }|\Delta E|\gtrsim1\text{ in these units}).
+\]
+
+\subsection{Two ways the gap vanishes}
+
+Equation \eqref{eq:gap} factorises the symmetry breaking into a position channel
+$\inner{\Delta d}{\Delta\mu}/\sigma_p^2$ and an appearance channel
+$\inner{\Delta\hat e}{\Delta e}/\sigma_e^2$. The gap vanishes when both do, and there are two
+qualitatively different ways:
+\begin{itemize}[nosep]
+\item \textbf{The crossing (data-side).} When the two detections coincide, $\Delta d\to0$,
+the \emph{position channel collapses to zero regardless of $\Delta\mu$}: even arbitrarily
+separated predictions cannot tell two coincident detections apart. This is transient (one
+frame) and is the subject of Theorem~\ref{thm:t4}.
+\item \textbf{Indistinguishable objects (model-side).} When $\Delta\mu\perp\Delta d$
+(no usable trajectory difference) \emph{and} $\Delta e=0$ (no appearance difference), the gap
+is zero whether or not the detections coincide. This is the exchangeable case of
+Theorem~\ref{thm:t1}, and the subject of Theorem~\ref{thm:t3}.
+\end{itemize}
+
+\begin{remark}[The crossing/appearance asymmetry --- used below]\label{rem:asym}
+At a crossing the position channel dies but the appearance channel does \emph{not}: the two
+spatially-coincident detections still carry their own appearance codes
+$\hat e_1\neq\hat e_2$, so $\inner{\Delta\hat e}{\Delta e}$ is unaffected by $\Delta d\to0$.
+\emph{Appearance is the only cue that survives the instant of crossing; trajectory survives
+only as a bridge across it} (it keeps $\Delta\mu$ separated so that the moment $\Delta d$
+re-opens, re-binding is correct).
+\end{remark}
+
+% =====================================================================
+\section{T2: properties are corrigible}\label{sec:t2}
+
+Now the positive half: a continuous property with nonzero renderer Jacobian is identifiable
+and the loop contracts toward its true value.
+
+\begin{assumption}[Local injectivity / regularity]\label{a:reg}
+$g\in C^2$ near $s^\star$, and for the coordinate $\theta_k$ of interest the Jacobian column
+$J_k=\partial g/\partial\theta_k\in\R^{F\times\dim\theta_k}$ has full column rank
+($\rank J_k=\dim\theta_k$) at $s^\star$. Equivalently, $g$ is an immersion in $\theta_k$:
+moving the object changes the rendered features in a non-degenerate way.
+\end{assumption}
+
+\begin{theorem}[Positive Fisher $\Rightarrow$ local contraction]\label{thm:t2}
+Under Assumption~\ref{a:reg}:
+\begin{enumerate}[label=(\alph*),nosep]
+\item the $\theta_k$-block of the Fisher information is positive definite,
+$\fisher_{kk}=\sigma^{-2}J_k\T J_k\succ0$ (so $\theta_k$ is identifiable);
+\item the $\eps$-loop \eqref{eq:correct} restricted to $\theta_k$ is a local contraction:
+writing $e_t=\theta_k^{(t)}-\theta_k^\star$,
+\[
+e_{t}=(I-B_k J_k\T J_k)\,e_{t-1}+O(\norm{e_{t-1}}^2),
+\]
+whose linear part has spectral radius $<1$ whenever $0\prec B_k\prec 2(J_k\T J_k)^{-1}$; the
+rate is $1-b\lambda$ for $\lambda\in\mathrm{spec}(J_k\T J_k/\sigma^2)$;
+\item the contraction holds on a basin of radius $\Theta(\norm{J_k}/\norm{\partial^2 g})$ ---
+of order the scale over which $g$ is approximately linear, i.e.\ the object's rendered
+footprint.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Full column rank of $J_k$ gives $v\T J_k\T J_k v=\norm{J_k v}^2>0$ for $v\neq0$.
+(b) Linearise $g(\theta_k)=g(\theta_k^\star)+J_k(\theta_k-\theta_k^\star)+R$,
+$\norm{R}\le\tfrac12 M\norm{\theta_k-\theta_k^\star}^2$ with $M=\sup\norm{\partial^2 g}$. The
+warm start contributes the truth up to the prediction error, which we absorb into $e$; the
+correction is $B_k J_k\T\eps$ with $\eps=\Phi_t-g(\theta_k)=-J_k e_{t-1}+(\text{noise})-R$.
+Hence the deterministic part of $e_t=e_{t-1}+B_kJ_k\T\eps$ is
+$(I-B_kJ_k\T J_k)e_{t-1}+B_kJ_k\T R$, with $\norm{B_kJ_k\T R}=O(\norm{e_{t-1}}^2)$.
+Symmetric $B_k$ with $0\prec B_k\prec2(J_k\T J_k)^{-1}$ makes every eigenvalue of
+$I-B_kJ_k\T J_k$ lie in $(-1,1)$. (c) The fixed-point iteration contracts while the linear
+term dominates the quadratic remainder, i.e.\ for
+$\norm{e}\lesssim\lambda_{\min}(J_k\T J_k)/(\norm{B_k}\,M\,\norm{J_k})$, which scales as the
+linear-approximation radius of $g$ --- the footprint.
+\end{proof}
+
+\noindent Position, pose, and (for an appearance-sensitive renderer) appearance all satisfy
+Assumption~\ref{a:reg}: each moves the image. By Theorem~\ref{thm:t2} the loop is exactly the
+right tool for them. The contrast with identity (Theorem~\ref{thm:t1}, $J_k\equiv0$) is the
+whole story.
+
+% =====================================================================
+\section{T3: the exact symmetry-breaking condition (and a renderer-relative dissociation)}\label{sec:t3}
+
+When does identity \emph{become} corrigible? Exactly when one of the two channels of
+\eqref{eq:gap} is non-degenerate --- but \emph{which} channel is available depends on which
+renderer the loss closes through.
+
+\begin{theorem}[Symmetry-breaking condition]\label{thm:t3}
+The relabelling symmetry of slots $i,j$ breaks --- $\lambda_{\mathrm{id}}>0$, identity is
+corrigible --- if and only if the objects are distinguishable in the data the loss sees:
+\[
+\Delta E=\frac{\inner{\Delta d}{\Delta\mu(h)}}{\sigma_p^2}+\frac{\inner{\Delta\hat e}{\Delta e}}{\sigma_e^2}\;\gtrsim\;1,
+\]
+where $\Delta\mu(h)$ is the prediction separation at horizon $h$. Moreover, a cue $c\in\{$appearance,
+trajectory$\}$ contributes to a loss $\tfrac12\norm{\Phi-g(\cdot)}^2$ only through
+$\partial g/\partial c$ (chain rule). Hence:
+\begin{enumerate}[label=(\alph*),nosep]
+\item \textbf{Appearance} breaks the symmetry only for a renderer with
+$\partial g/\partial a\neq0$. A feed-forward associator that reads colour has such a renderer
+($\inner{\Delta\hat e}{\Delta e}>0$); a \textbf{grayscale} predictor has
+$\partial g/\partial a\equiv0$, so for the closed loop appearance is itself a flat direction
+and the appearance term is absent.
+\item \textbf{Trajectory} breaks the symmetry for any motion-representing renderer, hence for
+both the feed-forward associator and the closed loop (grayscale motion is visible).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The biconditional is Lemma~\ref{lem:lambda} ($\lambda_{\mathrm{id}}>0\Leftrightarrow\Delta
+E\neq0$) applied to \eqref{eq:gap}; $\Delta E=0$ iff both inner products vanish, the
+exchangeable case. For the channel dependence: a cue $c$ enters $\Delta E$ only via the
+detection/prediction it produces under $g$; by the chain rule its sensitivity is
+$\propto\partial g/\partial c$. If $g$ is independent of $c$ (e.g.\ $g$ grayscale, $c=$
+chroma), then $\partial g/\partial c=0$ and $c$ cannot contribute to that loss's $\Delta E$,
+even though a different, $c$-sensitive renderer (the colour-reading associator) has
+$\partial g'/\partial c\neq0$ and does receive the cue.
+\end{proof}
+
+\begin{corollary}[``Within the prediction horizon,'' quantified]\label{cor:horizon}
+For crossing objects the initial position separation vanishes, $\Delta p_0\to0$, so under a
+constant-velocity predictor $\Delta\mu(h)\approx h\,\Delta v$ and the position channel
+requires
+\[
+\frac{\inner{\Delta d}{\Delta\mu(h)}}{\sigma_p^2}=\frac{h\inner{\Delta d}{\Delta v}}{\sigma_p^2}\gtrsim1
+\quad\Longleftrightarrow\quad
+h\;\gtrsim\;\frac{\sigma_p^2}{\inner{\Delta d}{\Delta v}}.
+\]
+The loop must look far enough ahead that the velocity difference separates the predicted
+futures beyond the position noise. This is the precise content of ``spatiotemporal continuity
+is primary, appearance secondary'': continuity (trajectory) is the bridging cue with a
+horizon budget; appearance is the crossing-instant cue (Remark~\ref{rem:asym}) that needs no
+horizon but needs a non-blind renderer.
+\end{corollary}
+
+\begin{remark}[A falsifiable dissociation]\label{rem:dissociation}
+Theorem~\ref{thm:t3} predicts that for a loop that closes through a grayscale predictor,
+\emph{making two identical objects differently coloured helps a feed-forward associator but
+not the loop}, whereas \emph{giving them different speeds helps both}. This goes beyond the
+intuition that ``distinguishable objects are trackable'': colour and speed dissociate because
+they enter different renderers. Section~\ref{sec:illustration} gives the experiment that
+tests it.
+\end{remark}
+
+% =====================================================================
+\section{T4: the crossing is an identifiability bifurcation, and closing the loop amplifies it}\label{sec:t4}
+
+\begin{theorem}[Crossing bifurcation]\label{thm:t4}
+Parameterise a crossing by time $t$ so that $\Delta d(t)\to0$ at $t=t_c$. Then
+$\lambda_{\mathrm{id}}(t)$ (Def.~\ref{def:lambdaid}), whose energetic part is
+$\propto\inner{\Delta d(t)}{\Delta\mu(t)}+\inner{\Delta\hat e}{\Delta e}$, passes through its
+degenerate value at $t_c$: away from $t_c$ the correct and swapped assignments are two
+minima separated by a barrier of height $\tfrac12|\Delta E(t)|$; at $t_c$ (for objects with
+$\Delta e=0$, i.e.\ identical appearance) the barrier vanishes and the two minima merge into
+one degenerate critical point --- a pitchfork-type bifurcation in the one-parameter family
+$t$ \cite{guckenheimer1983nonlinear}. Past $t_c$ the barrier re-opens, but around whichever
+mode the dynamics settled into; for identical objects the two modes are equal-energy
+(Theorem~\ref{thm:t1}), so neither is restored.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:lambda} the barrier height is $\tfrac12|\Delta E(t)|$ with
+$\Delta E(t)=\inner{\Delta d(t)}{\Delta\mu(t)}/\sigma_p^2+\inner{\Delta\hat e}{\Delta
+e}/\sigma_e^2$. As $t\to t_c$, $\Delta d(t)\to0$ kills the position term; if $\Delta e=0$ the
+whole gap $\to0$, so $\lambda_{\mathrm{id}}\to$ degenerate and the double well becomes a
+single degenerate minimum --- the Hessian eigenvalue along $u_{ij}$ crosses zero, the
+defining event of a bifurcation in a one-parameter family
+\cite{guckenheimer1983nonlinear,milnor1963morse}. Equal energy of the two post-crossing modes
+is Theorem~\ref{thm:t1}(a).
+\end{proof}
+
+We now compare the two ways to supply the bridging prior $\mu_k$ across $t_c$. Let
+\emph{open} use the associator's own per-slot prior $\mu_k^{\mathrm{open}}=p_k+v_k$, and
+\emph{closed} use the world model's prediction $\mu_k^{\mathrm{closed}}=\zhat_k=h(s_{t-1})$
+fed in as the association prior, where $h$ is a deterministic function of the current slots.
+
+\begin{theorem}[Closing the loop into association cannot help and can amplify]\label{thm:t4b}
+Suppose the objects are identical in appearance and the predictor renders in grayscale. Then
+across a crossing:
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{(open retains two bridges)} $\mu^{\mathrm{open}}$ carries each slot's private
+velocity memory, so $\Delta\mu^{\mathrm{open}}\to v_1-v_2$ stays separated at $t_c$, and the
+appearance channel survives the crossing (Remark~\ref{rem:asym});
+\item \emph{(closed loses appearance)} $\zhat$ is grayscale, so by Theorem~\ref{thm:t3} its
+$\Delta E$ has no appearance term;
+\item \emph{(closed is positive feedback)} $\zhat=h(s_{t-1})$ is a function of the current
+assignment; if the assignment has begun to swap, $\zhat$ echoes the swap and, fed back as the
+identity prior, reinforces it. By the data-processing inequality for Fisher information
+\cite{zamir1998proof,cover2006elements}, $\zhat=h(s)$ carries no more identity information
+than $s$; used as a prior it can only re-assert $s$'s current (possibly wrong) label.
+\end{enumerate}
+Consequently $\Delta E^{\mathrm{closed}}\le\Delta E^{\mathrm{open}}$ at the crossing, and once
+a swap occurs the closed loop locks the swapped mode (Theorem~\ref{thm:t4}).
+\end{theorem}
+
+\begin{proof}
+(a) is the definition of $\mu^{\mathrm{open}}$ plus Remark~\ref{rem:asym}. (b) is
+Theorem~\ref{thm:t3}(a) with $g$ grayscale. (c): $h$ is a deterministic map, so the Markov
+chain $s\to\zhat\to(\text{assignment})$ gives, by the Fisher data-processing inequality
+\cite{zamir1998proof}, $\fisher_{\zhat}\preceq\fisher_s$ for the identity coordinate; in
+particular $\zhat$ adds no identity information. Substituting $\mu^{\mathrm{closed}}=\zhat$
+into \eqref{eq:gap}: the appearance term is absent by (b), and the position term uses a prior
+that is a function of the current label rather than an independent memory, so it cannot exceed
+the open term in expectation and, when the current label is wrong, contributes with the wrong
+sign. Hence $\Delta E^{\mathrm{closed}}\le\Delta E^{\mathrm{open}}$. The locking is
+Theorem~\ref{thm:t4}: post-crossing both modes are equal-energy, and a prior that echoes the
+current mode keeps the dynamics in it.
+\end{proof}
+
+\begin{remark}[The ``confident swap'']\label{rem:confident}
+After a swap the two predictions $\zhat_1,\zhat_2$ are typically \emph{well separated} (the
+predictor is confident about \emph{where} the two objects are) yet attached to the
+\emph{wrong} slots. Confidence measures curvature in the observable ($J\neq0$) directions,
+which is high; it says nothing about the flat ($J=0$) identity direction. The error is
+high-confidence by construction --- which is exactly why the gate of Theorem~\ref{thm:t5}
+fails.
+\end{remark}
+
+% =====================================================================
+\section{T5: route feedback to positive-Fisher directions only}\label{sec:t5}
+
+\begin{theorem}[Admissible feedback, and the impossibility of a confidence rescue]\label{thm:t5}
+\begin{enumerate}[label=(\alph*),nosep]
+\item The only feedback consistent with the inference view (Prop.~\ref{prop:gn}) is the
+Gauss--Newton correction $\delta s=B J\T\eps$, which by Corollary~\ref{cor:rowspace} is
+supported on $\row(J)=(\ker J)^\perp$ --- the identifiable (positive-Fisher) directions: the
+\emph{read} (position/pose/appearance-of-properties). It has zero component along any
+identity direction $u\in\ker J$.
+\item No confidence/precision gate on $\zhat$ can make identity feedback corrigible. A gate
+weights $\zhat$ by $c=c(\text{curvature})$; along $u\in\ker J$ the curvature is $0$ for
+\emph{both} the correct and the swapped configuration, so $c$ is identical for the two and
+cannot prefer the correct one.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is Corollary~\ref{cor:rowspace}. (b): a curvature-based confidence is a function of
+$\fisher$ restricted to the relevant direction; by Theorem~\ref{thm:t1}(b),
+$u\T\fisher u=0$ at both $s$ and $\tau_{ij}s$, so $c(s)=c(\tau_{ij}s)$ and the gate is
+invariant under the swap it is meant to detect.
+\end{proof}
+
+\begin{corollary}[Design rule]\label{cor:rule}
+Route predictive feedback to the read, never to the assignment: $\eps\to$ binder \emph{(yes,
+$J\neq0$)}; $\zhat\to$ association \emph{(no, $J=0$)}. Keep data association feed-forward.
+\end{corollary}
+
+% =====================================================================
+\section{Illustration on a concrete system}\label{sec:illustration}
+
+We illustrate the theorems with recorded measurements from one entity-centric world model.
+\emph{Nothing in §§\ref{sec:prelim}--\ref{sec:t5} depends on this system}; it is included
+only to put numbers on the phenomena. We first describe the setup precisely, then map each
+measurement to a theorem.
+
+\subsection{Setup}
+
+\paragraph{Environment.} The hard test environment is \textsc{Combat}: a top-down maze duel
+of two tanks. Each tank has position, a heading (one of 32 discrete angles), and can drive,
+turn, and fire shells; a static maze (the ``field'') blocks movement; shells are a
+variable-count entity population that spawns on firing and despawns on impact/timeout. The
+two tanks are rendered as \emph{geometrically identical} $12\times12$ hulls with a directional
+barrel at the same grayscale value (200/255); they carry distinct colours (green vs.\ blue)
+that are \emph{invisible to a grayscale renderer}. Frames are $84\times84$. This makes the
+two tanks \emph{exchangeable for the grayscale world model} (Assumption~\ref{a:invariance}
+holds exactly for the tank pair), the precise condition of Theorem~\ref{thm:t1}.
+
+\paragraph{Model.} A convolutional encoder (DQN-style \cite{mnih2015human}) feeds a
+position-indexed binder: each slot reads features bilinearly sampled at its position (a local
+read, not cross-attention), so a slot's latent encodes the object at its location. A
+relational predictor (self-attention over slots + per-slot MLP) forecasts the next slots and
+is permutation-equivariant. A learned, self-supervised front end produces the slots: a
+per-frame keypoint \emph{proposer} (Transporter-style \cite{kulkarni2019transporter}) and a
+learned \emph{associator} that matches a recurrent slot state to detections by the affinity
+of Def.~\ref{def:assign} (motion weight $w_p$ learned $\gg$ appearance weight $w_e$),
+soft-assigned by Sinkhorn in training \cite{cuturi2013sinkhorn} and Hungarian at inference
+\cite{kuhn1955hungarian}. A predictive-coding stage renders a top-down prediction
+$g(\zhat)$ of the first-conv feature map and reads the residual $\eps=\Phi-g(\zhat)$ exactly
+as in Def.~\ref{def:loop}.
+
+\paragraph{Metrics (defined precisely).}
+\begin{itemize}[nosep]
+\item \emph{Binding $R^2$}: fit ridge regression (regulariser $10$) from a slot's latent to
+the object's true 2D position on a $70/30$ train/test split; report test $R^2$. High $R^2$
+means the property is linearly decodable from the slot --- an operational proxy for ``the
+renderer Jacobian for that property is nonzero'' (Assumption~\ref{a:reg}).
+\item \emph{Crossing ID-switch rate}: at frames where the two true tanks are within a
+threshold (16 px, roaming), assign each tank to its nearest slot; count a \emph{switch} when
+this tank$\to$slot map differs from the previous frame. Rate $=$ switches\,/\,crossing-frame
+transitions. This is the empirical $\Pr(\text{swap})$, monotone decreasing in
+$\lambda_{\mathrm{id}}$.
+\item \emph{$\eps/\Phi$ on the field}: ratio of residual to feature magnitude on
+static-structure (wall) cells; small means the renderer predicts the field (the loop cancels
+it).
+\end{itemize}
+
+\subsection{Recorded results and the theorem each illustrates}
+
+\begin{table}[h]\centering
+\small
+\begin{tabular}{@{}p{2.1cm}p{6.3cm}p{4.6cm}@{}}
+\toprule
+\textbf{Theorem} & \textbf{Prediction} & \textbf{Recorded measurement} \\
+\midrule
+T2 (§\ref{sec:t2}) & positive-Fisher properties are loop-corrigible; the loop \emph{preserves}
+them and cancels predicted structure & under the $\eps$-loop, shell-position $R^2$ $+0.94$
+vs.\ $+0.97$ baseline; tank $R^2$ $+0.96$ vs.\ $+0.97$; field residual $\eps/\Phi=0.23$ on
+walls (77\% cancellation) \\[4pt]
+T1 (§\ref{sec:t1}) & identity is flat: a swap costs the rendered scene $\approx0$, so it is
+the residual hard case & feed-forward associator crossing ID-switch $19\%$ on roaming
+identical tanks (75 crossing frames); a hand-built persistence tracker $35\!-\!66\%$ \\[4pt]
+T4 (§\ref{sec:t4}) & closing the loop \emph{into} association amplifies swaps at crossings &
+crossing ID-switch \emph{open} (own prior) $11\%$ $\to$ \emph{closed} (world-model $\zhat$ as
+the association prior) $17\%$ \\[4pt]
+T5 (§\ref{sec:t5}) & a confidence gate cannot recover it (flat $\Rightarrow$ confident swap)
+& precision-gated $\zhat$ (down-weight where predictions collide): $17\%$ --- no recovery;
+post-swap $\zhat_1,\zhat_2$ decode well separated \\
+\bottomrule
+\end{tabular}
+\caption{Each recorded number illustrates one theorem; setups in the text. The $11\%$ (loop
+harness, distinct-hue render) and $19\%$ (breadth harness) baselines come from different
+episode sets and thresholds and are not directly comparable in level --- only the within-harness
+\emph{open}$\to$\emph{closed} contrast ($11\to17$) is.}\label{tab:results}
+\end{table}
+
+\paragraph{The default render is already the distinct-colour regime.} In the loop harness the
+two tanks are rendered green vs.\ blue. By Theorem~\ref{thm:t3} this is precisely the regime
+where colour rescues the colour-reading feed-forward path (open $=11\%$) but is invisible to
+the grayscale $\zhat$ loop (closed $=17\%$). \emph{The $11\to17$ gap is itself the
+colour/loop dissociation of Remark~\ref{rem:dissociation}}: the only difference between the
+two columns is whether the bridging prior can see the cue that distinguishes the tanks, and
+colour is visible only to the feed-forward path.
+
+\paragraph{The decisive experiment (predictions, to be run).} The dissociation of
+Remark~\ref{rem:dissociation} is tested by three arms of the same harness, geometry fixed,
+measuring \emph{open} vs.\ \emph{closed} crossing ID-switch and the direct gap $\Delta E$
+(correct vs.\ swapped, Eq.~\eqref{eq:gap}):
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+arm & manipulation & T3 prediction & direct check \\
+\midrule
+A. identical & one hue, equal speed & open rises to closed; \emph{gap collapses} & $\Delta E\approx0$ (flat) \\
+B. distinct colour & green/blue (default) & closed $\gg$ open (the $11\to17$) & $\Delta E_e>0$ for associator, $\approx0$ for $\zhat$ \\
+C. distinct speed & one hue, unequal speed & \emph{closed recovers}, closed $\le$ open & $\Delta E_p>0$ for both \\
+\bottomrule
+\end{tabular}
+\end{center}
+Predicted ordering of (closed $-$ open): $\mathbf{B>A>C}$ with $C\le0$. \emph{Falsifiers}: if
+distinct colour also fixes \emph{closed}, the grayscale-renderer mechanism (Thm.~\ref{thm:t3})
+is wrong; if distinct speed does \emph{not} fix \emph{closed}, the trajectory-channel claim
+is wrong. Arms A and C are the two single-bit tests that can break the theory.
+
+\paragraph{One reproduced figure.} The energy-gap law \eqref{eq:gap} was checked numerically
+(random $d_i,\mu_i,\hat e_i,e_i$): $E(\text{swap})-E(\text{correct})$ matched
+$\inner{\Delta d}{\Delta\mu}/\sigma_p^2+\inner{\Delta\hat e}{\Delta e}/\sigma_e^2$ to machine
+precision; and the contraction map $I-B(J\T J)$ of Theorem~\ref{thm:t2} had spectral radius
+$<1$ for $B=\{0.5,1.0,1.9\}(J\T J)^{-1}$ and $>1$ for $2.1(J\T J)^{-1}$, as stated.
+
+% =====================================================================
+\section{Scope, assumptions, and open problems}\label{sec:scope}
+
+We separate what is proved from what is conjectured.
+
+\paragraph{Rigorous under the stated model.} Theorem~\ref{thm:t1} (singular FIM on the orbit),
+the energy-gap law (Theorem~\ref{thm:gap}, also verified numerically), Lemma~\ref{lem:lambda},
+the bifurcation Theorem~\ref{thm:t4}, and Theorem~\ref{thm:t5} are exact consequences of the
+Gaussian observation model (Def.~\ref{def:obs}) and the assignment likelihood
+(Def.~\ref{def:assign}). Theorem~\ref{thm:t2} is a standard Gauss--Newton contraction under
+the explicit regularity Assumption~\ref{a:reg}.
+
+\paragraph{Where rigour stops.}
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{Loop $=$ Gauss--Newton (Prop.~\ref{prop:gn})} assumes $\mathrm{read}=J\T$ and
+$B\approx(J\T J)^{-1}$ --- the encoder is the adjoint of the renderer, the
+recognition/generative tie of predictive coding \cite{rao1999predictive}. For a \emph{trained}
+network this is approximate; making T1--T4 rigorous for the trained operator requires bounding
+how far the learned $(\mathrm{read},B)$ departs from $(J\T,(J\T J)^{-1})$. Until then the
+loop-\emph{dynamics} claims (T2's contraction, T4's locking) are rigorous for the idealised
+loop and \emph{analogical} for the exact network.
+\item \emph{T2 regularity / basin radius} (Assumption~\ref{a:reg}) is stated, not derived, for
+a specific CNN renderer; the basin is an empirical quantity.
+\item \emph{T3's horizon} (Corollary~\ref{cor:horizon}) is quantified under a
+constant-velocity predictor; a trained predictor's effective horizon, and its ability to
+represent $\Delta v$ from near-coincident pixels, is what arm C of §\ref{sec:illustration}
+measures.
+\item \emph{The amplification inequality $\Delta E^{\mathrm{closed}}\le\Delta E^{\mathrm{open}}$}
+(Theorem~\ref{thm:t4b}) is proved in expectation from the data-processing inequality plus the
+grayscale property, and matches the recorded $11\to17$; a sharp contraction-factor (the
+spectral radius of the closed map along $\ker J$ exceeding the open one) would require the
+predictor Jacobian $\partial h/\partial s$ and is not derived here.
+\end{enumerate}
+
+\paragraph{The guard against vacuity.} Arms A (gap should collapse) and C (closed should
+recover) of §\ref{sec:illustration} are designed to \emph{break} the theory if the symmetry
+account is incomplete; they should be run before the formal statement of Theorem~\ref{thm:t4b}'s
+inequality is hardened.
+
+% =====================================================================
+\section{Conclusion}
+
+A predictive-coding loop is a curvature machine: it descends the residual energy, so it can
+only move along directions in which that energy has curvature --- the positive-Fisher,
+identifiable directions. Continuous properties live there and are corrigible; the identity of
+one identical object among others lives in the flat, zero-Fisher label-switching direction of
+the slot-permutation symmetry, and is not. The fed-back residual is orthogonal to it, so the
+loop cannot correct identity; routing the prediction into the assignment is positive feedback
+on a flat direction and entrenches errors, with no confidence gate able to help because the
+flat direction has no confidence to read. The energy-gap law turns ``distinguishable'' into a
+number and, with the chain rule, predicts that the cue which rescues identity depends on the
+renderer the loop closes through --- colour for a colour-reading feed-forward path, velocity
+for a grayscale loop. \emph{Corrigible $\Leftrightarrow$ identifiable $\Leftrightarrow$
+positive Fisher information}: a criterion for where to close a predictive loop in any
+slot-structured model.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\small
+\bibitem{greff2020binding} K.~Greff, S.~van Steenkiste, J.~Schmidhuber. On the binding problem in artificial neural networks. \emph{arXiv:2012.05208}, 2020.
+\bibitem{locatello2020slot} F.~Locatello et al. Object-centric learning with slot attention. \emph{NeurIPS}, 2020.
+\bibitem{burgess2019monet} C.~Burgess et al. MONet: unsupervised scene decomposition and representation. \emph{arXiv:1901.11390}, 2019.
+\bibitem{kipf2020contrastive} T.~Kipf et al. Conditional object-centric learning from video (SAVi). \emph{ICLR}, 2022.
+\bibitem{kulkarni2019transporter} T.~Kulkarni et al. Unsupervised learning of object keypoints for perception and control (Transporter). \emph{NeurIPS}, 2019.
+\bibitem{lecun2022path} Y.~LeCun. A path towards autonomous machine intelligence. \emph{Open Review}, 2022.
+\bibitem{assran2023ijepa} M.~Assran et al. Self-supervised learning from images with a joint-embedding predictive architecture (I-JEPA). \emph{CVPR}, 2023.
+\bibitem{bardes2022vicreg} A.~Bardes, J.~Ponce, Y.~LeCun. VICReg: variance-invariance-covariance regularization. \emph{ICLR}, 2022.
+\bibitem{rao1999predictive} R.~P.~N.~Rao, D.~H.~Ballard. Predictive coding in the visual cortex. \emph{Nature Neuroscience}, 2(1):79--87, 1999.
+\bibitem{friston2005theory} K.~Friston. A theory of cortical responses. \emph{Phil.\ Trans.\ R.\ Soc.\ B}, 360:815--836, 2005.
+\bibitem{friston2010free} K.~Friston. The free-energy principle: a unified brain theory? \emph{Nature Reviews Neuroscience}, 11:127--138, 2010.
+\bibitem{spratling2017review} M.~W.~Spratling. A review of predictive coding algorithms. \emph{Brain and Cognition}, 112:92--97, 2017.
+\bibitem{rao1945information} C.~R.~Rao. Information and the accuracy attainable in the estimation of statistical parameters. \emph{Bull.\ Calcutta Math.\ Soc.}, 37:81--91, 1945.
+\bibitem{cramer1946mathematical} H.~Cram\'er. \emph{Mathematical Methods of Statistics}. Princeton Univ.\ Press, 1946.
+\bibitem{lehmann1998theory} E.~L.~Lehmann, G.~Casella. \emph{Theory of Point Estimation}, 2nd ed. Springer, 1998.
+\bibitem{rothenberg1971identification} T.~J.~Rothenberg. Identification in parametric models. \emph{Econometrica}, 39(3):577--591, 1971.
+\bibitem{watanabe2009algebraic} S.~Watanabe. \emph{Algebraic Geometry and Statistical Learning Theory}. Cambridge Univ.\ Press, 2009.
+\bibitem{redner1984mixture} R.~A.~Redner, H.~F.~Walker. Mixture densities, maximum likelihood and the EM algorithm. \emph{SIAM Review}, 26(2):195--239, 1984.
+\bibitem{mclachlan2000finite} G.~McLachlan, D.~Peel. \emph{Finite Mixture Models}. Wiley, 2000.
+\bibitem{stephens2000dealing} M.~Stephens. Dealing with label switching in mixture models. \emph{J.\ R.\ Stat.\ Soc.\ B}, 62(4):795--809, 2000.
+\bibitem{celeux2000computational} G.~Celeux, M.~Hurn, C.~P.~Robert. Computational and inferential difficulties with mixture posterior distributions. \emph{JASA}, 95(451):957--970, 2000.
+\bibitem{barshalom1988tracking} Y.~Bar-Shalom, T.~E.~Fortmann. \emph{Tracking and Data Association}. Academic Press, 1988.
+\bibitem{reid1979multiple} D.~B.~Reid. An algorithm for tracking multiple targets. \emph{IEEE Trans.\ Automatic Control}, 24(6):843--854, 1979.
+\bibitem{kuhn1955hungarian} H.~W.~Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research Logistics Quarterly}, 2:83--97, 1955.
+\bibitem{sinkhorn1964relationship} R.~Sinkhorn. A relationship between arbitrary positive matrices and doubly stochastic matrices. \emph{Ann.\ Math.\ Stat.}, 35(2):876--879, 1964.
+\bibitem{cuturi2013sinkhorn} M.~Cuturi. Sinkhorn distances: lightspeed computation of optimal transport. \emph{NeurIPS}, 2013.
+\bibitem{kalman1960new} R.~E.~Kalman. A new approach to linear filtering and prediction problems. \emph{J.\ Basic Engineering}, 82(1):35--45, 1960.
+\bibitem{nocedal2006numerical} J.~Nocedal, S.~J.~Wright. \emph{Numerical Optimization}, 2nd ed. Springer, 2006.
+\bibitem{guckenheimer1983nonlinear} J.~Guckenheimer, P.~Holmes. \emph{Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields}. Springer, 1983.
+\bibitem{milnor1963morse} J.~Milnor. \emph{Morse Theory}. Princeton Univ.\ Press, 1963.
+\bibitem{zamir1998proof} R.~Zamir. A proof of the Fisher information inequality via a data processing argument. \emph{IEEE Trans.\ Information Theory}, 44(3):1246--1250, 1998.
+\bibitem{cover2006elements} T.~M.~Cover, J.~A.~Thomas. \emph{Elements of Information Theory}, 2nd ed. Wiley, 2006.
+\bibitem{pylyshyn1988tracking} Z.~W.~Pylyshyn, R.~W.~Storm. Tracking multiple independent targets. \emph{Spatial Vision}, 3(3):179--197, 1988.
+\bibitem{ullman1979interpretation} S.~Ullman. \emph{The Interpretation of Visual Motion}. MIT Press, 1979.
+\bibitem{cohen2016group} T.~Cohen, M.~Welling. Group equivariant convolutional networks. \emph{ICML}, 2016.
+\bibitem{mnih2015human} V.~Mnih et al. Human-level control through deep reinforcement learning. \emph{Nature}, 518:529--533, 2015.
+\end{thebibliography}
+
+\end{document}

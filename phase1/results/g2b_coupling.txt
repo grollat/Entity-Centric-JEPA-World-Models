@@ -1,0 +1,9 @@
+device=mps; 135466 transitions, 3815 collisions (2.82%) -> ENRICHED to 50%
+  step    0 | bounce-align 0.5316
+  step  300 | bounce-align 0.3457
+  step  600 | bounce-align 0.2975
+  step  900 | bounce-align 0.3246
+  step 1200 | bounce-align 0.4104
+
+GATE 4 — COUPLING-CHECK (true grid, collision-enriched) (4231 cases): present Δy -4.18 vs gap -0.27  sep(gap-present) +3.90  frac(present<gap) 60%
+  -> POSSIBILITY (2): still backwards even enriched+true-grid -> v2 needs collision REBALANCING, not just joint conditioning.

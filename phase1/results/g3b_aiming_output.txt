@@ -1,0 +1,9 @@
+==============================================================
+G3b AIMING — necessity on the BOUNCE-REQUIRED band (84 targets):
+  1-bounce (n=81): WM 0.05  REACTIVE 0.00  ORACLE 1.00  RANDOM 0.02
+  2-bounce (n=3): WM 0.00  REACTIVE 0.00  ORACLE 1.00  RANDOM 0.00
+  POOLED: WM 0.05  REACTIVE 0.00  ORACLE 1.00  (n=84)
+  GATE 1 necessity: WM ~= REACTIVE  -> not established
+  GATE 2 planning-vs-precision: WM/ORACLE = 0.05  -> planning itself limited
+==============================================================
+  NECESSITY IN KIND: WM 4/84 vs REACTIVE 0/84  (Fisher p=0.1205)  -> thin

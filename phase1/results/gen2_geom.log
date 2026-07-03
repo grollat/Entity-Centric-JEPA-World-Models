@@ -1,0 +1,14 @@
+geom-read: 4610 train, 6000 held-out · aperture a=0.100 (1 conv1 cell)
+  step    0 | pred 1.120 gate 3.346 write 10.364
+  step  500 | pred 0.595 gate 0.323 write 0.046
+  step 1000 | pred 0.600 gate 0.282 write 0.036
+  step 1500 | pred 0.515 gate 0.179 write 0.002
+  step 2000 | pred 0.468 gate 0.156 write 0.002
+============================================================================
+GEN2 3×3 RESIDUAL READ — coupling (routing PINNED to ball; 148 present / 6000)
+  HARNESS RECONCILE (same cases+metric): v2.1 hand-grid present-bounce 0.76 ghost 0.055
+  3×3 residual:                          present-bounce 0.88 ghost 0.047   (bar ≥0.75, or ≈ v2.1-on-harness)
+  WRITEABILITY (dense next-state): next-occ R² 0.00 · flip-recall 1.00 (ref ~0.98)
+  ROUTING-IF-FREE (report, not gated): per-slot effect s0=1.07 s1=2.21 s2=0.34 s3=0.34 s4=0.36 -> argmax 1 (ball=0)
+  VERDICT: bounce BANKED (vs v2.1-on-harness 0.76) · write weak · routing pinned (rung-3 held)
+============================================================================

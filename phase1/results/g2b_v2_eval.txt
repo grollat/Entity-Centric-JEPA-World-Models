@@ -1,0 +1,9 @@
+==================================================================
+GATE 1 no-regression: v2 vs frozen ball-pred ‖Δ‖ out-of-region 0.0000 (small => core preserved; budget interpreted vs slot increment ~0.06)
+   PASS (re-run --multi for the full 80-window battery if borderline)
+GATE 2 per-case collision robustness (4231 descending cases):
+   counterfactual present-cell bounce rate (Δy<0): 0.39  [bar 0.89]   present Δy +2.20 vs gap +0.63
+   on TRUE collisions: per-case correct 0.66 (n=537)
+   FAIL — per-case (NOT mean sign) vs derived bar 0.89
+GATE 3 ghost-bounce (empty-cell wrongly bounces): 0.483  [budget <0.05]  FAIL
+==================================================================

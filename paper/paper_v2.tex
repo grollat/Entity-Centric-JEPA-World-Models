@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\graphicspath{{figures/}{../phase4/results/figures/}{../results/figures/}}
+
+\definecolor{codebg}{rgb}{0.97,0.97,0.95}
+\definecolor{codekw}{rgb}{0.55,0.0,0.30}
+\definecolor{codecm}{rgb}{0.30,0.45,0.30}
+\lstdefinestyle{py}{language=Python, backgroundcolor=\color{codebg}, basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}, commentstyle=\color{codecm}\itshape, stringstyle=\color{teal},
+  showstringspaces=false, breaklines=true, columns=fullflexible, frame=leftline, framesep=5pt,
+  xleftmargin=8pt, aboveskip=4pt, belowskip=2pt}
+\lstset{style=py}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vo}{\mathbf{o}}
+\newcommand{\Why}{\smallskip\noindent\textbf{\textcolor{blue!55!black}{Why.}}\ }
+\newcommand{\Bio}{\smallskip\noindent\textbf{\textcolor{green!40!black}{Biology.}}\ }
+\newcommand{\Math}{\smallskip\noindent\textbf{\textcolor{purple!70!black}{Math.}}\ }
+\newcommand{\Codeh}{\smallskip\noindent\textbf{Code.}\ }
+\newcommand{\Res}{\smallskip\noindent\textbf{\textcolor{orange!65!black}{Result.}}\ }
+
+\title{\textbf{Teaching a World Model to Play Video Games}\\[3pt]
+\large Learned Perception, a Slot-JEPA Representation, and Planning}
+\author{Hypertrail World Model}
+\date{2026-06-26 --- working draft (Parts I--III with results)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe, end to end, how an entity-centric agent learns to play a video game from pixels and actions, in
+three parts. \textbf{Part~I, learned perception}, converts the raw frame into a small, variable-count set of
+persistent, structured slots --- ``object files'' carrying position, orientation, presence, and identity ---
+through a self-supervised pipeline of biologically-grounded modules (magnocellular/parvocellular colour
+opponency, dense sub-pixel detection, learned identity by data association, a predictive-coding feedback
+loop, and a magno-periphery/parvo-fovea \emph{goal-directed attention} system). We show its slots are
+\emph{attribute-complete}, \emph{disentangled}, and \emph{generalize to a never-seen game}, and that goal-
+directed foveal attention is how the front-end handles many-identical-entity scenes (a Space-Invaders
+formation) without per-object identity. \textbf{Part~II, the world model}, is a joint-embedding predictive architecture over those
+slots: a position-indexed bilinear binder turns each entity into a latent, and a relational predictor rolls
+the slots forward in slot space (not pixels), with a stop-gradient target, the action coupled to the agent's
+own effector, and interactions emerging through relational attention. \textbf{Part~III, learned planning},
+sits on top: a win-probability value function and a learned closed-loop controller. We report a result that
+corrected our own assumption --- the first (open-loop) controller failed not on rollout \emph{precision} but on
+a pessimistic decision rule, and a fast, optimistic, self-correcting reactive policy reading only the slot-state
+\emph{plays and wins} ($6/12$ vs.\ the open-loop controller's $0$) without a precise forward model. For each
+module we give the motivation, the biological mechanism it mirrors, the mathematics, an excerpt of the code,
+and the measurement that validates it.
+\end{abstract}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{arch3_figure.pdf}
+\caption{The three-part architecture. \textbf{Part~I} (perception) maps pixels to persistent structured slots;
+\textbf{Part~II} (the slot-JEPA world model) binds them and predicts their dynamics; \textbf{Part~III}
+(planning) scores futures with a value function and selects actions by a closed-loop policy, closing
+the loop on the game. The predictive residual $\varepsilon=\Phi-g(\hat\vz)$ feeds back only to the
+\emph{read} (binder), never to identity.}
+\label{fig:arch3}
+\end{figure}
+
+\section{Introduction}
+A world model that can \emph{play} a game must do three things: \emph{see} the game as a small set of
+persistent things rather than a wall of pixels; \emph{predict} how those things evolve under its actions; and
+\emph{plan} actions whose predicted consequences win. We build these as three learned, separable parts
+(Fig.~\ref{fig:arch3}). The design rule throughout is biological grounding with measurement: every module
+mirrors a mechanism of the early visual or motor system, and every claim is backed by a number. Results are
+on three home-grown games --- Breakout, Pong, and a Combat tank game --- with one architecture and no
+per-game code. We treat the parts in flow order.
+
+% ====================================================================
+\section*{\Large PART I --- Learned perception}
+\addcontentsline{toc}{section}{PART I --- Learned perception}
+\setcounter{section}{1}\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{I.\arabic{subsection}}
+The front-end converts the raw frame into a small, \emph{variable-count} set of persistent object files ---
+slots $(\vp,\vo,\pi,e)$: position, orientation, presence, identity --- self-supervised, no labels. It rests on
+a few grounded priors that recur across its modules: a magnocellular motion channel (fast, colour-blind) and a
+parvocellular appearance channel (fine, chromatic); proto-object grouping; foveated reads; active sensing; and
+efference copy.
+
+\subsection{Colour opponency (M1): the magno/parvo split}
+\Why A grayscale channel discards colour --- a strong identity cue --- and conflates motion with colour change.
+Splitting luminance from chroma lets motion be computed colour-blind and appearance carry colour.
+\Bio The retina decorrelates the cones into opponent channels and routes them through a fast colour-blind
+\emph{magnocellular} pathway and a fine chromatic \emph{parvocellular} pathway~\cite{magno}; the opponent axes
+are the efficient code of natural colour.
+\Math From linear RGB, $L=0.2126R+0.7152G+0.0722B$, $RG=R-G$, $BY=B-\tfrac12(R+G)$. The magno channel reads
+luminance only, $m_t=|L_t-L_{t-1}|$; the parvo channel reads chromatic magnitude $\sqrt{RG^2+BY^2}$.
+\Codeh \texttt{phase0/m1\_opponency.py}
+\begin{lstlisting}
+def magno(frames):   # motion = temporal diff on LUMINANCE only (colour-blind)
+    L = opponent(frames)[...,0];  return np.abs(np.diff(L, axis=0))
+def parvo(frames):   # appearance = chromatic magnitude (survives at isoluminance)
+    opp = opponent(frames);  return np.sqrt(opp[...,1]**2 + opp[...,2]**2)
+\end{lstlisting}
+\Res An \emph{isoluminant} object (equal luminance, hue-only) moves the magno channel by $0.0000$ yet is fully
+visible to parvo --- the colour-blindness of motion holds in the full pipeline (Fig.~\ref{fig:m1}).
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A1_opponency.png}\caption{opponent decomposition}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A1_isoluminant.png}\caption{isoluminant dissociation}\end{subfigure}
+\caption{M1 colour opponency. \emph{(a)} a frame split into $\{L,RG,BY\}$ + magno/parvo channels.
+\emph{(b)} an isoluminant object is invisible to magno ($|\Delta L|\!\approx\!0$) but detected by the
+chromatic pathway --- the biological signature.}
+\label{fig:m1}
+\end{figure}
+
+\subsection{The proposer: dense sub-pixel detection}
+\Why Binding is a read at a position, so the front-end must produce a \emph{variable} number of sub-pixel
+positions, each with a presence score and an appearance descriptor, with no labels and no fixed count.
+\Bio A topographic feature/saliency map (retinal centre--surround $\to$ V1), peaks selected by attention,
+refined coarse-to-fine (peripheral localisation, foveal precision).
+\Math Each heatmap channel is collapsed to a sub-pixel keypoint by a spatial softmax,
+$\vp_k=\sum_u\mathrm{softmax}(H_k)[u]\,\mathbf g[u]$. A global softmax averages lobes (coarse $6.0$px); a local
+window around the peak recovers $1.8$px. Presence $\pi_k$ is the peak's sharpness; training is self-supervised
+by transport reconstruction~\cite{transporter} plus a motion$\cup$chroma coverage loss.
+\Codeh \texttt{phase0/proposer.py}
+\begin{lstlisting}
+def local_spatial_softmax(maps, win=2, temp=0.5):   # sub-pixel: peak, then softmax in a window
+    mask = (abs(ys-py)<=win) & (abs(xs-px)<=win)     # global softmax averages lobes -> coarse
+    p = softmax(where(mask, maps/temp, -1e9)); return stack([(p.sum(2)*gx).sum(-1), (p.sum(3)*gy).sum(-1)],-1)
+\end{lstlisting}
+\Res One front-end, all three games: detection coverage $95$--$100\%$; with oracle identity, binding
+$R^2=0.97$ (Combat) / $0.99$ (Breakout) --- precision was never the binding wall (Fig.~\ref{fig:proposer}).
+\begin{figure}[h]\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A2_coverage.png}\caption{coverage}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A2_precision.png}\caption{sub-pixel precision}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A2_overlay.png}\caption{detections}\end{subfigure}
+\caption{The proposer. \emph{(a)} coverage 95--100\% across games; \emph{(b)} local-window softmax gives
+$1.8$px vs.\ $6.0$px global; \emph{(c)} detected keypoints overlaid on frames.}
+\label{fig:proposer}
+\end{figure}
+
+\subsection{Foveal pose channel (M2)}
+\Why A heading an entity changes by rotating in place produces $\approx0$ translation, invisible to a
+position-only state. Orientation must be read explicitly, at high resolution (conv maps are too coarse).
+\Bio Foveation (locate peripherally, sample at high acuity at the entity) and object-based attention /
+proto-objects (grow the whole figure)~\cite{objattn}.
+\Math On a proto-object support, the second central-moment tensor
+$\vo=[\mu_{20}-\mu_{02},2\mu_{11}]/(\mu_{20}+\mu_{02})\propto[\cos2\theta,\sin2\theta]$, with the
+$180^\circ$ ambiguity resolved by the third moment; injected additively into the slot.
+\Res orientation decodes at $R^2=0.85$; the principled read reaches $1.1^\circ$ at oracle where naive reads
+fail at $16$--$90^\circ$; rotating a tank in place moves the orientation decode but not position
+($0.05$, Fig.~\ref{fig:pose}).
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A3_pose.png}\caption{pose read vs.\ failed reads}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A3_invariance.png}\caption{rotation$\to$position invariance}\end{subfigure}
+\caption{M2 orientation. \emph{(a)} the region-grow + moment read ($1.1^\circ$) vs.\ axis/skew/farthest-mass
+reads ($16$--$90^\circ$); \emph{(b)} rotation perturbs orientation, not position.}
+\label{fig:pose}
+\end{figure}
+
+\subsection{The learned associator: identity over time}
+\Why Detection is per-frame; an entity must keep a stable identity through motion, occlusion, and crossings,
+with a count that changes as entities spawn and die. This is the front-end's hard core: a hand-built tracker
+provably could not cross it (a persistence rule made identity churn worse).
+\Bio Visual indexes (FINSTs) --- pre-attentive pointers that hold identity without re-identifying features each
+frame --- and object files; human tracking relies on spatiotemporal continuity and fails through
+coincidence~\cite{finst}.
+\Math Motion-primary affinity $a_{ij}=w_p\,\mathrm{sim}_p(\hat\vp_i,\vp_j)+w_e\,\mathrm{sim}_e(e_i,e_j)$,
+$w_p\!\gg\!w_e$; differentiable Sinkhorn optimal transport at training (hard Hungarian at
+inference)~\cite{sinkhorn}; births/deaths gate on presence; label-free supervision by forward--backward
+cycle-consistency~\cite{cycle} + contrastive re-id.
+\Codeh \texttt{phase0/associator.py}
+\begin{lstlisting}
+def affinity(self, phat, vel, emb, det_p, det_e):    # cost = -(w_p*sim_p + w_e*sim_e), motion-primary
+    sim_p = exp(-cdist(phat, det_p)**2/(2*self.sigma**2)); sim_e = cosine_similarity(emb, det_e)
+    return -(self.log_wp.exp()*sim_p + self.log_we.exp()*sim_e)
+# self-supervision: forward-backward round-trip A_f @ A_b ~ I (cycle-consistency)
+cyc += ((A_f @ A_b.transpose(-1,-2) - eye)**2).mean()
+\end{lstlisting}
+\Res The wall is crossed: ball binding $R^2=0.99$ \emph{without} oracle identity (vs.\ $0.49$ for the hand-built
+pin); decorrelated separation gaps $+0.62$ to $+1.23$; transient shell $R^2=0.97$; and on the identical-tank
+crossing the learned associator switches identity only $19\%$ vs.\ $35$--$66\%$ for a hand tracker
+(Fig.~\ref{fig:assoc}). No oracle, no per-game tuning, no teacher.
+\begin{figure}[h]\centering
+\begin{subfigure}{0.27\textwidth}\includegraphics[width=\linewidth]{A4_wall.png}\caption{$0.99$ vs.\ $0.49$}\end{subfigure}\hfill
+\begin{subfigure}{0.27\textwidth}\includegraphics[width=\linewidth]{A4_crossing.png}\caption{crossing ID-switch}\end{subfigure}\hfill
+\begin{subfigure}{0.27\textwidth}\includegraphics[width=\linewidth]{A4_separation.png}\caption{decorr.\ separation}\end{subfigure}
+\caption{The learned associator. \emph{(a)} learned association ($0.99$) crosses the wall the persistence-pin
+($0.49$) could not; \emph{(b)} identical-tank crossing ID-switch $19\%$ vs.\ blob-MOT $35$--$66\%$;
+\emph{(c)} decorrelated multi-entity separation, all gaps above the $+0.30$ bar.}
+\label{fig:assoc}
+\end{figure}
+
+\subsection{Predictive-coding loop}
+\Why A feed-forward front-end re-encodes the static scene every frame and never uses the model's prediction.
+Predictive coding inverts this: predict top-down, carry only the residual (the surprise).
+\Bio Cortex predicts down; only the error ascends~\cite{predcoding}. Frame-difference is this loop with a
+trivial persistence predictor; a learned predictor cancels even predictable motion, leaving genuine surprise.
+\Math $\varepsilon_t=\Phi_t-g(\hat\vz_t)$, $\hat\vz_t=\text{predictor}(\vz_{t-1})$; the binder reads
+$\varepsilon$. Static (predicted) $\Rightarrow\varepsilon\!\approx\!0$; movers/collisions $\Rightarrow$ large
+$\varepsilon$. \textbf{Scope (corrigibility):} the loop refines the \emph{read} but not \emph{identity} ---
+relabelling identical entities is a symmetry of the loss, so feedback there can only entrench a swap.
+\Res $\varepsilon$ is $10.3\times$ mover-concentrated vs.\ $3.1\times$ for raw $\Phi$; static field cancels to
+$\varepsilon/\Phi=0.23$ ($77\%$); reading $\varepsilon$ preserves binding at $R^2=0.94$--$0.96$
+(Fig.~\ref{fig:pc}).
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A5_pc.png}\caption{mover-concentration \& field cancellation}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{A5_energy.png}\caption{residual energy map}\end{subfigure}
+\caption{Predictive-coding loop. \emph{(a)} $\varepsilon$ is sparser and $10.3\times$ mover-concentrated;
+\emph{(b)} the residual is bright on movers/collisions and dark on the predicted static scene.}
+\label{fig:pc}
+\end{figure}
+
+\subsection{Foveal attention: a magno periphery and a parvo fovea}
+A fixed-budget detector cannot \emph{uniformly} cover a heterogeneous scene --- a dense field (a $24$-alien
+formation, a brick wall) and an isolated slow continuant (a paddle, a still opponent) compete for the same
+coverage, and the demand for uniform coverage \emph{is} the bug. The resolution is foveal and biologically
+exact: a \textbf{magno periphery} (fast, motion, field-aware, lossy on slow objects \emph{by design}) plus a
+\textbf{parvo fovea} (appearance, brought to the attended location on demand). The dissociation is clean and
+\emph{channel-specific}: the motion periphery drops the slow continuants, a \emph{motion} fovea cannot recover
+them (magnifying a read that will not fire is still nothing), and a \emph{parvo (appearance)} fovea recovers
+them --- which is why no motion-coverage reweighting could ever have fixed the apparent ``regression.''
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+slow continuant & peripheral (magno) & motion fovea & \textbf{parvo (appearance) fovea} \\
+\midrule
+Pong opponent & $62\%$ & $61\%$ (flat) & $\mathbf{90\%}$ \\
+Breakout paddle & $61\%$ & $63\%$ (flat) & $\mathbf{92\%}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Focus is \textbf{goal-directed} (driven by the plan/value): a slot is allocated to an \emph{objective-defined
+role} --- ``the entity I act on'' --- not a label. This is also how the architecture handles \emph{identical}
+objects (a Space-Invaders formation of $24$--$44$ movers, far past the slot budget): the formation is a
+\emph{field} (occupancy $\oplus$ global pose), and a few goal-foveated slots take the task-relevant aliens.
+\emph{Attention-by-role} replaces the non-corrigible \emph{identity-by-tracking} (\S\ref{sec:limit}) --- you
+never need to track which identical alien is which, only ``the one above my ship.'' Space Invaders thus ports
+with one grown capability (goal-directed foveal attention over a field), as Combat grew orientation/efference.
+
+\subsection{What the front-end produces: complete, disentangled, generalizing slots}
+We validate the bound latent (not the emitted fields) with two batteries on all three games, and a held-out-
+game generalization test. \textbf{Completeness (V1):} on Combat, position $R^2\,0.98$, identity $85\%$ (base
+$46\%$), orientation $R^2\,0.85$, variable-count presence $R^2\,0.97$. \textbf{Disentanglement (V2):} a
+factor$\times$attribute diagonal-dominance of $0.92$ (appearance) and $0.97$ (orientation), the isoluminant-
+recolour leak on the motion channel exactly $0.0000$. \textbf{Generalization:} a front-end trained on two games
+decodes the held-out third at parity --- Breakout position $R^2\,0.98$/identity $100\%$, Pong position
+$R^2\,1.00$/identity $100\%$ (Fig.~\ref{fig:results}). \emph{One learned, self-supervised front-end produces
+attribute-complete, disentangled slots on a game it never saw.}
+\begin{figure}[h]\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A6_v1.png}\caption{V1 attribute completeness}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A6_v2_combat.png}\caption{V2 disentanglement}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{A6_generalization.png}\caption{held-out $\approx$ joint}\end{subfigure}
+\caption{The front-end's slots. \emph{(a)} every attribute decodes above base; \emph{(b)} factor-interventions
+move only the matching attribute (diagonal-dominance $0.92$/$0.97$); \emph{(c)} held-out-game decoding matches
+joint training --- generalization to an unseen game.}
+\label{fig:results}
+\end{figure}
+
+% ====================================================================
+\section*{\Large PART II --- The world model (a slot JEPA)}
+\addcontentsline{toc}{section}{PART II --- The world model}
+\setcounter{section}{2}\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{II.\arabic{subsection}}
+Given persistent, structured slots, the world model is a \emph{joint-embedding predictive architecture} over
+slots: it predicts the next step \emph{in slot space} (not pixels), against a stop-gradient target, so the
+representation need not reconstruct appearance --- only forecast its own evolution. Interactions emerge through
+relational attention; the action couples to the agent's own effector.
+
+\subsection{The slot-JEPA objective}
+\Math The predictor forecasts $\hat\vz_{t+1}$ and is trained against the encoder's own next-step slots with a
+stop-gradient target, $\mathcal L=\lVert\hat\vz_{t+1}-\mathrm{sg}(\vz_{t+1}^{\text{enc}})\rVert^2$. The
+stop-gradient is what prevents the degenerate constant-embedding collapse; predicting in slot space (a
+joint-embedding, not a pixel reconstruction) is what lets the latent ignore appearance and model dynamics. The
+prediction is a zero-initialised residual on a constant-velocity baseline, so smooth frames are free and the
+model learns only the deviations (bounces, contacts).
+
+\subsection{Conditional binder: a position-indexed bilinear read}
+\Why Turn each entity's position into a latent by reading that entity's \emph{own local} features --- the
+deliberate departure from iterative slot attention, which reads wide-receptive-field features (smearing
+neighbours) and has a constant-attention collapse fixed point.
+\Math $\vz_k=g_\phi(\mathcal B(\Phi^1,\vp_k)\,\Vert\,\mathcal B(\Phi^3,\vp_k)\,\Vert\,\gamma(\vp_k))+\psi_\eta(\vo_k)$,
+with $\mathcal B$ bilinear sampling, $\Phi^1$ for separation and $\Phi^3$ for content; a presence mask
+substitutes a learned $e_\varnothing$ for absent slots.
+\Codeh \texttt{phase1/jepa/models.py}
+\begin{lstlisting}
+patch = self._sample_patch(early, slot_pos)         # bilinear read of OWN local features (RF 8)
+out = seed + self.slot_proj(cat([patch, mot], -1))  # no cross-attention -> no smearing
+if present is not None: out = where(present>0.5, out, self.empty_emb)   # variable count
+\end{lstlisting}
+\Res The local read binds ball$\to$ball at $R^2=0.97$ on decorrelated data vs.\ $0.86$ for cross-attention
+(Fig.~\ref{fig:wm}a).
+
+\subsection{Relational predictor: dynamics and efference copy}
+\Why Forecast the next slots so interactions \emph{emerge}, and so the action couples to the agent's own body
+only.
+\Bio Efference copy / corollary discharge: a copy of the motor command predicts the self-caused consequence
+and separates it from world-caused change.
+\Math $\hat\vz_{t+1}=\vz_t+(\vz_t-\vz_{t-1})+\mathrm{residual}(\mathrm{MHSA}(\{\vz\}),a)$; the action embedding
+is added to the effector slot (or belief-routed); the self-attention over slots is the only place they
+exchange information, hence where interactions arise.
+\Codeh \texttt{phase1/jepa/models.py}
+\begin{lstlisting}
+a,_ = self.attn(norm(slots), norm(slots), norm(slots), key_padding_mask=kpm)  # the ONLY slot-slot interaction
+h = h + route[...,None]*a[:,None,:]            # efference copy: action -> effector slot (belief-routed)
+h = (slots[:,-1]-slots[:,-2]) + self.out_proj(h)   # CV baseline + zero-init residual
+\end{lstlisting}
+\Res The predictor bends at bounces and beats a constant-velocity baseline by $2.7$--$12\times$ on $7/8$
+collision geometries (Fig.~\ref{fig:wm}b). On Combat, the action$\to\Delta\vo$ head anticipates a turn at
+$+0.55$ cosine where CV points the wrong way, and holds $0.73$ vs.\ CV's $0.46$ four steps into a rollout.
+
+\begin{figure}[h]\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B1_binding.png}\caption{binding (vs.\ cross-attn)}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B2_dynamics.png}\caption{predictor vs.\ CV}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B5_orientation.png}\caption{orientation anticipation}\end{subfigure}
+\caption{The world model. \emph{(a)} the position-indexed read binds at $0.97$ vs.\ $0.86$ for cross-attention;
+\emph{(b)} the predictor beats constant velocity $2.7$--$12\times$ across collision geometries; \emph{(c)} the
+efference head anticipates rotation onset where CV fails.}
+\label{fig:wm}
+\end{figure}
+
+\subsection{Frozen-core coupling, cross-game transfer, and precision}
+A gated coupling adds field-mediated interactions (a brick field) without retraining the frozen core, read as
+a counterfactual $\Delta_{\text{couple}}=f(\vz,r)-f(\vz,\varnothing)$; on Breakout it lifts one-step brick
+coupling $0.26\!\to\!0.81$ and tracks the true bounce to $11.9$px, inside the $18.5$px tolerance
+(Fig.~\ref{fig:wm2}a). The same model ports to Pong with no per-game code --- the still/slow opponent that the
+motion seed misses ($94$px) is recovered to $\sim5$px by the structural channel (Fig.~\ref{fig:wm2}b). A
+precision decomposition localises the open limit to \emph{perception}, not the slot: an oracle seed decodes
+position at $1.8$px while the detector-seeded end-to-end rollout sits at $60.3$px (Fig.~\ref{fig:wm2}c).
+\begin{figure}[h]\centering
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B3_recipe.png}\caption{recipe (bricks/english)}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B4_pong.png}\caption{Pong cross-game}\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}\includegraphics[width=\linewidth]{B6_precision.png}\caption{precision decomposition}\end{subfigure}
+\caption{World-model results. \emph{(a)} the decorrelation recipe couples a non-slot brick field on a frozen
+core; \emph{(b)} cross-game transfer to Pong; \emph{(c)} the precision limit is the detector ($1.8$px oracle vs.\
+$60.3$px end-to-end), not the slot representation.}
+\label{fig:wm2}
+\end{figure}
+
+\subsection{A moving field: Space Invaders formation dynamics}
+\label{sec:si-wm}
+Space Invaders extends the static brick-field to a \emph{moving} one. The $4\times6$ formation factorizes
+exactly (to floating-point zero) into a static deletion-only occupancy $O$ --- identical to Breakout's brick
+dynamics --- plus a $3$-scalar global rigid pose $(f_x,f_y,\text{dir})$: every alien is a rest-frame cell
+plus one global offset, with a measured speed-up law ($|\Delta f_x|=0.9+1.8\cdot\text{depletion}$) and a
+$6$px step-down per edge reversal. So the gated coupling $\rho$ generalizes \emph{by motion} (reuse the
+deletion coupling, advance the pose) --- the cheapest dynamic extension, not a per-cell field. Trained on the
+same slot-JEPA recipe (pose channel off, axis-aligned), the predictor beats constant velocity exactly where CV
+is wrong: the action-driven ship ($3.9$ vs.\ $8.4$px, $0.46\times$), the bullet ($0.42\times$), and ---
+the key new test --- the \textbf{formation collective step-down} ($4.2$ vs.\ $6.5$px, $0.65\times$), the
+dynamic-field event that distinguishes Space Invaders from Breakout's static field. On purely ballistic
+lockstep windows CV is optimal and the model correctly adds nothing (the same honest split as the Breakout
+bounce analysis). The formation is handled as a field with a few goal-foveated alien slots --- never $24$
+per-alien slots, never per-alien identity (\S\ref{sec:limit}).
+
+A BFO scorecard closes the Space Invaders world model end to end: every \emph{continuant} position decodes
+linearly from the bound slot latent (ship $1.4$px / $R^2\,0.99$, alien $1.4$px / $R^2\,1.00$, bomb $4.2$px,
+bullet $4.9$px --- all encoded), the ship is identified as the \emph{effector} by agency (action$\to$displacement
+$R^2\,0.99$), and the score/life \emph{occurrents} --- which read at chance from any single frame --- are forecast
+under rollout by the planner's emergent value channels (\texttt{alien\_destroyed} AUC $0.92$ at base rate $0.34$,
+\texttt{player\_hit} $0.79$ at base $0.03$).
+
+\smallskip\noindent\textbf{Scope (a determinism caveat).} These field-motion wins are real, but Space Invaders'
+lockstep determinism means \emph{position encodes velocity} (a cell's screen position fixes its direction and,
+via the depletion law, its speed). A representation-controlled ablation confirms the consequence: on a
+dynamics-requiring lead-shot task, a motion-stack latent beats a single-frame latent by only $+0.009$ AUC (CI
+includes $0$) --- the model's edge there is a richer \emph{static} descriptor, not learned forward dynamics. So
+any forward-dynamics claim on Space Invaders (value-equivalence, predictive precision) is largely unfalsifiable
+by construction; the venue for those claims is a game with genuinely unpredictable motion.
+
+\subsection{Qualitative: the model rolling forward}
+Figure~\ref{fig:strips} shows the slots and predictions over rollouts (frames extracted from the animations):
+the bound slots track ball and paddle, the predicted Pong trajectory matches the realized one, and the Combat
+front-end tracks both tanks and the transient shell through play.
+\begin{figure}[h]\centering
+\begin{subfigure}{\textwidth}\centering\includegraphics[width=0.8\textwidth]{strip_pong.png}\caption{Pong: predicted vs.\ realized rollout.}\end{subfigure}\\[3pt]
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{strip_slots.png}\caption{Breakout: bound slots over a rollout.}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{combat_base.png}\caption{Combat: tracking through play.}\end{subfigure}
+\caption{The architecture at work (filmstrips from the rollout animations).}
+\label{fig:strips}
+\end{figure}
+
+\subsection{A structural limit: corrigible read, incorrigible identity}
+\label{sec:limit}
+Closing the predictive loop back into \emph{identity} (feeding the world model's prediction to the associator)
+\emph{amplifies} crossing errors --- $11\%\!\to\!17\%$ --- because relabelling identical entities is a flat
+(symmetry) direction of the objective, so feedback can only entrench a swap, and a confidence gate cannot
+catch a swap that is, by construction, confident (Fig.~\ref{fig:corr}). Hence the loop is scoped to the read.
+We conjecture this is a general identifiability law (corrigible iff positive Fisher information; identity among
+exchangeable entities is a zero-Fisher symmetry); a separate theory note develops it.
+\begin{figure}[h]\centering
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{C_corrigibility.png}\caption{CLOSED $17\%$ $>$ OPEN $11\%$}\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}\includegraphics[width=\linewidth]{C_flatdir.png}\caption{swap is a flat direction}\end{subfigure}
+\caption{The corrigibility limit. Feeding the prediction into identity amplifies crossing ID-switch; the
+swap-vs-correct loss gap is $\approx0$ (a symmetry direction the loop cannot correct).}
+\label{fig:corr}
+\end{figure}
+
+% ====================================================================
+\section*{\Large PART III --- Learned planning}
+\addcontentsline{toc}{section}{PART III --- Learned planning}
+\setcounter{section}{3}\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{III.\arabic{subsection}}
+With perception (Part~I) producing structured slots and the world model (Part~II) predicting their dynamics,
+the third part learns to \emph{act}. The result, ahead of the detail: a learned reactive policy reading only
+the slot-state \emph{plays a winning game} --- and getting there overturned an assumption about \emph{why}
+the first controller failed.
+
+\subsection{A win-probability value function}
+A small value head $V_\theta(s)=\sigma(z)\in[0,1]$ on the slot-state, trained by temporal-difference on the
+terminal win/loss with a \emph{stop-gradient} bootstrap target, $\mathcal L=\mathrm{BCE}(V_\theta(s_t),
+\mathrm{sg}[y_t])$, $y_t=V_{\bar\theta}(s_{t+1})$ (the stop-grad is the mandatory anti-collapse invariant; the
+per-step swing $\delta_t=V(s_{t+1})-V(s_t)$ doubles as a moment-importance score). Two findings shaped it.
+First, \textbf{Markov sufficiency:} the slot latent carries positions but not the \emph{score}, so a latent-
+only $V$ is a weak game-winner predictor; adding $[\text{score},\text{time}]$ as context fixes it (AUC
+$\to0.92$, clock-robust). Second, and decisive, \textbf{the value state was heading-blind:} the variable-count
+latent encodes positions, not orientation, so $V$ could not see whether the tank was aimed --- the entire
+point of Combat. This was localized by a $2\times2$ oracle ablation crossing the transition (true sim vs.\
+world model) with the value (learned $V$ vs.\ a heading-aware heuristic, Table~\ref{tab:ablation}): with the
+transition held perfect, swapping the value alone moved win-rate from $3$ to $10$, proving the value the
+bottleneck. The fix needed both heading \emph{in} the state and training data in which aiming \emph{varies}
+(the aim-policy auto-aims, so $V$ never saw an un-aimed state lose) --- an \emph{off-policy data} fix, not
+self-play, which lifted the perfect-transition controller from losing to winning.
+
+\begin{table}[h]\centering\small
+\caption{The $2\times2$ controller ablation (first-to-1, $n{=}12$). Crossing the \emph{transition} (true sim
+vs.\ the learned world model) with the \emph{value} localizes the bottleneck. Holding the transition perfect,
+the value gap is real ($5$ vs.\ $10$); holding the value fixed, the deployable controller (world-model
+transition) wins $0$ --- but see \S\ref{sec:closedloop}.}
+\label{tab:ablation}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+controller & transition / value & won/lost/drew & note \\
+\midrule
+oracle\_both (ceiling) & true sim / heading-aware & $10/0/2$ & the achievable ceiling \\
+oracle\_rollout & true sim / learned $V$ & $5/3/4$ & value+planning wins given a good transition \\
+vmpc (open-loop, deployable) & world model / learned $V$ & $0/6/6$ & \emph{frozen} --- see \S\ref{sec:closedloop} \\
+random (floor) & --- & $2/6/4$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Precision was not the wall --- the controller was}
+\label{sec:closedloop}
+The deployable controller --- an open-loop MPC that rolls the \emph{learned} world model forward and picks the
+action whose predicted future scores highest under $V$ --- wins $0$ (Table~\ref{tab:ablation}, vmpc). The
+natural reading is that the learned rollout is too imprecise to plan a shot. It is the wrong reading. The
+giveaway: even \emph{oracle\_rollout}, planning over a \emph{perfect} transition, is passive and caps at $5/10$
+--- if precision were the wall, a perfect crystal ball would convert. The true cause is the decision rule:
+greedy-argmax over the rolled-out $V$ is \emph{pessimistic} --- it fires only if the rollout confirms a clean
+hit, which an imprecise rollout almost never does, so the controller \emph{holds and loses}
+(Fig.~\ref{fig:play}a: the open-loop MPC holds every frame, never firing, not even dodging a point-blank
+shell). This is the open-loop trap: the burden of success is placed entirely on the forward model.
+
+\subsection{A closed-loop, optimistic controller that plays}
+The fix is biological, not numerical: humans aim with poor open-loop precision by acting under an
+\emph{optimistic, goal-directed prior} (imagine the target hit, fire when \emph{roughly} aligned), observing
+the real outcome, and \emph{self-correcting} on the next step --- closed-loop feedback \emph{substitutes} for
+forward-model precision. We replace the open-loop MPC with a learned reactive policy $\pi(a\mid s)$ that reads
+only the (heading-aware) slot-state, acts toward the objective with a permissive firing threshold, and
+re-decides every frame from the \emph{observed} state, with \emph{no per-step rollout} at inference. Against
+the engaged enemy it advances, aims, and fires (Fig.~\ref{fig:play}b), and \textbf{wins $6/12$} --- far above
+the open-loop MPC's $0$ and the random floor's $2$, and approaching the hand-value ceiling of $10$. Combat is
+\emph{playable} by the model, \textbf{without ever closing the rollout-precision limit}: the deployable result
+was won entirely on the controller side, and the planning competence is amortized into a fast feed-forward
+policy (no search at deploy time).
+
+\begin{figure}[h]\centering
+\begin{subfigure}{\textwidth}\centering\includegraphics[width=0.95\textwidth]{combat_vmpc_strip.png}
+\caption{Open-loop MPC (deployable, world-model rollout): \emph{holds every frame}, never fires, loses $0$--$1$.}\end{subfigure}\\[4pt]
+\begin{subfigure}{\textwidth}\centering\includegraphics[width=0.95\textwidth]{combat_policy_strip.png}
+\caption{Learned closed-loop reactive policy (no per-step rollout): advances (\textsc{fwd}), repositions, and
+\textsc{fire}s --- wins $1$--$0$.}\end{subfigure}
+\caption{Precision was not the wall, the controller was. \emph{(a)} the pessimistic open-loop MPC sits frozen
+and loses; \emph{(b)} the optimistic closed-loop policy is active and wins, on the \emph{same} imprecise world
+model. Filmstrips from the recorded games; the policy wins $6/12$ over the benchmark.}
+\label{fig:play}
+\end{figure}
+
+\subsection{The model plays a second game: Space Invaders}
+\label{sec:siplay}
+Space Invaders' \emph{vertical} geometry has no open-loop precision wall (a shot travels straight up), so a
+hand-coded controller reading oracle roles with an analytic leading intercept clears it perfectly --- $100\%$ of
+$90$ games. That geometric controller is our \emph{ceiling reference}, not the contribution. The contribution is
+a \textbf{fully-learned, perception-only} controller that reads only the perceived slots, infers its action from
+a learned value, and uses no geometric rule --- and getting there overturned an assumption about why its first
+version failed.
+
+The first learned controller \emph{barely fired} and won $0\%$. The cause was not perception but
+\emph{value-credit assignment}: a single scalar win-probability, updated by a one-step advantage, cannot credit a
+high-frequency \emph{parallel} action --- firing's payoff (an alien cleared) lands only after the bullet's flight,
+so its one-step $\Delta V\approx0$ and the policy never learns to fire. The fix is to give the value structure: a
+\textbf{learned multi-channel value} (Hybrid-Reward-Architecture-style, but with the decomposition \emph{learned}
+rather than hand-specified) that self-organises, with no entity labels, into an emergent \emph{threat} channel
+(bombs / life-loss) and a \emph{progress} channel (aliens / score), each credited at its own action-matched
+horizon. Deployed on held-out episodes (perception-only, 3 seeds) it \textbf{plays: ${\sim}71\%$ won}, aliens
+cleared $22.8/24$, fire ${\sim}59\%$, got-hit ${\sim}19\%$ --- from the $0\%$ of the one-step version --- beating
+a balanced behaviour clone ($67\%$) and a random floor ($35\%$), and approaching the geometric ceiling ($100\%$).
+The full derivation (the routing, the additive channel decomposition, the horizon that restores the firing
+credit) is the subject of the planner reference (Part~III companion).
+
+Two honesties. First, a \emph{correction}: we had earlier attributed the dodging failure to unreliable perceived
+\emph{velocity}; that was wrong. Space Invaders dodging is \emph{position}-solvable (bombs fall straight, so
+column position --- detected at $91\%$ --- determines the threat, and descent velocity, perceived at only $22\%$,
+is not needed); once the threat channel credits the dodge, got-hit falls $92\%\to19\%$ with no velocity work. The
+wall was value-credit, not perception. Second, a \emph{limit}: this controller wins by firing \emph{volume} (the
+formation sweeps across its shots), so leading --- aiming ahead at moving targets --- is \emph{not} demonstrated
+and, with the ${\sim}29$-point gap to the geometric ceiling, remains open for a game with unpredictable motion.
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{si_play_strip.png}
+\caption{The \emph{fully-learned, perception-only} controller plays Space Invaders (${\sim}71\%$ won, held-out):
+firing-while-moving under the progress channel, with the threat channel taking over to dodge. The action is
+inferred from a learned multi-channel value; no analytic intercept, no oracle state on the deployed path.}
+\label{fig:siplay}
+\end{figure}
+
+\subsection{The transferable result}
+The honest Part~III claim has two halves, now on two games. The value$+$planning stack \emph{is} competent ---
+given a good-enough transition it wins (Combat oracle\_rollout $5/3$, Table~\ref{tab:ablation}). And a
+deployable, \emph{perception-only} controller plays and wins without a precise forward model: on Combat a fast,
+optimistic, self-correcting action selector turns ``not precise enough to plan the exact shot'' into ``precise
+enough to act and fix it'' ($6/12$ against an engaged enemy, with the heading-in-value fix); on Space Invaders a
+\emph{learned multi-channel value} turns a passive, non-firing policy into a ${\sim}71\%$ player, closing the
+controller fully end-to-end (learned value, perceived inputs, no geometric rule). The rollout-precision limit of
+\S\ref{sec:closedloop} stays scoped to tool-augmentation; it is not the barrier to play. The barrier that
+\emph{was} real --- crediting a parallel action a scalar value washed out --- is dissolved by decomposing the
+value, which is also the mechanism the games ladder will lean on next.
+
+% ====================================================================
+\section*{Outlook}
+\addcontentsline{toc}{section}{Outlook}
+All three parts are validated end to end: a learned, self-supervised perception front-end whose structured
+slots generalize to an unseen game; a slot-JEPA world model whose dynamics transfer across games (including
+Space Invaders' moving field); and a \emph{fully-learned, perception-only} controller that \emph{plays} ---
+Combat ($6/12$ vs.\ an engaged enemy) and Space Invaders (${\sim}71\%$ via a learned multi-channel value). Two
+threads leave the planner open, each with a defined next test. The \textbf{decomposition's generality} moves to
+a richer game (PacMan): do more channels populate and does play improve --- a credit-assignment test, not (on
+sparse-reward games) an emergent-disentanglement one. And \textbf{forward dynamics / leading} --- the aiming the
+Space Invaders win did not require, and the value-equivalence question its determinism could not test --- move to
+a game with genuinely unpredictable motion. Beyond these sit sample-efficiency (entity structure vs.\ a pixel
+baseline) and the real-emulator graduation (Mario, where a scrolling camera makes ego-motion the test). The
+architecture is deliberately three separable, biologically-grounded parts so that each can be validated --- and
+improved --- on its own.
+
+\begin{thebibliography}{99}\small
+\bibitem{magno} Livingstone \& Hubel. Segregation of form, color, movement, and depth. Science 1988;
+Buchsbaum \& Gottschalk. Optimum colour information transmission in the retina. Proc.\ R.\ Soc.\ B 1983.
+\bibitem{objattn} Egly, Driver \& Rafal. JEP:General 1994; Walther \& Koch. Modeling attention to salient
+proto-objects. Neural Networks 2006.
+\bibitem{transporter} Kulkarni et al. Unsupervised Learning of Object Keypoints for Perception and Control.
+NeurIPS 2019.
+\bibitem{finst} Pylyshyn. The role of location indexes (FINST). Cognition 1989; Kahneman, Treisman \& Gibbs.
+The reviewing of object files. Cognitive Psychology 1992.
+\bibitem{sinkhorn} Cuturi. Sinkhorn Distances. NeurIPS 2013; Kuhn. The Hungarian Method. Naval Res.\ Logist.\ 1955.
+\bibitem{cycle} Wang, Jabri \& Efros. Learning Correspondence from the Cycle-Consistency of Time. CVPR 2019.
+\bibitem{predcoding} Rao \& Ballard. Predictive coding in the visual cortex. Nature Neuroscience 1999;
+Friston. The free-energy principle. Nat.\ Rev.\ Neurosci.\ 2010.
+\bibitem{slotattn} Locatello et al. Object-Centric Learning with Slot Attention. NeurIPS 2020.
+\bibitem{jepa} LeCun. A Path Towards Autonomous Machine Intelligence (JEPA). 2022.
+\bibitem{in} Battaglia et al. Interaction Networks. NeurIPS 2016; Vaswani et al. Attention Is All You Need.
+NeurIPS 2017.
+\bibitem{dqn} Mnih et al. Human-level control through deep RL. Nature 2015.
+\end{thebibliography}
+
+\end{document}

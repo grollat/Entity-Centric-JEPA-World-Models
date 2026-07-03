@@ -1,0 +1,7 @@
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/phase2/portability/viz_pong_rollout.py:100: RuntimeWarning: divide by zero encountered in matmul
+  ro[s] = np.linalg.solve(A.T @ A + lam * np.eye(A.shape[1]), A.T @ P[:, e])
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/phase2/portability/viz_pong_rollout.py:100: RuntimeWarning: overflow encountered in matmul
+  ro[s] = np.linalg.solve(A.T @ A + lam * np.eye(A.shape[1]), A.T @ P[:, e])
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/phase2/portability/viz_pong_rollout.py:100: RuntimeWarning: invalid value encountered in matmul
+  ro[s] = np.linalg.solve(A.T @ A + lam * np.eye(A.shape[1]), A.T @ P[:, e])
+saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/phase2/results/pong_rollout.gif  (320 frames)

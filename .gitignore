@@ -1,0 +1,21 @@
+# ---- Large regenerable training caches (contain the >100 MB files GitHub rejects) ----
+*.pkl
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---- Virtual environments (never commit) ----
+.venv/
+venv/
+env/
+
+# ---- OS / editor / tooling ----
+.DS_Store
+.claude/
+*.swp
+*~
+
+# Kept in the repo per project decision: checkpoints (*.pt), results (*.npz), media (*.gif, *.mp4).

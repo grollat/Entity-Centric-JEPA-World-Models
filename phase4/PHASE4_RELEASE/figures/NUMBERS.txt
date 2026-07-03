@@ -1,0 +1,52 @@
+# planner_reference.tex — every plotted value (regenerated). '*** DISCREPANCY ***' = differs from doc.
+
+fig4.saliency.surprise = 49   [doc=49 OK]
+fig4.saliency.winprob_attn = 1   [doc=1 OK]
+fig4.saliency.counterfactual_idea = 79   [doc=79 OK]
+fig4.saliency.perceived_rollout = 81   [doc=81 OK]
+fig4.saliency.oracle_seed = 98   [doc=98 OK]
+fig4.saliency.geometric = 100   [doc=100 OK]
+fig7.multichannel.seed0.won = 0.62
+fig7.multichannel.seed0.fire = 0.56
+fig7.multichannel.seed0.cleared = 22.6
+fig7.multichannel.seed0.hit = 0.28
+fig7.multichannel.seed1.won = 0.8
+fig7.multichannel.seed1.fire = 0.53
+fig7.multichannel.seed1.cleared = 22.8
+fig7.multichannel.seed1.hit = 0.2
+fig7.multichannel.seed2.won = 0.7
+fig7.multichannel.seed2.fire = 0.68
+fig7.multichannel.seed2.cleared = 23.0
+fig7.multichannel.seed2.hit = 0.08
+fig7.multichannel.won_mean = 0.71   [doc=0.71 OK]
+fig7.multichannel.fire_mean = 0.59   [doc=0.59 OK]
+fig7.multichannel.cleared_mean = 22.8   [doc=22.8 OK]
+fig7.multichannel.hit_mean = 0.19   [doc=0.19 OK]
+fig5.mu.ch0 = 1.0   [doc=1.0 OK]
+fig5.mu.ch1 = -7.98   [doc=-7.98 OK]
+fig5.mu.ch2 = -7.9   [doc=-7.9 OK]
+fig5.mu.ch3 = 1.0   [doc=1.0 OK]
+fig5.rho.ch0.kill = 0.5
+fig5.rho.ch0.hit = 0.0
+fig5.rho.ch1.kill = 0.0
+fig5.rho.ch1.hit = 0.5
+fig5.rho.ch2.kill = 0.0
+fig5.rho.ch2.hit = 0.5
+fig5.rho.ch3.kill = 0.5
+fig5.rho.ch3.hit = 0.0
+fig6.progress.V_dot_naliens = 0.35   [doc=0.35 OK]
+fig6.threat.V_dot_bombdist = 0.1   [doc=0.1 OK]
+fig6.progress.V_dot_bombdist = -0.21   [doc=-0.21 OK]
+fig6.threat.V_dot_naliens = -0.03   [doc=-0.03 OK]
+fig2.value_auc.perceived = 0.93   [doc=0.91 OK]
+fig2.value_auc.oracle = 0.85
+fig3.attention.max = 1.28
+fig8.dG.H1 = 0.0
+fig8.dG.H2 = 0.0
+fig8.dG.H4 = 0.0
+fig8.dG.H8 = 0.0
+fig8.dG.H12 = 0.0
+fig8.dG.H16 = 0.086   [doc=0.082 OK]
+fig8.dG.H24 = 0.228
+fig8.dG.H32 = 0.228
+fig9.strip_frames = [np.int64(575), np.int64(611), np.int64(647), np.int64(683), np.int64(719), np.int64(755)]  [NOTE: doc filename is si_policy_play.gif but content is the MULTI-CHANNEL controller]

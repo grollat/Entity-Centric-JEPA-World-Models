@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity-JEPA — Descaffolded Architecture · State &amp; Data Health</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171c24; --panel2:#1f2630; --ink:#e6edf3; --mut:#8b97a7;
+    --line:#2b3440; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --info:#58a6ff; --purple:#a371f7;
+    --ball:#6cb6ff; --pad:#7ee787; --brick:#f0883e; --pred:#d2a8ff;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  .wrap{padding:18px 22px 40px;max-width:1560px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 2px}
+  h2{font-size:15px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+  h2 .sec{color:var(--mut);font-weight:400;font-size:12px;margin-left:8px}
+  .sub{color:var(--mut);margin:0 0 10px;font-size:12px}
+  code{font-family:var(--mono);font-size:11px;background:var(--panel2);padding:0 4px;border-radius:4px}
+  a{color:var(--info);text-decoration:none}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+        border-radius:999px;padding:3px 11px;font-size:11.5px}
+  .chip b{font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-bad{background:var(--bad)} .d-info{background:var(--info)} .d-grey{background:#6e7681}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin:6px 0 8px;align-items:center}
+  .chipL{display:inline-flex;align-items:center;gap:5px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .sw-ok{background:var(--ok)} .sw-bad{background:var(--bad)} .sw-warn{background:var(--warn)} .sw-grey{background:#6e7681}
+  .ln{display:inline-block;width:26px;height:0;border-top:2px solid #566070;vertical-align:middle}
+  .ln.inj{border-top:2px dashed var(--brick)} .ln.sca{border-top:2px dashed #6e7681} .ln.fb{border-top:2px dotted #58a6ff}
+
+  /* ===== pipeline map ===== */
+  .mapscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#10141a,#0e1116)}
+  #map{position:relative;display:grid;grid-template-columns:repeat(8,minmax(152px,1fr));gap:10px;
+       min-width:1390px;padding:34px 16px 22px}
+  svg#wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .col{display:flex;flex-direction:column;justify-content:center;gap:16px;position:relative;z-index:1}
+  .stage{position:absolute;top:-24px;left:2px;font-family:var(--mono);font-size:9.5px;color:var(--mut);
+         letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:10px;
+       padding:7px 9px;cursor:pointer;transition:box-shadow .12s,transform .12s;position:relative}
+  .box:hover{box-shadow:0 4px 14px #0009;transform:translateY(-1px)}
+  .box.sel{box-shadow:0 0 0 2px var(--info)}
+  .box.v-ok{border-left-color:var(--ok)} .box.v-bad{border-left-color:var(--bad)}
+  .box.v-warn{border-left-color:var(--warn)} .box.v-grey{border-left-color:#6e7681}
+  .box h4{margin:0;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+  .box .io{font-family:var(--mono);font-size:9.5px;color:var(--mut);margin-top:2px}
+  .box .sca{font-family:var(--mono);font-size:9px;color:#998a5c;margin-top:2px}
+  .met{margin-top:4px;display:flex;flex-direction:column;gap:1px}
+  .met .r{display:flex;justify-content:space-between;gap:8px;font-size:10px}
+  .met .r .m{color:var(--mut)} .met .r .n{font-family:var(--mono);font-weight:600;text-align:right}
+  .pass{color:#56d364} .fail{color:#ff7b72} .warnv{color:#e3b341} .neu{color:#c9d3df}
+  .vp{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:700}
+  .vp.ok{color:var(--ok)} .vp.bad{color:var(--bad)} .vp.warn{color:var(--warn)} .vp.grey{color:#6e7681}
+  .flag{position:absolute;top:-7px;right:-7px;min-width:16px;height:16px;border-radius:8px;background:var(--warn);
+        color:#1c1400;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:1px solid #0008}
+  .flag.red{background:var(--bad);color:#fff}
+  path.w{fill:none;stroke:#56607085;stroke-width:1.6}
+  path.w.inj{stroke:var(--brick);stroke-dasharray:5 4;stroke-opacity:.8}
+  path.w.sca{stroke:#6e7681;stroke-dasharray:4 4}
+  path.w.fb{stroke:#58a6ff88;stroke-dasharray:2 4}
+  path.w.hot{stroke:#e6edf3;stroke-opacity:1;stroke-width:2.2}
+
+  #insp{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:74px}
+  #insp .t{font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+  #insp .body{margin-top:6px;color:#c9d3df;font-size:12px;line-height:1.55}
+  #insp .body b{color:var(--ink)}
+  #insp .refs{margin-top:7px;color:var(--mut);font-size:11px}
+  #insp .iss{margin-top:6px}
+  #insp .iss .one{font-size:11.5px;margin:2px 0;color:#e3b341}
+  .hintline{color:var(--mut);font-size:11px;font-style:italic;margin:6px 2px}
+
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);
+     text-align:left;padding:5px 10px;border-bottom:1px solid var(--line)}
+  td{padding:5px 10px;border-bottom:1px solid #1d242e;vertical-align:top}
+  tr:hover td{background:#161c25}
+  td.mono, .mono{font-family:var(--mono);font-size:11px}
+  tr.diff td{background:#152013}
+  .st{font-family:var(--mono);font-weight:700;white-space:nowrap;font-size:11px}
+  .st.eu{color:#56d364} .st.enc{color:#e3b341} .st.use{color:#58a6ff} .st.weak{color:#d29922}
+  .st.abs{color:#ff7b72} .st.na{color:#6e7681}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;border-radius:999px;
+        padding:1px 9px;border:1px solid transparent;white-space:nowrap}
+  .p-fixed{background:#16301b;color:#56d364;border-color:#2ea04366}
+  .p-resolved{background:#10283a;color:#58a6ff;border-color:#58a6ff55}
+  .p-open{background:#332701;color:#e3b341;border-color:#d2992266}
+  .p-retracted{background:#2d1a3d;color:#c297f5;border-color:#a371f766}
+  .p-noted{background:#21262d;color:#9aa7b6;border-color:#2b3440}
+  .p-superseded{background:#1c2530;color:#8fb8e8;border-color:#2b3440}
+  .twocol{display:grid;grid-template-columns:1.05fr 1.5fr;gap:18px;align-items:start}
+  @media (max-width:1100px){.twocol{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .panel h3{margin:2px 0 8px;font-size:13px}
+
+  .issuebox{background:linear-gradient(180deg,#1a1411,#171c24);border:1px solid #5a3a1a;border-radius:12px;padding:12px 16px;margin-top:8px}
+  .issuebox h3{margin:8px 0 4px;font-size:13.5px;color:#f0a85c}
+  .issuebox h3:first-child{margin-top:0}
+  .issuebox p{margin:5px 0;color:#d7dee7;font-size:12.5px;line-height:1.6}
+  ol.steps{margin:6px 0 2px;padding-left:22px;font-size:12.5px;line-height:1.6}
+  ol.steps li{margin:6px 0}
+  ol.steps .why{color:var(--mut)}
+  .defer{color:var(--mut);font-size:11.5px;margin-top:8px}
+  .ft{color:var(--mut);font-size:10.5px;margin-top:26px;border-top:1px solid var(--line);padding-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Entity-Centric JEPA — Descaffolded Architecture · State &amp; Data Health</h1>
+<p class="sub">Target architecture with the Breakout scaffolding coming off — each block carries the measured in/out numbers that say whether it does its job,
+and the removals that <b>haven't closed yet</b> are red · base <code>entity_jepa_phaseB1_motion.pt</code> + frozen-core injection modules · pixels only · audited 2026-06-12</p>
+
+<div class="chips">
+  <span class="chip"><span class="dot d-ok"></span>Phase 1: <b>rungs 1–3 DONE — no entity named on the model path; rung-2 close-out = parallel task</b></span>
+  <span class="chip"><span class="dot d-ok"></span>Phase 2: <b>Part A DONE (unified engine + Pong, game-select); Part B (Pong portability) starting — gate doesn't bind (Pong has no field)</b></span>
+  <span class="chip"><span class="dot d-bad"></span>Bottleneck: <b>③ predictor — events not enacted + long-horizon precision</b></span>
+  <span class="chip"><span class="dot d-ok"></span>BFO scorecard: <b>5/13 encoded+used (combined)</b></span>
+  <span class="chip"><span class="dot d-grey"></span>Deferred: <b>precision → cross-game · efficiency last</b></span>
+</div>
+
+<h2>1 · Live pipeline <span class="sec">click any block for full detail · hover highlights its wiring</span></h2>
+<div class="legend">
+  <span class="chipL"><span class="sw sw-ok"></span>works (measured)</span>
+  <span class="chipL"><span class="sw sw-warn"></span>partial / open lever</span>
+  <span class="chipL"><span class="sw sw-bad"></span>scaffold removal FAILED / bottleneck</span>
+  <span class="chipL"><span class="sw sw-grey"></span>context / still hardcoded</span>
+  <span class="chipL"><span class="ln"></span>data flow</span>
+  <span class="chipL"><span class="ln inj"></span>conditioning inject (core frozen)</span>
+  <span class="chipL"><span class="ln sca"></span>seed / scaffold path</span>
+  <span class="chipL"><span class="ln fb"></span>rollout &amp; state feedback</span>
+  <span class="chipL"><span class="flag" style="position:static">n</span>&nbsp;open issues on block</span>
+</div>
+<div class="mapscroll"><div id="map"><svg id="wires"></svg></div></div>
+<div id="insp"><div class="t neu">Click a block to inspect it</div>
+<div class="body" style="color:var(--mut)">Verdict, measured numbers, mechanism, open issues and artifact references appear here.</div></div>
+
+<h2>2 · Capability scorecard — BFO probe <span class="sec">decode × use: linearly readable is not enough, the dynamics must act on it</span></h2>
+<p class="hintline">Engine <code>jepa/bfo_probe.py</code> (zero game constants) · spec <code>jepa/bfo_specs/breakout.py</code> (eval-only yardstick) ·
+cross-game test = swap the spec, diff the scorecards. Green row = what the injection modules added over the base model.</p>
+<table id="bfo"></table>
+
+<h2>3 · Data — inventory &amp; issue ledger <span class="sec">every confound found, its status, and what fixed it</span></h2>
+<div class="twocol">
+  <div class="panel">
+    <h3>Datasets <span class="sec" style="font-size:11px">records replay as seed+actions → frames · no external data</span></h3>
+    <table id="dsets"></table>
+    <p class="hintline" style="margin-top:8px">Hard rule: the model sees <b>pixels only</b>; true sim state is probe/eval-only. Records are bitwise-replayable (determinism gate in tests).</p>
+  </div>
+  <div class="panel">
+    <h3>Issue ledger <span class="sec" style="font-size:11px">data · metrics · docs</span></h3>
+    <table id="ledger"></table>
+  </div>
+</div>
+
+<h2>4 · Current issue &amp; next steps</h2>
+<div class="issuebox" id="issuetext"></div>
+
+<p class="ft">Sources: STATUS.md · RESEARCH_LOG.md · GENERALIZATION_ROADMAP.md · GEN1_BINDING_REPORT.md · FOCUS_ATTENTION_REPORT.md · BFO_PROBING_REPORT.md · G3b_AIMING_REPORT.md ·
+results/*.npz &amp; *.json (numbers re-verified against the raw arrays in the 2026-06-12 audit). Previous static view: <code>architecture_v0.html</code>.
+<b>To update this page:</b> edit the data objects at the top of the script (BLOCKS / EDGES / BFO / DATASETS / LEDGER) — layout, wiring and tables re-render automatically.</p>
+
+</div>
+<script>
+/* =================== PAGE DATA — edit here =================== */
+const STAGES = ["data engine","encode","bind","slots","conditioning","dynamics","outputs","agent"];
+
+const BLOCKS = [
+{id:"sim", col:1, name:"Breakout sim", verdict:"grey", glyph:"⬩",
+ io:"pure-numpy · deterministic", sca:"eval+data only — never the model",
+ rows:[["physics/determinism","13/13 ✓","pass"],["true state","probe labels only","neu"]],
+ detail:"Deterministic data engine: swept collision, angle-on-paddle, brick grid, lives, events. Records store <b>seed + action-trace</b> only and replay bitwise — the dataset is manufactured, tiny, and exactly labeled. True state feeds <b>probes and gates only</b>; the model never sees it.",
+ refs:["breakout_sim/","tests/test_sim.py","breakout_sim_spec.md"]},
+
+{id:"pixels", col:1, name:"Pixels", verdict:"grey", glyph:"⬩",
+ io:"4×84×84 stack · stride 3",
+ rows:[["the only model input","pixels","neu"]],
+ detail:"The observation. Everything downstream that the model uses must be derivable from this stack. Appearance constants (ball=255 etc.) exist in the renderer — using them anywhere in the model/seed is a smuggled scaffold (the GEN1-v1 retraction).",
+ refs:["jepa/data.py"]},
+
+{id:"conv1", col:2, name:"conv1", verdict:"ok", glyph:"✓",
+ io:"32×20×20 · RF 8px",
+ rows:[["RF 8px < 37px spacing","separable ✓","pass"],["keypoint home","ball/pad localize here","neu"]],
+ detail:"The localization layer. Receptive field 8px ≪ 37px median inter-entity spacing → features don't blend entities, so a position-indexed read at conv1 is genuinely local. The RF analysis (not resolution) was the root cause behind binder smearing — conv3's RF 36px ≈ spacing blends ball+paddle. Localization lives in conv1: the paddle feature-keypoint (ch#15) and Transporter keypoints both read here.",
+ refs:["RESEARCH_LOG.md §IV","jepa/models.py"]},
+
+{id:"conv3", col:2, name:"conv3", verdict:"grey", glyph:"⬩",
+ io:"64×7×7 · RF 36px",
+ rows:[["content read","✓ (paired w/ conv1)","neu"],["too coarse to localize","ball 68px / pad 15px","neu"]],
+ detail:"Content channel for the slots (what the entity looks like / context), sampled alongside the conv1 local read. Too coarse for localization on its own — 7×7 cells blend entities (the Phase-B smearing). Keep for content, never for position.",
+ refs:["RESEARCH_LOG.md §IV"]},
+
+{id:"seed", col:3, name:"Entity seed — pixels-only", verdict:"ok", glyph:"✓",
+ io:"Transporter+motion keypoints → (x,y)", sca:"scaffold ① true (x,y) REMOVED — rung 1 DONE (2026-06-12)",
+ rows:[["identity stability","100% (appearance-free) ✓","pass"],
+       ["spec under live seed","ball 1.00 / pad 1.00 ✓","pass"],
+       ["rollout budget (real seed)","9.0px · beats-CV 8/8 ✓","pass"],
+       ["readout de-privilege","0.998 = 0.998 ✓","pass"],
+       ["closed loop (pixels-only)","~12.5 b/1k ✓ in band","pass"],
+       ["deployed-path audit","0 seed/pos reads ✓","pass"]],
+ detail:"<b>Rung 1 — unsupervised binding — DONE (GEN1c, 2026-06-12).</b> The keystone scaffold is removed: the deployed agent consumes <b>no sim seed or position</b>. v1 was retracted (appearance constants). The pixels-only seed <code>jepa/transporter_seed.py</code> uses only the frame stack: identity assigned <b>appearance-free</b> (paddle = the keypoint whose motion correlates with the agent's own actions — the effector signature; ball = dominant 2D-mover), <b>100% stable</b>, calibrated against the motion-blob track (never true state). Config B (ball 3.0px / paddle 0.5px; EMA rejected — lag). <b>Every pre-registered gate passed:</b> specialization 1.00/1.00 (off −0.31/−0.02), real-seed rollout 9.0px (bar 16.5), readout retrains on its own pseudo-labels at parity (Δ0.000), english offset free (corr 1.000), live winsweep ~12.5 bricks/1k ticks in band. Audit-after: deployed INFERENCE column clean of seed/position reads (verified); pixel-seed BFO holds ball/paddle continuants+positions at ENCODED+USED. <b>Caveat:</b> cold-start identity needs a few episode-initial probe-wiggle warmup ticks (game-agnostic); ball seed ~3px sits at the budget edge but the binder absorbs it (spec 1.00). Only the initial occupancy grid (rung 2) and L_occ targets (rung 4) remain privileged — both flagged below.",
+ refs:["GEN1c_FOLDIN_REPORT.md","jepa/transporter_seed.py","results/gen1c_stage3.npz","results/gen1c_stage4.npz","results/privileged_feeds.txt","results/bfo_scorecard_breakout_combined_pixelseed.md","results/gen1c_winsweep_pixelseed.gif"]},
+
+{id:"binder", col:3, name:"Conditional binder", verdict:"ok", glyph:"✓",
+ io:"conv1⊕conv3 @ seed → 5 slots", sca:"mechanism general; seed input is the scaffold (left)",
+ rows:[["position-indexed conv1 read","diagonal ✓","pass"],
+       ["sep own/other","17.9× / 6.1×","pass"],
+       ["survives free seed","ball 1.00 / pad 0.95","pass"]],
+ detail:"Binding is <b>solved given a seed</b>: each slot bilinear-samples conv1 (local, RF 8px) at its seeded position + conv3 content. First clean one-slot-per-object (off-diagonal 0.86→0.12 on decorrelated data). Specialization survives the imperfect appearance-free seed (paddle-slot 0.95 vs 1.00 true-seed; the 0.05 is the 7px paddle keypoint). Judged on <b>random-policy data only</b> (the paddle-tracks-ball confound).",
+ refs:["RESEARCH_LOG.md §IV","jepa/models.py","entity_jepa_phaseB1_posbind.pt"]},
+
+{id:"ball", col:4, name:"slot 0 · BALL", verdict:"warn", glyph:"⚠", color:"var(--ball)",
+ rows:[["position","R²1.00 · use 1.00 ✓","pass"],["velocity","R²0.80 · use weak ⚠","warnv"]],
+ detail:"Position is encoded <b>and used</b> (perturb-along-direction 1.00). Velocity decodes at R²0.80 but its <b>use is weak</b> — the precision-limited part. Velocity lives in slot <i>differences</i>; differencing nearly-equal on-manifold slots amplifies error (the documented mechanism behind predicted-slot velocity rot ~12px/5-step).",
+ issues:["velocity use-weak → feeds bottleneck ③"],
+ refs:["results/bfo_scorecard_breakout_combined.md","STATUS.md (velocity thread)"]},
+
+{id:"paddle", col:4, name:"slot 1 · PADDLE", verdict:"ok", glyph:"✓", color:"var(--pad)",
+ rows:[["position","R²1.00 ✓","pass"],["velocity","R²0.34 (stride-aliased)","warnv"],["effector role","cf 4.2× ✓ (decode-weak)","pass"]],
+ detail:"Position encoded+used. The effector role is established <b>causally</b>: actions drive the paddle slot 4.2× more than any other (3072 held-fixed-state counterfactuals in G1a: direction 100%, separation never overlaps, magnitude matches the data conditional). Velocity probe is weak because paddle moves are discrete and stride-3 aliased — a probe artifact more than a defect.",
+ refs:["G1a_ACTION_PADDLE_REPORT.md","results/bfo_scorecard_breakout_combined.md"]},
+
+{id:"static", col:4, name:"slots 2–4 · static", verdict:"grey", glyph:"⬩",
+ sca:"hardcoded: slot count & identity (rung 2+)",
+ rows:[["fixed-pos prior","wall / context","neu"]],
+ detail:"Context slots with a fixed-position prior. Slot identity (which slot is ball/paddle) is currently wired by the seed order — making identity and count emergent is later-rung work (after rung 1-2).",
+ refs:["GENERALIZATION_ROADMAP.md"]},
+
+{id:"brickread", col:5, name:"Field coupling (GEN2/3)", verdict:"ok", glyph:"✓", color:"var(--brick)", flags:1,
+ io:"full-scene residual → 3×3 read @ each slot → gated inject", sca:"FULLY de-scaffolded: no mask/grid/region, no BALL_SLOT — routing emergent (rung 3 done)",
+ rows:[["bounce (present)","0.91 ✓ (>0.88 ref)","pass"],
+       ["ghost","0.045 ✓","pass"],
+       ["slot-reliance (factorization)","38× ✓ slots load-bearing","pass"],
+       ["routing (rung 3 DONE)","emergent: ball 91% functional ✓","pass"],
+       ["writeability mechanism","representable 0.774 · R²0.98/step ✓","pass"],
+       ["write rollout-fidelity","precision-gated → deferred","warnv"]],
+ detail:"<b>Field construction settled by measurement (GEN2).</b> The field = the <b>full conv residual map — no masking, no grid, no region constants</b>, the cleanest construction. Three variants tested on two axes: the reusable <b>slot-reliance probe</b> (zero the slots → prediction must collapse) showed the entity-mask was load-bearing only in theory — full-scene preserves factorization just as well (<b>35× vs 33×</b> baseline degradation) while removing the contact-hole and improving the bounce (<b>0.91 vs 0.88</b>). The continuous 3×3 read carries bounce <i>direction</i> (a single point can't). <b>Still open:</b> (1) <b>writeability</b> (ball erasing a brick) — resisted 3 probe designs (mask-hole → location-regression → low-variance target); honest fix = contact-cases-only flip-recall in the rollout setting, as its own careful pass. (2) <b>routing</b> pinned to BALL_SLOT (rung 3, after the write settles). <b>Reusable deliverable:</b> the slot-reliance probe — 'wins on capability but fails slot-reliance' is now a standing FAIL condition for every variant. (The earlier learned-focal-attention descaffolding failed on the averaging attractor; superseded by this residual-field line.)",
+ issues:["Write rollout-fidelity deferred behind the precision ceiling (mechanism established; clearing-rate is the behavioral proxy)","Close-out pending: de-privilege initial field + clearing-rate + BFO receipt → rung 2 formally DONE"],
+ refs:["claude_code_GEN3_gated_coupling.md","claude_code_GEN2_field_factorization.md","results/gen3_routing_gate.npz","results/gen2_slotreliance_baseline.npz"]},
+
+{id:"english", col:5, name:"English (paddle spin)", verdict:"ok", glyph:"✓", color:"var(--pad)",
+ io:"offset (bₓ−pₓ) → outgoing vₓ · paddle-masked", sca:"recipe instance #2 (decorrelate-cover-condition)",
+ rows:[["corr(offset, vₓ)","−0.24 → +0.97 ✓","pass"],["composes w/ brick (S0)","core ‖d‖=0 ✓","pass"]],
+ detail:"The aiming control surface. The base model averaged out the offset→angle map (predicted straight-up regardless of offset) — the 3rd instance of the averaged-fine-interaction failure mode. Fixed by the v2.1 recipe applied to the paddle: offset-rich data (records_english, 26% edge hits) + offset-conditioned, paddle-masked injection on the frozen core → corr +0.97 incl. edges. S0: brick + english injections compose on the frozen core without retraining (banked extensibility result).",
+ refs:["STATUS.md (english gap)","jepa/g3b_english.py","results/g3b_english_gate.npz"]},
+
+{id:"predictor", col:6, name:"Relational predictor", verdict:"bad", glyph:"✗", color:"var(--pred)", flags:2, flagcls:"red",
+ io:"FROZEN · window [z₀,z₁] + act → next z", sca:"bottleneck ③ — events & precision",
+ rows:[["bounce interactions","2.7–12× vs const-vel ✓","pass"],
+       ["occurrents","readable, NOT enacted (Δ<1) ✗","fail"],
+       ["long-horizon","~12px/5-step → ~50px/22 ✗","fail"]],
+ detail:"The single architecture bottleneck. <b>What works:</b> learns bounce <i>interactions</i> (beats constant-velocity on 7/8 bounce geometries by 2.7–12×; composes frozen with injection modules). <b>What fails:</b> (1) <b>events are readable, not simulated</b> — occurrents decode with 10–24× lift but the smooth first-order predictor doesn't enact them (participant Δ 0.5–1.0×); (2) <b>long-horizon precision</b> — ~12px/5-step predicted-slot drift compounds to ~50px over a 22-step routed shot, which is why aiming necessity failed while every component passed. Mechanism: velocity = difference of nearly-equal slots; the increment is supervised for position, never velocity. All four loss-level levers failed → architecture-level; <b>deferred to the cross-game phase by decision</b> (feedback-affording games turn it into closed-loop correction).",
+ issues:["Events not enacted by dynamics (BFO occurrents row)","Open-loop precision — deferred, revisit at cross-game (Combat/tanks reframe)"],
+ refs:["STATUS.md (velocity thread)","GENERALIZATION_ROADMAP.md (precision reframe)","results/bfo_scorecard_breakout_combined.md"]},
+
+{id:"rollout", col:7, name:"Next slots ẑ (rollout)", verdict:"warn", glyph:"⚠",
+ io:"autoregressive · fed back",
+ rows:[["bounce-window rollout err","13.8px @ true seed","warnv"],["seed-jitter curve","15.4@2px · 22.2@5px","neu"]],
+ detail:"Multi-step bounce-window rollout error is 13.8px with a perfect seed (this is the Stage-4 reference, <b>not</b> a 1-step error). The curve vs seed jitter (15.4px@2 → 22.2px@5) is what sets the ≈3px seed budget. On straight segments predicted-slot velocity rot adds ~12px/5-step — fine within a bounce window, fatal over 22 steps.",
+ refs:["GEN1_BINDING_REPORT.md (Stage 4)","PHASE_B_REPORT.md"]},
+
+{id:"planner", col:7, name:"Ball readout + MPC", verdict:"warn", glyph:"⚠", flags:1,
+ rows:[["keep-alive","ceiling, 0 misses ✓ (reaction-solvable)","pass"],
+       ["routed aiming","WM 0.05 ≈ random 0.02 ✗","fail"],
+       ["oracle / reactive","1.00 / 0.00","neu"]],
+ detail:"Keep-alive: matches the tracker ceiling (0 misses in 12×1500 ticks) — but the task is <b>reaction-solvable at every paddle speed</b> (empty discriminating band), so it can't prove necessity. Aiming (the necessity test, n=84): WM 0.05 vs reactive 0.00 (Fisher p=0.12, NOT significant), random 0.02, <b>oracle-model 1.00</b> — task solvable, machinery correct, the model's compounded drift ranks offsets near-randomly. Necessity NOT established; cleanly localized to bottleneck ③, not planning.",
+ issues:["Aiming necessity unproven — blocked on predictor precision (deferred per roadmap)"],
+ refs:["G3b_AIMING_REPORT.md","results/g3b_aiming.npz (n=84)","G1b_KEEPALIVE_REPORT.md"]},
+
+{id:"occstate", col:7, name:"Occupancy state (mutable)", verdict:"ok", glyph:"✓",
+ io:"predicted next-occupancy · carried in rollout", sca:"supervised vs true grid (scaffold #6, rung 4)",
+ rows:[["field ablation → dynamics","Δ 66% (causal) ✓","pass"],["hit-cell decode","R²0.98 (ablation weak)","neu"]],
+ detail:"The board is carried as <b>mutable rollout state</b>: cells flip as bricks break, and the field is causal for ball dynamics (ablation Δ66% in the combined BFO probe; present-vs-empty divergence 19.2px in gate 4). Which cell is hit decodes at R²0.98, though its ablation effect on event heads is weak (the events-not-enacted theme). Still trained against the sim's true grid — removing that supervision is rung 4 of the ladder.",
+ issues:["Privileged true-grid supervision still in place (planned removal, rung 4)"],
+ refs:["results/bfo_scorecard_breakout_combined.md","results/G2b_v2.1_REPORT.md"]},
+
+{id:"agent", col:8, name:"Agent / control", verdict:"grey", glyph:"⬩",
+ io:"closed-loop play",
+ rows:[["clearing rate","10–14 bricks/1k ticks","neu"],["mode","reactive + model crossings","neu"]],
+ detail:"Closed-loop play uses the model for ball-crossing prediction + realized paddle kinematics (the G1b fix for the soft-paddle conditional). Clearing 10–14 bricks/1k ticks (win-sweep baseline). What it can't yet do is the thing reaction can't: route a shot to a chosen brick (aiming).",
+ refs:["results/g3b_winsweep.npz","jepa/g3b_winsweep.py"]},
+];
+
+const EDGES = [
+ {f:"sim", t:"pixels", cls:""},
+ {f:"pixels", t:"conv1", cls:""}, {f:"pixels", t:"conv3", cls:""},
+ {f:"conv1", t:"binder", cls:""}, {f:"conv3", t:"binder", cls:""},
+ {f:"pixels", t:"seed", cls:"sca"}, {f:"seed", t:"binder", cls:"sca"},
+ {f:"binder", t:"ball", cls:""}, {f:"binder", t:"paddle", cls:""}, {f:"binder", t:"static", cls:""},
+ {f:"ball", t:"brickread", cls:"inj"}, {f:"ball", t:"english", cls:"inj"}, {f:"paddle", t:"english", cls:"inj"},
+ {f:"ball", t:"predictor", cls:""}, {f:"paddle", t:"predictor", cls:""}, {f:"static", t:"predictor", cls:""},
+ {f:"brickread", t:"predictor", cls:"inj"}, {f:"english", t:"predictor", cls:"inj"},
+ {f:"predictor", t:"rollout", cls:""}, {f:"predictor", t:"planner", cls:""}, {f:"predictor", t:"occstate", cls:""},
+ {f:"rollout", t:"predictor", cls:"fb", route:"top"},
+ {f:"occstate", t:"brickread", cls:"fb", route:"bottom"},
+ {f:"planner", t:"agent", cls:""},
+ {f:"agent", t:"sim", cls:"fb", route:"bottom"},
+];
+
+const BFO = [
+ {cat:"CONTINUANT", el:"ball",            base:"EU",  comb:"EU",  note:"self-decode R²1.00 · sep own/other 17.9×"},
+ {cat:"CONTINUANT", el:"paddle",          base:"EU",  comb:"EU",  note:"self-decode R²1.00 · sep 6.1×"},
+ {cat:"CONTINUANT", el:"brick",           base:"ABS", comb:"EU",  note:"base slots blind (bal-acc 0.56≈chance) → explicit field; field-ablation Δdynamics 66%", diff:true},
+ {cat:"QUALITY",    el:"ball.position",   base:"EU",  comb:"EU",  note:"R²1.00 · perturb-USE 1.00"},
+ {cat:"QUALITY",    el:"paddle.position", base:"EU",  comb:"EU",  note:"R²1.00 · USE 1.00"},
+ {cat:"QUALITY",    el:"ball.velocity",   base:"ENC", comb:"ENC", note:"R²0.80, use weak — the precision-limited part (③)"},
+ {cat:"QUALITY",    el:"paddle.velocity", base:"WEAK",comb:"WEAK",note:"R²0.34 — discrete moves, stride-3 aliased (probe artifact)"},
+ {cat:"QUALITY",    el:"paddle.shape · brick.position", base:"NA", comb:"NA", note:"constant in Breakout → cross-game only"},
+ {cat:"OCCURRENT",  el:"paddle_bounce",   base:"ENC", comb:"ENC", note:"AP lift 24× — readable, participant Δ 0.8× (not enacted)"},
+ {cat:"OCCURRENT",  el:"wall_bounce",     base:"ENC", comb:"ENC", note:"lift 23× · participant Δ 1.0× (not enacted)"},
+ {cat:"OCCURRENT",  el:"brick_destroy",   base:"ENC", comb:"ENC", note:"lift 10× · participant Δ 0.5× (not enacted)"},
+ {cat:"OCCURRENT",  el:"life_lost",       base:"ABS", comb:"ABS", note:"≈0 test positives — too rare to evaluate"},
+ {cat:"PARTICIPATION", el:"brick_destroy : ball+brick", base:"ENC", comb:"ENC", note:"hit-cell R²0.98 · ablation ΔAP 0.03 (weak)"},
+ {cat:"ROLE",       el:"effector (paddle)", base:"USE", comb:"USE", note:"counterfactual 4.2× — used, decode stride-aliased"},
+];
+
+const DATASETS = [
+ {dir:"records",          n:"30 eps", src:"TrackingPolicy (scripted expert)", role:"core watch-training"},
+ {dir:"records_rand",     n:"20 eps", src:"RandomPolicy", role:"coverage + decorrelated probes (binding is judged here)"},
+ {dir:"records_sparse",   n:"260 eps", src:"natural play on sparse boards", role:"decorrelated brick collisions (v2.1; stays on-manifold)"},
+ {dir:"records_english",  n:"60 eps · 2069 bounces", src:"full-width strike policy", role:"offset-rich english training (26% edge vs 1%)"},
+ {dir:"records_human",    n:"11 eps · 25 bounces", src:"human play (play.py)", role:"validated full-width hits (36% edge) — thin, kept for validation"},
+ {dir:"records_selfplay", n:"43 eps", src:"closed-loop agent runs", role:"win-sweep / closed-loop eval"},
+];
+
+const LEDGER = [
+ {a:"data", i:"paddle-tracks-ball correlation (tracking corr 0.999) — specialization unjudgeable on expert data", s:"FIXED", v:"p-fixed", x:"probe binding on random-policy data only (corr 0.154)"},
+ {a:"data", i:"occupancy-timing bug — hit clears the brick same-tick, so g[t] read EMPTY for present-bounce", s:"FIXED", v:"p-fixed", x:"read occupancy at the approach tick (t−1)"},
+ {a:"data", i:"neighbor-density confound — present-bounce sits in denser neighborhoods (AUC 0.69, geometry-blind)", s:"FIXED", v:"p-fixed", x:"balance on neighbor density; re-certified AUC 0.496"},
+ {a:"data", i:"english coverage starvation — TrackingPolicy centers the ball: 1% edge hits, std 2.5", s:"FIXED", v:"p-fixed", x:"human play validated full-width; offset-rich policy supplied volume (records_english)"},
+ {a:"data", i:"GEN1 v1 seed used appearance constants (ball=255, paddle@bottom) — smuggled scaffold, corr-1.000 vacuous", s:"RETRACTED", v:"p-retracted", x:"redone appearance-free (motion + feature keypoint); v1 kept only as agnosticism check"},
+ {a:"metric", i:"g3b_aiming.npz `random` baseline “doesn't reconcile with 0.02” (STATUS flag)", s:"RESOLVED", v:"p-resolved", x:"audit 06-12: rows are (n_bounces, hit) — col 1 gives 2/84 = 0.024 ≈ 0.02; col 0 is bounce count. Remove the flag from STATUS"},
+ {a:"metric", i:"thin-sample reversal — aiming 0.12 @ n=26 reversed to 0.05 @ n=84", s:"GUARDED", v:"p-noted", x:"rule: robust n before banking any gate (the gate-4 mean/thin-N lesson)"},
+ {a:"metric", i:"gate-4 means hide per-case spread: 81% within catch-tol (not 100%); causal margin modest (56% div>err)", s:"NOTED", v:"p-noted", x:"next runs persist per-step xy paths; expect precision as limiter in G3b"},
+ {a:"metric", i:"Transporter ball seed 3.6px vs ≈3px budget", s:"RESOLVED", v:"p-resolved", x:"GEN1c config B snaps the ball to the motion blob near the keypoint → 3.0px; real-seed rollout 9.0px, well under the 16.5px bar"},
+ {a:"data", i:"Rball/y readouts trained on true positions — privileged component in the deployment path", s:"FIXED", v:"p-fixed", x:"GEN1c Stage 4: retrained on the seed's own pseudo-labels at parity (0.998 = 0.998, Δ0.000)"},
+ {a:"data", i:"english train-offset (feed #5) derived from true x's", s:"FIXED", v:"p-fixed", x:"GEN1c Stage 4c: decoded-offset corr 1.000 → removable for free"},
+ {a:"data", i:"Live g3b_winsweep closed loop called core.info() per tick for the seed", s:"FIXED", v:"p-fixed", x:"GEN1c Stage 5: rewired to stream TransporterSeed + decoded paddle-x + pixels-only Rball; audit-after deployed INFERENCE column clean (0 seed/pos reads); ~12.5 b/1k in band"},
+ {a:"data", i:"Initial occupancy O read from core.bricks at rollout start", s:"IN PROGRESS", v:"p-open", x:"GEN2 rung 2: field-as-residual gate PASSED — masked-entity conv1 residual carries occupancy 0.998 (floor 0.56), paddle removed 0.87→0.05, non-grid 'lanes' 0.90; coupling head + initial-field rewire next"},
+ {a:"metric", i:"GEN2 non-grid guard: only 'lanes' mode (0.90) persisted; off-lattice drop 0.998→0.90 suggests mild spacing dependence", s:"NOTED", v:"p-noted", x:"persist jitter/cluster modes too; report 'lanes 0.90' as a single point, not a 0.90–0.95 range"},
+ {a:"data", i:"GEN2 coupling diagnostic: stall was READ-GEOMETRY-bound (single-point residual read can't carry bounce direction) — NOT routing, NOT a presence/absence scaffold. 3×3 read recovers 0.68→0.74", s:"RESOLVED", v:"p-resolved", x:"fix = continuous 3×3 residual-neighbourhood read (grid-free aperture, no presence assumption); speed-σ focus stays parked (routing not the constraint)"},
+ {a:"metric", i:"GEN2 3×3 read expected ~0.74 vs 0.75 bar (borderline) + a ~0.05 harness-vs-v2.1 metric gap", s:"OPEN", v:"p-open", x:"clean the harness/metric for a like-for-like compare BEFORE calling pass/fail; don't move the bar; if genuinely short, escalate to augmented channels (temporal-diff/contrast), never the occupancy scaffold"},
+ {a:"metric", i:"GEN2 mutable (entity→environment / occ-head writeability) UNMEASURED — Probe C confounded", s:"OPEN", v:"p-open", x:"pair the 3×3 fix with a real writeability probe; don't declare coupling done on the bounce alone; temporal-diff channel + dense-next-state target is the pre-aimed fix if weak"},
+ {a:"data", i:"Rung 3 routing DONE: field-gated coupling (gate(0)=0), routing emerges — ball drives 91% of FUNCTIONAL field interaction (no-regression: bounce 0.90, ghost 0.053, slot-reliance 38×). Last named-entity constant (BALL_SLOT) gone → no entity named anywhere on the model path", s:"DONE", v:"p-fixed", x:"caveat: routing measured FUNCTIONALLY (effect on prediction), NOT ‖corr‖ — by magnitude the paddle reads bigger (1.65 vs 0.72) but the predictor ignores it. Persist the functional metric to disk (saved npz still shows the magnitude confound). Next: rung-2 close-out → port-ready"},
+ {a:"metric", i:"Probe lesson: MAGNITUDE ≠ INFLUENCE — ‖corr‖ mis-read routing as paddle-bound for several passes; the predictor ignores big corrections to the wrong slot", s:"BANKED", v:"p-fixed", x:"measure field-coupling routing FUNCTIONALLY (effect on the prediction / ablation), committed before the result — reusable alongside the slot-reliance probe; the decode-vs-use theme again. Used by the game-#2 inert-coupling check"},
+ {a:"data", i:"PHASE 2 Part A DONE: one game-agnostic engine (phase2/sim/) with game-select; Pong added (vertical effector + english, tracking opponent, field=None); replay/determinism gate passes for [pong, breakout]", s:"DONE", v:"p-fixed", x:"Pong is a genuine port (new effector axis), not a relabel. Renderer draws uniform-occupancy field (Breakout-through-unified path: reuse native render or retrain on uniform occupancy — more de-scaffolded; Pong unaffected, no field)"},
+ {a:"data", i:"PHASE 2 Part B (Pong portability science) — the rung-2 close-out 'gate' does NOT bind for Pong", s:"OPEN (unblocked)", v:"p-open", x:"close-out is field-specific (de-privilege initial brick field + clearing-rate + BFO receipt); Pong has no field, so the only un-closed scaffold is vacuous. Parts Pong uses (rung-1 seed, binder, predictor, gate(0)=0 coupling) are all closed → Part B is clean to run; rung-2 close-out proceeds as a parallel phase-1 task. Pre-flight: confirm residual+coupling run on field=None → ~0 correction"},
+ {a:"data", i:"Field construction: entity-mask vs full-scene — settled by measurement", s:"RESOLVED", v:"p-resolved", x:"full-scene conv residual (no mask/grid/region) wins: factorization preserved 35× vs 33×, contact-hole gone, bounce 0.88→0.91. The mask was load-bearing only in theory"},
+ {a:"metric", i:"slot-reliance probe (zero the slots → prediction must collapse) — reusable factorization instrument", s:"BANKED", v:"p-fixed", x:"35×/33× degradation = slots load-bearing. Standing FAIL condition: 'wins on capability but fails slot-reliance' for every future variant (incl. rung-3 routing)"},
+ {a:"metric", i:"Writeability: MECHANISM established (erasure representable 0.774 via 3×3 — the 0.647 'FAIL' was a single-point geometry artifact; v2.1 write head R²0.98 single-step). Multi-step ROLLOUT-fidelity could not be cleanly measured across 5 passes", s:"BANKED (deferred)", v:"p-superseded", x:"DECISION 2026-06-13: stop chasing the rollout number — it's the slot-precision/drift ceiling wearing a different hat (same root as aiming necessity). Deferred behind precision to cross-game. Behavioral proxy = closed-loop clearing 10–14/1k in-band shows adequacy. Differential-channel pass NOT needed (erasure already representable)"},
+ {a:"docs", i:"README.md badly stale — still says binding unsolved, latents can't roll, recommends EMA target (pre-Phase-B state)", s:"OPEN", v:"p-open", x:"rewrite Status section from STATUS.md; point newcomers at STATUS/RESEARCH_LOG"},
+ {a:"docs", i:"combined BFO scorecard exists (results/, run 06-12 19:14) but STATUS/BFO report still list it as a “next”", s:"OPEN", v:"p-open", x:"bank 5/13 + brick→ENCODED+USED in STATUS; update report caveat"},
+ {a:"data", i:"3-bounce chain bin thin (n=10); brick-x side hits uninformative (cv barely diverges)", s:"NOTED", v:"p-noted", x:"more windows when convenient — low priority"},
+];
+
+const ISSUE_HTML = `
+<h3>The current issue, in one paragraph</h3>
+<p>The working-agent arc closed with an <b>honest negative</b>: every component is built, validated and composes
+(brick collision, english, S0, oracle-MPC 1.00), but aiming <b>necessity</b> failed at n=84 (WM 0.05 ≈ random 0.02, Fisher p=0.12)
+— the whole gap is <b>long-horizon slot precision</b> (~12px/5-step drift → ~50px over a 22-step routed shot). That was reframed
+(2026-06-11) as task-structure-dependent, deferred to the cross-game phase. The active front is the <b>scaffold-removal ladder</b>, and
+it is mid-rung: <b>rung 1 (unsupervised binding) is one run from done</b> — the Transporter seed (ball 3.6px / paddle 0.5px) is validated
+but not yet folded into the Stage-3 gates — while the <b>focal-attention rung returned a clean negative</b> (learned attention hits an
+averaging attractor; the hand 3×3 read is load-bearing) and awaits a fork decision. Meanwhile the docs lag the artifacts
+(stale README, unbanked combined scorecard, a resolved-but-still-flagged data check).</p>
+<h3>Next steps (ordered)</h3>
+<ol class="steps">
+ <li><b>✓ DONE — rung 1 (unsupervised binding) banked (GEN1c, 2026-06-12).</b> Pixels-only seed + readout + closed loop; deployed agent consumes no sim seed/position (audit verified); all gates passed. <span class="why">— the keystone removal the cross-game goal depends on.</span></li>
+ <li><b>Focal-attention fork — resolved to (d)</b>: per-slot field read with center anchored to the slot's own pixels-derived track and width σ inverse to slot speed (fast → tight, static → broad) — no naming, no region mask, all self-derived. Spec: <code>claude_code_focus_v2_speed_sigma.md</code>, sequenced after GEN1c (needs its tracks). <span class="why">— v1's variant-3 control shows width alone fails; the anchor is the load-bearing addition.</span></li>
+ <li><b>Bank the combined BFO scorecard</b> (5/13, brick→ENCODED+USED w/ ablation 66%) in STATUS + report, and re-run the scorecard on the Transporter-seeded combined model after step 1. <span class="why">— the framework exists; the diff is the progress metric.</span></li>
+ <li><b>Doc hygiene pass:</b> rewrite README's status section, remove the resolved g3b data flag, keep the GEN1-v1 retraction note prominent. <span class="why">— anyone (incl. future Claude runs) landing on README today gets a 3-phases-old picture.</span></li>
+ <li><b>Rung 2 — field as residual (in progress).</b> Reframed (not grid-discovery): field = the dense conv1 residual after entity slots are masked out — "the mutable state the slots don't capture", self-supervised, no grid/region/value constants. <b>Stage-0 gate PASSED</b> (occupancy 0.998 vs 0.56 floor, paddle removed 0.87→0.05, non-grid 'lanes' 0.90). <b>Next = Stage 1–2:</b> ResidualField module + the entity↔field coupling head with learned routing (folds rung 3), then checkpoint on the routing/coupling result before the 3–4 wrap. <span class="why">— Stage 0 proved the field is readable (decode), not that the predictor uses it; the coupling is the real test + the historical bottleneck.</span></li>
+ <li><b>Then rungs 3–5</b> (learned entity↔field interaction · self-supervised field dynamics · physics-from-data), <b>then cross-game</b> on the gradient (Pong → Combat/tanks, where the precision wall becomes closed-loop correction and the efficiency claim). <span class="why">— per GENERALIZATION_ROADMAP; portability is the success criterion.</span></li>
+</ol>
+<p class="defer">Explicitly deferred (decided 2026-06-11, do not start): velocity/precision levers in-Breakout · sample-efficiency curve (last, on the generalized architecture) · any cross-game work before the ladder rungs.</p>`;
+
+/* =================== RENDERERS (no need to touch) =================== */
+const $ = s => document.querySelector(s);
+const map = $("#map"), svg = $("#wires");
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---- pipeline blocks ---- */
+const cols = {};
+for (let c=1; c<=8; c++){
+  const d = document.createElement("div");
+  d.className = "col";
+  d.innerHTML = `<span class="stage">${STAGES[c-1]}</span>`;
+  map.appendChild(d); cols[c]=d;
+}
+for (const b of BLOCKS){
+  const el = document.createElement("div");
+  el.className = "box v-"+b.verdict; el.id = "b_"+b.id;
+  let h = `<h4${b.color?` style="color:${b.color}"`:""}>${b.name}<span class="vp ${b.verdict}">${b.glyph}</span></h4>`;
+  if (b.io) h += `<div class="io">${b.io}</div>`;
+  if (b.sca) h += `<div class="sca">${b.sca}</div>`;
+  if (b.rows){ h += `<div class="met">` + b.rows.map(r=>
+    `<div class="r"><span class="m">${r[0]}</span><span class="n ${r[2]||"neu"}">${r[1]}</span></div>`).join("") + `</div>`; }
+  if (b.flags) h += `<span class="flag ${b.flagcls||""}">${b.flags}</span>`;
+  el.innerHTML = h;
+  el.addEventListener("click", ()=>inspect(b, el));
+  el.addEventListener("mouseenter", ()=>hot(b.id, true));
+  el.addEventListener("mouseleave", ()=>hot(b.id, false));
+  cols[b.col].appendChild(el);
+}
+
+/* ---- wires ---- */
+function drawWires(){
+  const mr = map.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${map.scrollWidth} ${map.scrollHeight}`);
+  svg.innerHTML = `<defs>
+    <marker id="m0" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#566070"/></marker>
+    <marker id="m1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#f0883e"/></marker>
+    <marker id="m2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6e7681"/></marker>
+    <marker id="m3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#58a6ff"/></marker></defs>`;
+  const mk = {"":"m0","inj":"m1","sca":"m2","fb":"m3"};
+  for (const e of EDGES){
+    const a = document.getElementById("b_"+e.f), b = document.getElementById("b_"+e.t);
+    if (!a||!b) continue;
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const ax=ra.left-mr.left, ay=ra.top-mr.top, bx=rb.left-mr.left, by=rb.top-mr.top;
+    let d;
+    if (e.route==="top"){
+      const x1=ax+ra.width*0.6, y1=ay, x2=bx+rb.width*0.6, y2=by;
+      d=`M${x1},${y1} C${x1-30},${y1-44} ${x2+30},${y2-44} ${x2},${y2}`;
+    } else if (e.route==="bottom"){
+      const x1=ax+ra.width/2, y1=ay+ra.height, x2=bx+rb.width/2, y2=by+rb.height;
+      d=`M${x1},${y1} C${x1},${y1+46} ${x2},${y2+46} ${x2},${y2}`;
+    } else {
+      const x1=ax+ra.width, y1=ay+ra.height/2, x2=bx, y2=by+rb.height/2;
+      const dx=Math.max(24,(x2-x1)*0.45);
+      d=`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`;
+    }
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",d); p.setAttribute("class","w "+e.cls);
+    p.setAttribute("marker-end",`url(#${mk[e.cls]||"m0"})`);
+    p.dataset.f=e.f; p.dataset.t=e.t;
+    svg.appendChild(p);
+  }
+}
+function hot(id,on){
+  svg.querySelectorAll("path.w").forEach(p=>{
+    if (p.dataset.f===id||p.dataset.t===id) p.classList.toggle("hot",on);
+  });
+}
+if (window.ResizeObserver) new ResizeObserver(drawWires).observe(map);
+window.addEventListener("resize", drawWires);
+window.addEventListener("load", drawWires);
+
+/* ---- inspector ---- */
+function inspect(b, el){
+  document.querySelectorAll(".box.sel").forEach(x=>x.classList.remove("sel"));
+  el.classList.add("sel");
+  const vname={ok:"works",warn:"partial / open lever",bad:"failing / removal open",grey:"context / scaffold"};
+  let h = `<div class="t">${b.name} <span class="vp ${b.verdict}">${b.glyph} ${vname[b.verdict]}</span></div>`;
+  h += `<div class="body">${b.detail||""}</div>`;
+  if (b.issues) h += `<div class="iss">`+b.issues.map(i=>`<div class="one">⚑ ${i}</div>`).join("")+`</div>`;
+  if (b.refs) h += `<div class="refs">refs: `+b.refs.map(r=>`<code>${r}</code>`).join(" · ")+`</div>`;
+  $("#insp").innerHTML = h;
+}
+
+/* ---- BFO table ---- */
+{
+  const G={EU:["✓ ENCODED+USED","eu"],ENC:["~ ENCODED (use weak)","enc"],USE:["▷ USED (decode weak)","use"],
+           WEAK:["! WEAK","weak"],ABS:["✗ ABSENT","abs"],NA:["— N/A degenerate","na"]};
+  let h=`<tr><th>BFO category</th><th>element</th><th>base model</th><th>combined (+field +english)</th><th>reading</th></tr>`;
+  let cat="";
+  for (const r of BFO){
+    h+=`<tr${r.diff?` class="diff"`:""}><td class="mono">${r.cat===cat?"":r.cat}</td><td><b>${r.el}</b></td>`+
+       `<td><span class="st ${G[r.base][1]}">${G[r.base][0]}</span></td>`+
+       `<td><span class="st ${G[r.comb][1]}">${G[r.comb][0]}</span></td>`+
+       `<td style="color:#aab6c4">${r.note}</td></tr>`;
+    cat=r.cat;
+  }
+  h+=`<tr><td></td><td><b>total</b></td><td class="mono">4/13 · 10/13 present</td><td class="mono">5/13 · 11/13 present</td>
+      <td style="color:#aab6c4">occurrents are the standing gap — readable, not enacted (bottleneck ③)</td></tr>`;
+  $("#bfo").innerHTML=h;
+}
+
+/* ---- datasets ---- */
+{
+  let h=`<tr><th>data/…</th><th>size</th><th>source</th><th>role</th></tr>`;
+  for (const d of DATASETS)
+    h+=`<tr><td class="mono">${d.dir}</td><td class="mono">${d.n}</td><td>${d.src}</td><td style="color:#aab6c4">${d.role}</td></tr>`;
+  $("#dsets").innerHTML=h;
+}
+
+/* ---- ledger ---- */
+{
+  let h=`<tr><th>area</th><th>issue</th><th>status</th><th>fix / action</th></tr>`;
+  for (const l of LEDGER)
+    h+=`<tr><td class="mono">${l.a}</td><td>${l.i}</td><td><span class="pill ${l.v}">${l.s}</span></td><td style="color:#aab6c4">${l.x}</td></tr>`;
+  $("#ledger").innerHTML=h;
+}
+
+/* ---- issue & next steps ---- */
+$("#issuetext").innerHTML = ISSUE_HTML;
+drawWires(); setTimeout(drawWires, 150);
+</script>
+</body>
+</html>

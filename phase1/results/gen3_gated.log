@@ -1,0 +1,13 @@
+rung3-gated: 4610 train, 6000 held-out (field=full-scene)
+STAGE 0  gate sanity: ‖corr‖ on EMPTY read = 0.00e+00  (ZERO by construction ✓)
+  step    0 | pred 1.044 gate 3.180
+  step  500 | pred 0.568 gate 0.263
+  step 1000 | pred 0.569 gate 0.244
+  step 1500 | pred 0.499 gate 0.134
+  step 2000 | pred 0.543 gate 0.152
+================================================================================
+RUNG 3 GATED — emergent routing (subtractive gate, 148 contact, field=full)
+  ROUTING argmax-on-ball 0% (bar ≥90%)  per-slot s0=0.79 s1=1.82 s2=0.49 s3=0.47 s4=0.49  (ball=0)
+  NO-REGRESSION  present-bounce 0.93 (≥0.88) · ghost 0.047 (≤0.06) · slot-reliance 37.4× (≥~33)
+  -> RUNG 3 NOT YET
+================================================================================

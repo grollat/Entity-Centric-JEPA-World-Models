@@ -1,0 +1,34 @@
+==================================================================
+GATE 1 — no-model data check (establish the realized conditional)
+==================================================================
+  config: endless, lives=1, paddle_width 32, paddle_speed 4, ball_speed 3, stride 3
+  catch tolerance |ball_x - paddle_x| < 18.5px (paddle half 16 + ball r 2.5)
+
+  REALIZED paddle reach per control step (action held 3 ticks):
+    mean 7.7px  median 12.0  max 12.0   (ideal held = 12px; clamping/at-target reduce it)
+
+  episode length (ticks survived), 100 episodes each:
+    tracker:  mean   4500  median   4500  p10  4500  p90   4500
+    random :  mean    156  median    106  p10   106  p90    270
+    tracker / random = 28.8x
+==================================================================
+  GATE 1 PASS — the sim's own tracker keeps the ball alive 29x random.
+  Test setup valid. Realized reach 7.7px/step is the conditional the
+  model-planner is scored against (NOT an idealized full-speed paddle).
+==================================================================
+
+==================================================================
+GATES 2-4 — model MPC keep-alive (12 episodes, cap 500 steps)
+==================================================================
+  episode length (ticks):
+    random      : mean    156  median    156  p10   156  p90    156  (~156)
+    CV-planner  : mean   1500  median   1500  p10  1500  p90   1500
+    MODEL MPC   : mean   1500  median   1500  p10  1500  p90   1500
+    tracker     : ~1500 (ceiling)
+  MODEL vs random   = 9.6x   (gate2: >=10x)
+  MODEL vs CV-planner = 1.00x  bootstrap95 [1.00,1.00]  (gate3: CI excludes 1)
+  MODEL / tracker   = 100%   (gate4: >=80%)
+  ball forecast: 5940 decisions; mean predicted crossing-x 114px  (sanity: in [0,200])
+==================================================================
+  GATE2 beats-random FAIL | GATE3 beats-CV(CI>1) FAIL | GATE4 approaches-tracker PASS
+==================================================================

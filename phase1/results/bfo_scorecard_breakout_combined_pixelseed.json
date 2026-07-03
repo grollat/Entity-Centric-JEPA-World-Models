@@ -1,0 +1,167 @@
+[
+  {
+    "element": "ball",
+    "category": "CONTINUANT",
+    "raw": 0.9977961182594299,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.9977961182594299,
+    "use_effect": 17.902831209153778,
+    "status": "ENCODED+USED",
+    "detail": "self-decode R\u00b21.00 | sep own/other 17.9\u00d7"
+  },
+  {
+    "element": "paddle",
+    "category": "CONTINUANT",
+    "raw": 0.9997400939464569,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.9997400939464569,
+    "use_effect": 5.9354970837602306,
+    "status": "ENCODED+USED",
+    "detail": "self-decode R\u00b21.00 | sep own/other 5.9\u00d7"
+  },
+  {
+    "element": "brick",
+    "category": "CONTINUANT",
+    "raw": 0.5619970819517643,
+    "baseline": 0.5,
+    "ceiling": 1.0,
+    "normalized": 0.12399416365554036,
+    "use_effect": 0.614157497882843,
+    "status": "ENCODED+USED",
+    "detail": "occupancy-from-slots bal-acc 0.56 (chance 0.50) over 28 cells | EXPLICIT field \u2014 field-ablation \u0394dynamics 61% (ball-in-brick-region)"
+  },
+  {
+    "element": "ball.position",
+    "category": "QUALITY",
+    "raw": 0.9977961182594299,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.9977961182594299,
+    "use_effect": 1.0,
+    "status": "ENCODED+USED",
+    "detail": "diag R\u00b21.00 adv +1.00 (vs n/a) | use 1.00"
+  },
+  {
+    "element": "paddle.position",
+    "category": "QUALITY",
+    "raw": 0.9997400939464569,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.9997400939464569,
+    "use_effect": 1.0,
+    "status": "ENCODED+USED",
+    "detail": "diag R\u00b21.00 adv +0.56 (vs ball) | use 1.00"
+  },
+  {
+    "element": "ball.velocity",
+    "category": "QUALITY",
+    "raw": 0.6380043923854828,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.6380043923854828,
+    "use_effect": null,
+    "status": "ENCODED (use weak)",
+    "detail": "diag R\u00b20.64 adv +0.63 (vs paddle) | use n/a"
+  },
+  {
+    "element": "paddle.velocity",
+    "category": "QUALITY",
+    "raw": 0.3242022395133972,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.3242022395133972,
+    "use_effect": null,
+    "status": "WEAK",
+    "detail": "diag R\u00b20.32 adv +0.32 (vs n/a) | use n/a"
+  },
+  {
+    "element": "paddle.shape",
+    "category": "QUALITY",
+    "raw": NaN,
+    "baseline": NaN,
+    "ceiling": 1.0,
+    "normalized": NaN,
+    "use_effect": null,
+    "status": "N/A-degenerate",
+    "detail": "constant in this game"
+  },
+  {
+    "element": "brick.position",
+    "category": "QUALITY",
+    "raw": NaN,
+    "baseline": NaN,
+    "ceiling": 1.0,
+    "normalized": NaN,
+    "use_effect": null,
+    "status": "N/A-degenerate",
+    "detail": "constant in this game"
+  },
+  {
+    "element": "paddle_bounce",
+    "category": "OCCURRENT",
+    "raw": 0.014222511572783803,
+    "baseline": 0.002826455624646693,
+    "ceiling": 1.0,
+    "normalized": 0.505320469026103,
+    "use_effect": 0.80991530418396,
+    "status": "ENCODED (use weak)",
+    "detail": "AP 0.01 (base 0.003, 5\u00d7 lift) | participant \u0394 0.8\u00d7"
+  },
+  {
+    "element": "wall_bounce",
+    "category": "OCCURRENT",
+    "raw": 0.16636496621560115,
+    "baseline": 0.011305822498586773,
+    "ceiling": 1.0,
+    "normalized": 1.0,
+    "use_effect": 1.013344168663025,
+    "status": "ENCODED (use weak)",
+    "detail": "AP 0.17 (base 0.011, 15\u00d7 lift) | participant \u0394 1.0\u00d7"
+  },
+  {
+    "element": "brick_destroy",
+    "category": "OCCURRENT",
+    "raw": 0.18684530778842234,
+    "baseline": 0.010740531373657434,
+    "ceiling": 1.0,
+    "normalized": 1.0,
+    "use_effect": 0.53268963098526,
+    "status": "ENCODED (use weak)",
+    "detail": "AP 0.19 (base 0.011, 17\u00d7 lift) | participant \u0394 0.5\u00d7"
+  },
+  {
+    "element": "life_lost",
+    "category": "OCCURRENT",
+    "raw": 0.0,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.0,
+    "use_effect": null,
+    "status": "ABSENT",
+    "detail": "AP 0.00 (base 0.000, 0\u00d7 lift) | participant \u0394 n/a"
+  },
+  {
+    "element": "brick_destroy:ball+brick",
+    "category": "PARTICIPATION",
+    "raw": 0.9561765193939209,
+    "baseline": 0.0,
+    "ceiling": 1.0,
+    "normalized": 0.9561765193939209,
+    "use_effect": 0.11651959921193039,
+    "status": "ENCODED+USED",
+    "detail": "participant-loc R\u00b20.96 | ablation \u0394AP 0.12"
+  },
+  {
+    "element": "effector",
+    "category": "ROLE",
+    "raw": 0.4375353306953081,
+    "baseline": 0.32701062215478,
+    "ceiling": 1.0,
+    "normalized": 0.16422949903039633,
+    "use_effect": 4.094281812416015,
+    "status": "USED (decode weak)",
+    "detail": "action-decode paddle 0.44 / other 0.31 (base 0.33) | cf 4.1\u00d7"
+  }
+]

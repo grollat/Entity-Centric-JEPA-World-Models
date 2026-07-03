@@ -1,0 +1,13 @@
+rung3: 4610 train, 6000 held-out
+STAGE 0  mis-route baseline (ball-trained coupling, freed): argmax-on-ball 1%  per-slot s0=1.07 s1=2.21 s2=0.34 s3=0.34 s4=0.36
+  step    0 | pred 1.036 gate 3.191
+  step  500 | pred 0.567 gate 0.353
+  step 1000 | pred 0.606 gate 0.189
+  step 1500 | pred 0.558 gate 0.157
+  step 2000 | pred 0.529 gate 0.164
+================================================================================
+RUNG 3 — emergent field routing (shared coupling, NO BALL_SLOT, 148 contact)
+  ROUTING argmax-on-ball 0% (bar ≥90%, was 1% mis-routed)  per-slot s0=0.78 s1=1.79 s2=0.45 s3=0.44 s4=0.44  (ball=0)
+  NO-REGRESSION  present-bounce 0.91 (≥0.88) · ghost 0.049 (≤0.06) · slot-reliance 36.8× (≥~33)
+  -> RUNG 3 NOT YET  (mis-routes — Stage-3 triage (substrate / speed-σ))
+================================================================================

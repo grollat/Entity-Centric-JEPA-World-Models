@@ -1,0 +1,581 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\definecolor{codebg}{rgb}{0.97,0.97,0.95}
+\definecolor{codekw}{rgb}{0.55,0.0,0.30}
+\definecolor{codecm}{rgb}{0.30,0.45,0.30}
+\lstdefinestyle{py}{
+  language=Python, backgroundcolor=\color{codebg}, basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}, commentstyle=\color{codecm}\itshape, stringstyle=\color{teal},
+  showstringspaces=false, breaklines=true, columns=fullflexible, frame=leftline, framesep=5pt,
+  xleftmargin=8pt, aboveskip=4pt, belowskip=2pt}
+\lstset{style=py}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vo}{\mathbf{o}}
+% per-module template heads
+\newcommand{\Why}{\smallskip\noindent\textbf{\textcolor{blue!55!black}{Why we need it.}}\ }
+\newcommand{\Bio}{\smallskip\noindent\textbf{\textcolor{green!40!black}{Biological inspiration.}}\ }
+\newcommand{\Math}{\smallskip\noindent\textbf{\textcolor{purple!70!black}{Mathematics.}}\ }
+\newcommand{\Codeh}{\smallskip\noindent\textbf{Code.}\ }
+\newcommand{\Res}{\smallskip\noindent\textbf{\textcolor{orange!65!black}{Result.}}\ }
+\newcommand{\Prior}{\smallskip\noindent\textbf{Prior work.}\ }
+\newcommand{\file}[1]{{\small\texttt{#1}}}
+
+\title{\textbf{An Entity-Centric, Biologically-Grounded Architecture\\
+for World Modeling: The Perceptor}\\[4pt]
+\large Parts I--II --- the visual front-end and the world model\\
+\normalsize A module-by-module reference --- motivation, biology, mathematics, code, and prior work}
+\author{Hypertrail World Model}
+\date{2026-07-01}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe an entity-centric world model in two cleanly separated parts. \textbf{Part~I, the visual
+front-end}, converts raw pixels into a small, \emph{variable-count} set of persistent, structured
+``object files'' --- slots carrying position, orientation, presence, and identity --- with no labels. Its
+modules mirror the early visual system: parallel magnocellular/parvocellular channels, proto-object
+grouping, foveated detail, indexed multi-object tracking, and predictive (top-down) feedback. \textbf{Part~II,
+the world model}, binds those slots and predicts their dynamics in slot space, with interactions emerging
+through relational attention and the action coupled to the agent's own effector by an efference-copy
+mechanism. For every module we give the motivation, the biological mechanism that inspires it, the
+mathematics that describes its behaviour, an excerpt of the code that runs it, and the prior work it builds
+on. The two-part split is deliberate: perception (Part~I) produces \emph{what} and \emph{where}; the world
+model (Part~II) predicts \emph{what happens next}.
+\end{abstract}
+
+\tableofcontents
+
+\section*{Architecture at a glance}
+\addcontentsline{toc}{section}{Architecture at a glance}
+\[
+\underbrace{\text{Pixels}\xrightarrow{\;\text{M1}\;}\text{opponent channels}\xrightarrow{\;\text{proposer}\;}
+\text{detections}\xrightarrow{\;\text{M2}\;}\text{pose}\xrightarrow{\;\text{associator}\;}
+\text{persistent slots}}_{\textbf{Part I: visual front-end (perception)}}
+\]
+\[
+\underbrace{\text{slots}\xrightarrow{\;\text{binder}\;}\vz\xrightarrow{\;\text{relational predictor}\;}
+\hat\vz_{t+1}\xrightarrow{\;\text{readout / MPC}\;}\text{control}}_{\textbf{Part II: world model (dynamics)}}
+\qquad\text{with the predictive loop }\;\varepsilon=\Phi-g(\hat\vz)\text{ closing back onto the binder.}
+\]
+A standing design rule connects the two parts (\S\ref{sec:pcloop}): the predictive loop refines the
+\emph{read} (binding/where/surprise) but never closes into \emph{identity} (association) --- perception of
+properties is loop-corrigible, identity assignment among identical entities is not.
+
+% ======================================================================
+\part*{Part I --- The visual front-end (pixels $\to$ structured slots)}
+\addcontentsline{toc}{section}{PART I --- The visual front-end}
+The front-end's task is to parse a pixel stream into a handful of entities, each a structured slot
+$(\vp,\vo,\pi,e)$ --- position, orientation, presence, identity/appearance --- that persists over time,
+self-supervised, with no labels and no fixed entity count.
+
+% ----------------------------------------------------------------------
+\section{Colour opponency (M1): the magno/parvo split}
+\label{sec:m1}
+\Why A single grayscale channel discards colour --- a strong, cheap identity cue (a green tank vs.\ a blue
+one) --- and worse, it \emph{conflates} motion with colour change. Splitting luminance from chroma lets
+motion be computed \emph{colour-blind} (robust to recolouring and chromatic noise) while appearance carries
+colour (for identity). It is the first decorrelating transform, and it makes the rest of the front-end's
+two-channel division of labour possible.
+
+\Bio The retina and LGN decorrelate the three cone signals into \emph{opponent} channels --- luminance,
+red--green, and blue--yellow --- and route them through two pathways: the \emph{magnocellular} stream
+(fast, high temporal frequency, large receptive fields, effectively \emph{colour-blind}) and the
+\emph{parvocellular} stream (fine spatial detail, sustained, chromatic) \cite{livingstone1988,hering}. The
+opponent axes are not arbitrary: they are the basis that \emph{decorrelates} natural colour, an
+efficient-coding result \cite{buchsbaum1983}.
+
+\Math From linear RGB we form Rec.\,709 luminance and two opponent channels,
+\begin{equation}
+L = 0.2126\,R + 0.7152\,G + 0.0722\,B,\qquad RG = R-G,\qquad BY = B-\tfrac12(R+G).
+\end{equation}
+The \textbf{magno} (motion) channel reads luminance only, $m_t = |\partial_t L| = |L_t - L_{t-1}|$; the
+\textbf{parvo} (appearance) channel reads chromatic magnitude $a_t = \sqrt{RG^2+BY^2}$ (sustained, not
+differenced). The decisive property: an \emph{isoluminant} object ($\Delta L=0$, $\Delta\text{chroma}\neq0$)
+is \emph{invisible to the magno channel} yet \emph{visible to the parvo channel} --- the biological
+signature, which we verify holds end-to-end in the full pipeline ($\Delta m = 0.0000$ under isoluminant
+recolour).
+
+\Codeh \file{phase0/m1\_opponency.py}
+\begin{lstlisting}
+W709 = np.array([0.2126, 0.7152, 0.0722], np.float32)
+def opponent(rgb):                      # RGB -> [L, R-G, B-(R+G)/2]
+    R, G, B = rgb[...,0], rgb[...,1], rgb[...,2]
+    L  = R*W709[0] + G*W709[1] + B*W709[2]
+    return np.stack([L, R-G, B-0.5*(R+G)], -1)
+def magno(frames):                      # motion = temporal diff on LUMINANCE only (colour-blind)
+    L = opponent(frames)[...,0];  return np.abs(np.diff(L, axis=0))
+def parvo(frames):                      # appearance = chromatic magnitude (survives at isoluminance)
+    opp = opponent(frames);  return np.sqrt(opp[...,1]**2 + opp[...,2]**2)
+\end{lstlisting}
+
+\Prior Magno/parvo segregation \cite{livingstone1988}; opponent-process colour \cite{hering}; opponent
+channels as the efficient code of natural colour \cite{buchsbaum1983}.
+
+% ----------------------------------------------------------------------
+\section{The proposer: dense keypoint detection with a sub-pixel read}
+\label{sec:proposer}
+\Why Binding (Part~II) is a \emph{read at a position}, so the first job is to produce, from pixels alone, a
+\emph{variable} number of sub-pixel entity positions, each with an objectness/presence score and an
+appearance descriptor --- no labels, no fixed count. The detector must be precise (a coarse centroid caps
+downstream binding) and must not drop small or rare movers.
+
+\Bio Retinal centre--surround cells and V1 produce a topographic feature/saliency map; selective attention
+picks out peaks; vision is \emph{coarse-to-fine} --- a wide peripheral field localises, the high-acuity
+fovea refines. The proposer's dense heatmap is the saliency map; its local sub-pixel read is the foveal
+refinement.
+
+\Math Each of $K$ channels emits a heatmap $H_k(u)$ collapsed to a sub-pixel keypoint by a \emph{spatial
+softmax} (the intensity-weighted mean location, differentiable),
+\begin{equation}
+\vp_k = \sum_u \mathrm{softmax}(H_k)[u]\,\mathbf{g}[u],\qquad \mathbf{g}[u]\in[-1,1]^2 .
+\end{equation}
+A \emph{global} softmax averages multiple lobes into a blurred 4--6\,px estimate; restricting the softmax to
+a $\pm w$ window around the argmax peak recovers sub-pixel precision. Presence $\pi_k$ is the peak's
+\emph{sharpness} (softmax concentration). Training is self-supervised by \emph{transport reconstruction} ---
+rebuild a later frame by copying features \emph{only} at the keypoints, which forces them onto the moving,
+reconstructable structure --- plus a motion$\cup$chroma \emph{coverage} loss that pulls a keypoint onto every
+salient cell (so tiny movers are not dropped, R5).
+
+\Codeh \file{phase0/proposer.py}
+\begin{lstlisting}
+def local_spatial_softmax(maps, win=2, temp=0.5):    # R2 sub-pixel: peak, then softmax in a window
+    idx = maps.reshape(B,K,-1).argmax(-1); py, px = idx//w, idx%w
+    mask = (abs(ys-py) <= win) & (abs(xs-px) <= win)            # +/- win around the peak
+    p = softmax(where(mask, maps/temp, -1e9))                   # local -> sub-pixel (global averages lobes)
+    ex = (p.sum(2)*gx).sum(-1); ey = (p.sum(3)*gy).sum(-1);  return stack([ex, ey], -1)
+def detect(self, x):                  # -> keypoints, presence, appearance e
+    m = self.kpt_head(self.kpt_trunk(x)); kp = local_spatial_softmax(m)
+    conc = softmax(m.flatten(2),-1).max(-1).values             # peak sharpness
+    presence = sigmoid(4*(conc*h*w/8 - 1))                     # ~1 sharp peak, ~0 flat map
+    e = grid_sample(self.e_head(self.feat(x)), kp)             # appearance descriptor at the keypoint
+    return kp, presence, e
+\end{lstlisting}
+
+\Prior Differentiable spatial-softmax keypoints \cite{finn2016}; unsupervised object keypoints
+\cite{jakab2018}; Transporter (transport reconstruction) \cite{kulkarni2019}; dense objectness / centre
+detection \cite{zhou2019}.
+
+% ----------------------------------------------------------------------
+\section{Foveal pose channel (M2): orientation for anisotropic entities}
+\label{sec:m2}
+\Why Some entities have a \emph{heading} they change by rotating in place (a tank). Such a rotation produces
+$\approx0$ translation, so it is invisible both to a position-only state and to the displacement-based
+agency test. Orientation must therefore be read explicitly --- but the encoder's coarse feature maps destroy
+a small sprite's anisotropy, so the read must be done at high resolution at the entity.
+
+\Bio Two mechanisms combine. \emph{Foveation}: locate the object peripherally (the keypoint), then sample at
+high acuity \emph{at that location} to read fine structure. \emph{Object-based attention} / proto-objects:
+grow the support over the whole figure (body and barrel), so the read is not truncated to a motion bounding
+box \cite{egly1994,walther2006}.
+
+\Math At the keypoint we grow a proto-object support $M_k$ (the contour-bounded connected component of pixels
+within an intensity tolerance of the seed), then take intensity-weighted central second moments
+$\mu_{20},\mu_{02},\mu_{11}$ and form a wrap-free orientation tensor
+\begin{equation}
+\vo_k=\frac{[\,\mu_{20}-\mu_{02},\ 2\mu_{11}\,]}{\mu_{20}+\mu_{02}}\ \big(\propto[\cos2\theta_k,\sin2\theta_k]\big),
+\qquad \theta_k=\tfrac12\,\mathrm{atan2}(o_{k,y},o_{k,x})\ (\mathrm{mod}\ \pi),
+\end{equation}
+whose magnitude $\lVert\vo_k\rVert$ is the anisotropy (a built-in confidence). The $180^\circ$ ambiguity is
+resolved by the third moment (skew) on the native render. Pose enters the slot \emph{additively}, as a
+residual through a small MLP, and is supplied only where needed ($\vo=\varnothing$ for axis-aligned games).
+
+\Codeh \file{phase1/jepa/models.py} (pose injected additively into the slot state)
+\begin{lstlisting}
+if ori is not None:                                   # pose into the slot STATE
+    opad = cat([ori, zeros(B, K - n_dynamic, 2)], 1)  # (B,K,2)  o-tensor per dynamic slot
+    out = out + self.ori_mlp(opad)                    # additive residual: psi_eta : R^2 -> R^d
+\end{lstlisting}
+
+\Prior Object-based attention \cite{egly1994}; salient proto-objects \cite{walther2006}; image moments
+\cite{hu1962}.
+
+% ----------------------------------------------------------------------
+\section{The learned associator: identity over time}
+\label{sec:assoc}
+\Why Detection is per-frame; an entity must keep a \emph{stable identity} through motion, occlusion, and
+crossings, with a count that changes as entities spawn and die. This is the \emph{data-association} problem,
+and it is the heart of the front-end: a hand-built tracker provably could not cross it (a persistence rule
+made identity churn \emph{worse}), so the association must be \emph{learned}.
+
+\Bio The closest account is Pylyshyn's \emph{visual indexes} (FINSTs): a small set of pre-attentive
+\emph{pointers} that maintain object identity over time \emph{without} re-identifying features each frame
+\cite{pylyshyn1989}; and \emph{object files} \cite{kahneman1992}, which bind an object's properties across
+time and motion. Human multiple-object tracking holds $\sim$4 objects, relies on \emph{spatiotemporal
+continuity} (it tracks featureless, identical objects), and \emph{fails through coincidence} --- exactly the
+identical-tank crossing wall the model also hits.
+
+\Math Each slot is matched to the proposer's detections by a learned affinity, motion-primary,
+\begin{equation}
+a_{ij} = w_p\,\mathrm{sim}_p(\hat\vp_i,\vp_j) + w_e\,\mathrm{sim}_e(e_i,e_j),\qquad w_p\gg w_e,
+\quad \mathrm{sim}_p=e^{-\lVert\hat\vp_i-\vp_j\rVert^2/2\sigma^2},
+\end{equation}
+where $\hat\vp_i$ is a constant-velocity prediction plus a learned residual (anticipating reversals). The
+assignment is a differentiable \emph{Sinkhorn} optimal transport at training (a hard Hungarian at inference);
+births/deaths are gated by presence; static field structure is rejected by a cumulative-motion gate (a brick
+never translates). Supervision is label-free: forward--backward \emph{cycle-consistency}
+($A_f A_b \approx I$) plus a contrastive re-identification term on the appearance embedding.
+
+\Codeh \file{phase0/associator.py}
+\begin{lstlisting}
+def sinkhorn(cost, n_iter=20, eps=0.05):              # differentiable soft assignment (OT)
+    logK = -cost/eps
+    for _ in range(n_iter):
+        logK -= logsumexp(logK, -1, keepdim=True)     # row-normalize
+        logK -= logK.logsumexp(-2, keepdim=True)      # col-normalize
+    return logK.exp()
+def affinity(self, phat, vel, emb, det_p, det_e):     # cost = -(w_p*sim_p + w_e*sim_e), motion-primary
+    sim_p = exp(-cdist(phat, det_p)**2 / (2*self.sigma**2))
+    sim_e = cosine_similarity(emb[:,:,None], det_e[:,None])
+    return -(self.log_wp.exp()*sim_p + self.log_we.exp()*sim_e)
+def cycle_loss(self, det_p_seq, det_e_seq):           # self-supervision: round-trip A_f @ A_b ~ I
+    A_f, slots = self.step(slots, det_p_seq[t], det_e_seq[t])
+    A_b = sinkhorn(self.affinity(slots['pos'], slots['vel'], slots['emb'], det_p_seq[t-1], det_e_seq[t-1]))
+    cyc += ((A_f @ A_b.transpose(-1,-2) - eye)**2).mean()
+\end{lstlisting}
+
+\Prior Hungarian assignment \cite{kuhn1955}; Sinkhorn/entropic OT \cite{sinkhorn1964,cuturi2013};
+correspondence from cycle-consistency of time \cite{wang2019}; slot-based video models (SAVi)
+\cite{kipf2022}; tracking-by-detection (SORT) \cite{bewley2016}; visual indexes \cite{pylyshyn1989}; object
+files \cite{kahneman1992}.
+
+% ----------------------------------------------------------------------
+\section{Predictive-coding residual loop}
+\label{sec:pcloop}
+\Why A feed-forward front-end spends its capacity re-encoding the large \emph{static} scene every frame,
+drowning the small dynamic signal, and it never uses the world model's prediction. Predictive coding inverts
+this: predict the scene top-down and carry only the \emph{residual} (the surprise), which is salient by
+construction.
+
+\Bio Cortex is predominantly predictive: higher areas send predictions \emph{down} to the level below, and
+only the prediction \emph{error} ascends \cite{rao1999,friston2010}. The model's own magnocellular
+frame-difference is this loop with a trivial ``persistence'' predictor (predict that nothing moves); a
+\emph{learned} predictor cancels even predictable motion, so the residual highlights genuine \emph{surprise}
+--- collisions and events.
+
+\Math With $\Phi$ the observed (conv-1) feature map and $\hat\vz$ the predicted slot state, a top-down head
+$g$ renders a predicted feature map and the front-end carries
+\begin{equation}
+\varepsilon_t = \Phi_t - g(\hat\vz_t),\qquad \hat\vz_t = \text{predictor}(\vz_{t-1}),
+\end{equation}
+which the binder reads instead of raw $\Phi$. Static (predicted) regions give $\varepsilon\approx0$; movers
+and collisions give large $\varepsilon$. The loop is single-pass (predict-from-$t{-}1$, subtract-at-$t$), not
+iterative settling. \textbf{Scope (a corrigibility law).} The loop may refine only the \emph{read} ---
+degrees of freedom the observation is informative about (positive Fisher information): position, pose,
+surface. It must \emph{not} feed back into \emph{identity}: relabelling two identical entities leaves the
+loss invariant (a symmetry / zero-Fisher direction), so feedback there can only \emph{entrench} a swap.
+Hence $\varepsilon\!\to\!\text{binder}$ is used; $\hat\vz\!\to\!\text{association}$ is not.
+
+\Codeh \file{phase0/stage\_p0.py} (the residual; $g$ is a spatial-broadcast decoder of the predicted slots)
+\begin{lstlisting}
+zhat  = Z[t-1] + m.predictor(stack([Z[t-2], Z[t-1]]), action)   # z_hat_t = predict from t-1
+recon = g(zhat)                                                 # top-down render of conv1 features
+eps   = Phi[t] - recon                                          # residual = surprise (read by the binder)
+\end{lstlisting}
+
+\Prior Predictive coding in visual cortex \cite{rao1999}; the free-energy / active-inference account
+\cite{friston2010}; the corrigibility/identifiability scope is our own result (see the theory note).
+
+% ----------------------------------------------------------------------
+\section{Foveal attention: a magno periphery and a parvo fovea}
+\label{sec:fovea}
+\Why A fixed-budget feed-forward detector cannot \emph{uniformly} cover a heterogeneous scene: a dense field
+(a $24$-alien formation, a brick wall) and an isolated slow continuant (a paddle, a still opponent) compete
+for the same coverage gradient, so any single ``cover everything'' objective forces a trade-off --- and no
+reweighting removes it, because the demand itself (uniform coverage) is the bug. Two regimes make this acute:
+many \emph{identical} entities (a formation, far past the slot budget, where per-object identity is both
+impossible --- the corrigibility law --- and pointless), and \emph{slow appearance-defined} entities the
+motion channel under-detects. The resolution is foveal: a lossy periphery plus a full-resolution fovea that
+recovers the task-relevant object \emph{on demand}.
+
+\Bio Peripheral vision is low-acuity \emph{ensemble/gist}; the fovea is high-acuity object detail; attention
+and saccades are \emph{goal-directed}. The magno/parvo split (\S\ref{sec:m1}) extends from the input all the
+way to this division: a \textbf{magno periphery} (fast, motion, field-aware) and a \textbf{parvo fovea}
+(appearance, brought to bear at the attended location). You never represent $40$ invaders as individuals ---
+you foveate the one you act on and perceive the rest as statistics.
+
+\Math The representation is a hybrid: a \textbf{coarse field} $\rho$ for the formation's gist (which factorizes
+as static occupancy $O$ $\oplus$ a global pose; \S\ref{sec:couple} generalized to motion) plus a few
+\textbf{goal-foveated slots} allocated to \emph{objective-defined roles} --- ``the entity I act on'' (the
+target; the nearest threat) --- not to labels. Selection is \textbf{top-down} (driven by the plan/value),
+which is also how identity is handled among identical objects: \emph{attention-by-role}, well-defined by task
+geometry, replaces the non-corrigible \emph{identity-by-tracking}. The periphery covers via the magno (motion)
+signal and so drops slow chroma-salient objects \emph{by design}; the fovea reads the \emph{parvo}
+(appearance) channel at the attended point and recovers them.
+
+\Res The dissociation is clean and channel-specific. The magno periphery drops the slow continuants (Pong
+opponent $62\%$, Breakout paddle $61\%$); a \emph{motion} fovea cannot recover them (magnifying a read that
+will not fire is still nothing --- $61\%/63\%$, flat); a \emph{parvo appearance} fovea recovers them on demand
+($\mathbf{90\%/92\%}$). So the apparent ``coverage regression'' is lossy-periphery-by-design, and recovery is
+appearance-specific --- which is why no motion-coverage reweighting could have fixed it.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+slow continuant & peripheral (magno) & motion fovea & \textbf{parvo (appearance) fovea} \\
+\midrule
+Pong opponent & $62\%$ & $61\%$ (flat) & $\mathbf{90\%}$ (recovers) \\
+Breakout paddle & $61\%$ & $63\%$ (flat) & $\mathbf{92\%}$ (recovers) \\
+Space Invaders target & $15\%$ & $46\%$ & $\mathbf{50\%}$ (recovers) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent\textbf{Scope (what is implemented vs.\ future).} The mechanism is validated by prechecks,
+not yet a single learned closed-loop module. Two pieces are demonstrated: (i) the role geometry is
+\emph{identity-free and well-posed} --- on Space Invaders the shoot-role (``the alien a vertical shot hits'')
+is x-ambiguous in $0.99\%$ of frames and the dodge-role (``nearest incoming bomb'') has $100\%$ recall with a
+$42$-frame median lead; (ii) the parvo \emph{fovea recovers} what the magno periphery drops (the table). The
+recovery precheck sites the foveal crop from the (oracle) role location to isolate recovery from selection;
+the \emph{learned} attention policy that aims the fovea from the objective/value (M4) --- closing
+perception$\leftrightarrow$planning into one loop --- is the remaining build.
+
+\Codeh \file{phase4/foveal\_precheck.py} (role geometry de-risk); \file{phase4/focus\_recovery.py} (the
+crop-magnify-re-detect recovery: appearance fovea vs.\ motion); \file{phase4/si\_frontend.py},
+\file{phase4/si\_world.py} (the field + goal-foveated role slots).
+
+\Prior Peripheral ensemble/gist perception~\cite{ensemble}; foveation and active/goal-directed
+vision~\cite{itti}; the magno/parvo split~\cite{livingstone1988}; visual indexes / object files~\cite{pylyshyn1989}.
+
+% ======================================================================
+\part*{Part II --- The world model (slots $\to$ dynamics)}
+\addcontentsline{toc}{section}{PART II --- The world model}
+Given persistent, structured slots, the world model binds each into a latent vector and predicts the next
+step \emph{in slot space} (not pixels). Interactions emerge through relational attention; the action couples
+to the agent's own effector; a frozen-core conditioning path adds non-slot interactions without retraining.
+
+% ----------------------------------------------------------------------
+\section{Conditional binder: a position-indexed bilinear read}
+\label{sec:binder}
+\Why Turn each entity's position into a slot embedding by reading that entity's \emph{own local} features.
+This is the deliberate departure from iterative slot attention, whose cross-attention reads wide-receptive-
+field features (smearing neighbouring entities together) and admits a constant-attention collapse fixed point.
+
+\Bio Feature binding at an attended location: the ``where'' pathway supplies the index, the local features at
+that location fill in the ``what''. There is no competition among slots for pixels.
+
+\Math Slot $k$ samples the encoder's local and content maps at its position by bilinear interpolation
+$\mathcal B$, conditioned on the position,
+\begin{equation}
+\vz_k = g_\phi\!\Big(\mathcal B(\Phi^{1},\vp_k)\,\Vert\,\mathcal B(\Phi^{3},\vp_k)\,\Vert\,\gamma(\vp_k)\Big)
+\ +\ \psi_\eta(\vo_k),
+\end{equation}
+with $\gamma$ a positional embedding and $\psi_\eta(\vo_k)$ the additive pose residual (\S\ref{sec:m2}).
+A presence mask substitutes a learned empty-slot embedding $e_\varnothing$ for absent slots (variable count).
+There is \emph{no} softmax competition: each slot reads at a known location, so slots stay separated even
+when two entities' positions are correlated.
+
+\Codeh \file{phase1/jepa/models.py}
+\begin{lstlisting}
+def bind_cond(self, obs, positions, ori=None, present=None):
+    seed, slot_pos = self.cond_init(positions)
+    early, _ = self.cnn.forward_maps(obs)               # local map (RF 8)
+    motion   = self.motion_conv(obs[:,1:]-obs[:,:-1])   # frame-diff velocity
+    patch = self._sample_patch(early, slot_pos)         # bilinear read of OWN local features
+    mot   = self._sample_patch(motion, slot_pos)
+    out = seed + self.slot_proj(cat([patch, mot], -1))  # no cross-attention -> no smearing
+    if ori is not None:     out = out + self.ori_mlp(opad)               # additive pose
+    if present is not None: out = where(present>0.5, out, self.empty_emb)# variable count (e_empty)
+    return out
+\end{lstlisting}
+
+\Prior A departure from Slot Attention \cite{locatello2020}; bilinear sampling from spatial transformers
+\cite{jaderberg2015}; the two-depth read uses a frozen DQN convolutional stack \cite{mnih2015}.
+
+% ----------------------------------------------------------------------
+\section{Relational predictor: the dynamics}
+\label{sec:pred}
+\Why Forecast the next-step slot states so that interactions (ball--paddle, contact, collision) \emph{emerge},
+and so the agent's action couples to its \emph{own body} and only its own body.
+
+\Bio \emph{Efference copy} / corollary discharge: when an agent acts, a copy of the motor command is sent to
+sensory areas to predict the self-caused consequence and separate it from world-caused change
+\cite{vonholst1950,sperry1950}. Here the action attaches only to the effector slot; everything else is
+world-caused and inferred relationally.
+
+\Math The predictor reads a window of slots (so velocity, a slot difference, is available), adds the action
+embedding to the effector slot (or routes it by belief), passes all slots through $L$ relational
+self-attention layers --- the \emph{only} place slots exchange information, hence where interactions emerge ---
+and predicts a zero-initialised residual on a constant-velocity baseline:
+\begin{equation}
+\hat\vz_{t+1} = \vz_t + (\vz_t-\vz_{t-1}) + \mathrm{residual}\big(\mathrm{MHSA}(\{\vz\}), a\big),
+\qquad \mathrm{residual}\big|_{\text{init}}=0 .
+\end{equation}
+A key-padding mask excludes absent slots (variable count); absent slots receive a zero increment.
+
+\Codeh \file{phase1/jepa/models.py} (one relational layer; the action$\to$effector coupling)
+\begin{lstlisting}
+class RelationalLayer(nn.Module):                       # the ONLY slot-slot interaction
+    def forward(self, slots, key_padding_mask=None):
+        a,_ = self.attn(self.norm1(slots), self.norm1(slots), self.norm1(slots),
+                        key_padding_mask=key_padding_mask)   # absent slots masked out
+        slots = slots + a
+        return slots + self.mlp(self.norm2(slots)), None
+# action injection (efference copy): attach to the effector slot only (or belief-route it)
+h = h + route[...,None]*a[:,None,:]          # soft belief routing (the only perm-symmetry-breaking term)
+h = (slots[:,-1]-slots[:,-2]) + self.out_proj(h)   # CV baseline + zero-init residual
+\end{lstlisting}
+
+\Prior Interaction Networks and learned relational physics \cite{battaglia2016}; self-attention
+\cite{vaswani2017}; joint-embedding predictive architectures (JEPA) \cite{lecun2022}; efference copy
+\cite{vonholst1950,sperry1950}.
+
+% ----------------------------------------------------------------------
+\section{Frozen-core conditioning and the gated coupling}
+\label{sec:couple}
+\Why Some interactions involve an entity that is not itself a slot --- a brick field, say --- and we want to
+add them \emph{without retraining the frozen core}.
+
+\Bio Contextual gain modulation: a field of context multiplicatively/additively modulates a unit's response
+without re-wiring it.
+
+\Math The field is read locally at the slot's position, $r_k=\mathrm{read}(\rho,\vp_k)$, and its effect is
+the counterfactual (gated) difference between predicting with and without it,
+\begin{equation}
+\Delta_{\text{couple}} = f(\vz, r) - f(\vz, \varnothing).
+\end{equation}
+The module is masked and zero-initialised, so the frozen core is preserved outside its region and disjoint
+modules compose by addition. (Note: the predictive residual $\varepsilon$ of \S\ref{sec:pcloop} is itself a
+prediction-error field and may subsume the hand-built $\rho$.)
+
+\smallskip\noindent\textbf{A moving field (Space Invaders).} The same coupling generalizes from a
+\emph{static} field (Breakout bricks) to a \emph{moving} one with no new machinery. The Space-Invaders alien
+formation factorizes exactly (to floating-point zero) into a static deletion-only occupancy $O$ ($4\times6$
+cells, identical to brick dynamics --- reuse the deletion coupling verbatim) $\oplus$ a $3$-scalar global
+rigid pose $(f_x, f_y, \text{dir})$ that the predictor advances (measured speed-up
+$|\Delta f_x|=0.9+1.8\cdot\text{depletion}$, $6$px step-down per reversal). So $\rho$ generalizes \emph{by
+motion} --- the cheapest dynamic extension, not a per-cell field. The slot-JEPA then beats constant velocity
+exactly on the dynamic-field event --- the formation collective step-down ($4.2$ vs.\ $6.5$px, $0.65\times$)
+--- where a static-field model could not.
+
+\Codeh \file{phase1/jepa/gen3\_gated\_coupling.py} (static coupling); \file{phase4/field\_precheck.py},
+\file{phase4/si\_world.py} (the moving-field factorization + SI world model).
+
+\Prior Feature-wise (FiLM) conditioning \cite{perez2018}; entity-subtracted residual fields.
+
+% ----------------------------------------------------------------------
+\section{Readout and model-predictive control}
+\label{sec:readout}
+\Why Decode entity states from the latent, and roll the model forward to plan.
+
+\Math Continuous attributes decode by a linear probe from the slot; events are read by rollout, not single-
+frame decode. Control is model-predictive: roll candidate action sequences through the predictor and select
+by a task objective, $\hat\vz_{t+1}\!\to\!\vz_t$ autoregressively.
+
+\Res \textbf{BFO scorecard --- Space Invaders} (foveal-role slots, \file{si\_bfo.py}). Following the
+Basic-Formal-Ontology split, \emph{continuants} (persisting entities and their positions) are validated by a
+linear \emph{decode} from the bound slot latent, and \emph{occurrents} (events) by \emph{forecast}, never
+single-frame decode. Every continuant is \texttt{ENCODED} (decode error in the $84$-px field; $R^2$ of the varying
+axis):
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+continuant & decode error & $R^2$ & $n$ \\
+\midrule
+ship   & $1.4$px & $0.99$ & $11{,}187$ \\
+alien  & $1.4$px & $1.00$ & $44{,}748$ \\
+bomb   & $4.2$px & $0.89$ & $2{,}534$ \\
+bullet & $4.9$px & $0.91$ & $7{,}977$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The \emph{role} of effector is identified by agency: action$\to$ship-displacement $R^2\,0.99$ (the controllable
+body). The \emph{occurrents} (score/life events) read at chance from any single frame and are instead forecast by
+the planner's emergent value channels (\texttt{alien\_destroyed} AUC $0.92$, \texttt{player\_hit} AUC $0.79$; see the
+planner reference). So the same latent that the front-end binds carries decodable continuant positions and, under
+rollout, anticipates the events --- the world model is validated end to end on this game.
+
+\Prior Model-predictive control; learned simulators for planning \cite{sanchez2020}; the BFO continuant/occurrent
+distinction as a world-model probe.
+
+% ======================================================================
+\section*{How the two parts connect}
+\addcontentsline{toc}{section}{How the two parts connect}
+The front-end emits a structured, variable-count slot set $(\vp,\vo,\pi,e)$; the binder turns each into a
+latent $\vz$ that the predictor evolves. The single cross-cutting rule is the corrigibility law of
+\S\ref{sec:pcloop}: the world model's prediction may flow back to \emph{refine the read} (the predictive
+residual feeds the binder, cancelling the static scene and sharpening movers) but must \emph{not} flow back
+into \emph{identity} (association stays feed-forward), because identity among identical entities is a
+symmetry direction of the objective that feedback can only entrench. Perception of properties is loop-
+corrigible; identity assignment is not.
+
+\smallskip\noindent\textbf{Onward to the planner.} Parts~I--II here cover perception and the world model; the
+\emph{planner} (Part~III --- value, the counterfactual objective, the learned multi-channel value, and the
+optimistic policy) has its own companion reference, \file{paper/planner\_reference.tex}. One cross-document note
+for consistency: when the perception-only Space Invaders controller first failed, the cause was
+\emph{value-credit assignment}, not the perceived state --- Space Invaders dodging is position-solvable, so the
+representation the front-end here delivers was sufficient; the planner reference documents the fix. The velocity
+mentions above stay scoped to representation, never to control necessity.
+
+% ======================================================================
+\begin{thebibliography}{99}
+\small
+\bibitem{livingstone1988} Livingstone, M. \& Hubel, D. Segregation of form, color, movement, and depth:
+anatomy, physiology, and perception. \emph{Science} 240:740--749, 1988.
+\bibitem{hering} Hering, E. \emph{Outlines of a Theory of the Light Sense}. (opponent-process colour), 1920.
+\bibitem{buchsbaum1983} Buchsbaum, G. \& Gottschalk, A. Trichromacy, opponent colours coding and optimum
+colour information transmission in the retina. \emph{Proc. R. Soc. B} 220:89--113, 1983.
+\bibitem{finn2016} Finn, C. et al. Deep spatial autoencoders for visuomotor learning. \emph{ICRA} 2016.
+(differentiable spatial-softmax keypoints.)
+\bibitem{jakab2018} Jakab, T. et al. Unsupervised learning of object landmarks through conditional image
+generation. \emph{NeurIPS} 2018.
+\bibitem{kulkarni2019} Kulkarni, T. et al. Unsupervised learning of object keypoints for perception and
+control (Transporter). \emph{NeurIPS} 2019.
+\bibitem{zhou2019} Zhou, X. et al. Objects as Points (CenterNet). \emph{arXiv}:1904.07850, 2019.
+\bibitem{egly1994} Egly, R., Driver, J. \& Rafal, R. Shifting visual attention between objects and locations.
+\emph{J. Exp. Psychol. Gen.} 123:161--177, 1994.
+\bibitem{walther2006} Walther, D. \& Koch, C. Modeling attention to salient proto-objects.
+\emph{Neural Networks} 19:1395--1407, 2006.
+\bibitem{hu1962} Hu, M.-K. Visual pattern recognition by moment invariants. \emph{IRE Trans. Inf. Theory}
+8:179--187, 1962.
+\bibitem{pylyshyn1989} Pylyshyn, Z. The role of location indexes in spatial perception: a sketch of the FINST
+spatial-index model. \emph{Cognition} 32:65--97, 1989.
+\bibitem{kahneman1992} Kahneman, D., Treisman, A. \& Gibbs, B. The reviewing of object files.
+\emph{Cognitive Psychology} 24:175--219, 1992.
+\bibitem{kuhn1955} Kuhn, H. The Hungarian method for the assignment problem.
+\emph{Naval Res. Logist. Q.} 2:83--97, 1955.
+\bibitem{sinkhorn1964} Sinkhorn, R. A relationship between arbitrary positive matrices and doubly stochastic
+matrices. \emph{Ann. Math. Statist.} 35:876--879, 1964.
+\bibitem{cuturi2013} Cuturi, M. Sinkhorn distances: lightspeed computation of optimal transport.
+\emph{NeurIPS} 2013.
+\bibitem{wang2019} Wang, X., Jabri, A. \& Efros, A. Learning correspondence from the cycle-consistency of
+time. \emph{CVPR} 2019.
+\bibitem{kipf2022} Kipf, T. et al. Conditional object-centric learning from video (SAVi). \emph{ICLR} 2022.
+\bibitem{bewley2016} Bewley, A. et al. Simple online and realtime tracking (SORT). \emph{ICIP} 2016.
+\bibitem{rao1999} Rao, R. \& Ballard, D. Predictive coding in the visual cortex. \emph{Nature Neuroscience}
+2:79--87, 1999.
+\bibitem{friston2010} Friston, K. The free-energy principle: a unified brain theory?
+\emph{Nature Reviews Neuroscience} 11:127--138, 2010.
+\bibitem{locatello2020} Locatello, F. et al. Object-centric learning with slot attention. \emph{NeurIPS} 2020.
+\bibitem{jaderberg2015} Jaderberg, M. et al. Spatial transformer networks. \emph{NeurIPS} 2015.
+\bibitem{mnih2015} Mnih, V. et al. Human-level control through deep reinforcement learning.
+\emph{Nature} 518:529--533, 2015.
+\bibitem{vonholst1950} von Holst, E. \& Mittelstaedt, H. Das Reafferenzprinzip. \emph{Naturwissenschaften}
+37:464--476, 1950. (efference copy.)
+\bibitem{sperry1950} Sperry, R. Neural basis of the spontaneous optokinetic response produced by visual
+inversion. \emph{J. Comp. Physiol. Psychol.} 43:482--489, 1950. (corollary discharge.)
+\bibitem{battaglia2016} Battaglia, P. et al. Interaction networks for learning about objects, relations and
+physics. \emph{NeurIPS} 2016.
+\bibitem{vaswani2017} Vaswani, A. et al. Attention is all you need. \emph{NeurIPS} 2017.
+\bibitem{lecun2022} LeCun, Y. A path towards autonomous machine intelligence (JEPA). 2022.
+\bibitem{perez2018} Perez, E. et al. FiLM: visual reasoning with a general conditioning layer. \emph{AAAI} 2018.
+\bibitem{sanchez2020} Sanchez-Gonzalez, A. et al. Learning to simulate complex physics with graph networks.
+\emph{ICML} 2020.
+\bibitem{ensemble} Whitney, D. \& Leib, A. Ensemble perception. \emph{Annual Review of Psychology}
+69:105--129, 2018; Cohen, Dennett \& Kanwisher. What is the bandwidth of perceptual experience?
+\emph{Trends Cogn. Sci.} 2016. (peripheral gist / ensemble statistics.)
+\bibitem{itti} Itti, L. \& Koch, C. Computational modelling of visual attention. \emph{Nature Reviews
+Neuroscience} 2:194--203, 2001. (saliency, foveation, goal-directed attention.)
+\end{thebibliography}
+
+\end{document}

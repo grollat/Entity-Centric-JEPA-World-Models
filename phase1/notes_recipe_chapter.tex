@@ -1,0 +1,125 @@
+% ============================================================================
+% v3 notes — chapter: the averaged-interaction failure mode and its recipe.
+% Self-contained / compilable; lift the body into the master notes via \input.
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\title{Learning Averaged-Out Fine Interactions in an Entity-Centric World Model:\\
+a Recipe, and Two Instances}
+\author{Hypertrail World Model --- v3 notes}
+\date{2026-06-11}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We isolate a recurring failure mode of the entity-centric JEPA world model: \emph{fine,
+offset-dependent interactions are averaged out} unless the interaction's causal variable is made
+necessary by the data and the prediction is explicitly conditioned on it. We give a five-step recipe
+that fixes it on a frozen dynamics core, and demonstrate it on two structurally different
+interactions in a custom Breakout: an \emph{unseeded entity class} (bricks; occupancy-dependent
+collision) and a \emph{fine control surface} (paddle ``english''; contact-offset $\to$ outgoing
+angle). The same method fixes both, with no change to the core and no new entity slots; it transfers
+\emph{more easily} the second time. We read this as a within-game generalization result: the recipe,
+not the specific interaction, is the transferable object.
+\end{abstract}
+
+\section{The failure mode}
+The model binds dynamic entities (ball, paddle) and a relational predictor learns their dynamics;
+straight motion and wall bounces are captured well. But three times we found the same shape: an
+interaction whose outcome depends on a \emph{fine, continuous offset} is collapsed to its
+\emph{average} over that offset, so the predictor is blind to the variable that actually controls it.
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Velocity precision} --- predicted-slot velocity rots under autoregression (the
+  increment is supervised for position, never velocity).
+  \item \textbf{Brick collision} --- a frozen-core additive residual learns an
+  \emph{occupancy-averaged} bounce; present vs.\ absent brick is not separated (it even learned the
+  wrong sign at the natural $2.8\%$ collision rate).
+  \item \textbf{Paddle english} --- the contact offset $(\mathrm{ball}_x-\mathrm{paddle}_x)$
+  determines the outgoing angle, but the model predicts $\sim$straight-up regardless of offset
+  (held-set corr $-0.24$), because expert play keeps the ball centered ($1\%$ edge hits).
+\end{enumerate}
+The common cause is a \emph{confound of coverage}: in the available data the controlling offset is
+correlated with, or dominated by, something else (geometry, board-fullness, a centering policy), so
+the loss is minimized without reading the offset. The model is not missing capacity; it is missing
+the \emph{pressure} to use the variable.
+
+\section{The recipe}
+On a \textbf{frozen} dynamics core, add a masked, offset-conditioned correction at the interaction,
+and make the offset necessary:
+\begin{enumerate}[label=\textbf{(\arabic*)},itemsep=3pt]
+  \item \textbf{Localize the averaged interaction.} A cheap, model-light triad: an \emph{oracle}
+  check (does true-offset $\to$ true-outcome form a clean mapping the data can support? --- confirms
+  it is learnable, not a discontinuity), a \emph{coverage/confound} check (is the offset actually
+  sampled and decorrelated, or starved/confounded?), and a \emph{counterfactual} check (does the
+  current model's prediction ignore the offset?). These three localize the gap before any long run.
+  \item \textbf{Supply coverage.} Generate observations that exercise the full offset range
+  \emph{on the natural manifold} --- a behavior the collection policy never produced, not synthetic
+  states. Bricks: legal sparse boards played naturally (deep collisions in every row). English: a
+  policy that strikes the ball across the full paddle width.
+  \item \textbf{Condition the bounce.} Read the local interaction variable at the entity (occupancy
+  field for bricks; contact offset for the paddle) and inject it into the entity-slot input to the
+  predictor, \emph{masked to the interaction's region}. The existing relational attention routes it;
+  no new entity slots, no new attention.
+  \item \textbf{Make it necessary.} Decorrelate the controlling variable from its confound so the
+  loss cannot be minimized without reading it --- certified directly (geometry$+$neighbor-density
+  $\to$ present AUC $0.496$ for bricks; full-width offset coverage for english). With the confound
+  removed, the standard next-state loss \emph{is} the gating signal; a separate hand-coded gating
+  loss is unnecessary and, when aggressive, harmful (it encodes the answer and fights the data).
+  \item \textbf{Predictor frozen.} Train only the masked injection module; the core's wall/paddle/
+  ball dynamics are preserved by construction (no-regression outside the masked region). The
+  capability is \emph{added} as a composable module, not retrained into the core.
+\end{enumerate}
+
+\section{Two instances}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{Bricks (unseeded entity)} & \textbf{English (control surface)} \\
+\midrule
+Interaction        & occupancy $\to$ bounce            & contact offset $\to$ outgoing angle \\
+Representation     & queried occupancy \emph{field}    & already in the seeded paddle slot \\
+Causal variable    & local cell occupancy              & $\mathrm{ball}_x-\mathrm{paddle}_x$ at contact \\
+Confound (coverage)& dense board shields lower rows;   & tracking policy centers the ball \\
+                   & geometry$\Leftrightarrow$occupancy& ($1\%$ edge hits) \\
+Coverage fix       & legal sparse boards, natural play & full-width-strike policy \\
+Oracle (learnable?)& occupancy $\to$ reversal AUC $1.0$& offset $\to v_x$ corr $0.999$ \\
+Decorrelation cert.& AUC $0.496$ (target-cell only cue)& full-width offset, edge-populated \\
+Result             & $0.26 \to 0.79$ one-step; rollout & corr $-0.24 \to +0.97$ (holds \\
+                   & traj.\ $11.9$px $<18.5$px catch tol& at the edge quartile) \\
+\bottomrule
+\end{tabular}
+\caption{The recipe applied to two structurally different interactions. English was easier
+($0.97$ vs $0.79$): the offset was already encoded in the paddle slot and needed only coverage and
+conditioning, whereas bricks additionally required learning an unseeded entity's field.}
+\end{table}
+
+\noindent The brick capability is validated at the \emph{rollout} level (the decisive gate): the
+field-conditioned, mutable model tracks the true post-bounce trajectory to within the catch
+tolerance, and present-vs-absent rollouts diverge causally. The one-step reversal rate ($0.79$) is a
+\emph{slot-precision} ceiling (the oracle reaches $1.0$), not a loss or architecture failure;
+$81\%$ of single bounces land within catch tolerance, which compounds over multi-bounce shots and
+sets the precision frontier for aiming.
+
+\section{Why this is a (within-game) generalization result}
+The transferable object is the \emph{recipe}, not either interaction. It fixed (i) an unseeded,
+many-and-spatial entity class represented as a field, and (ii) a fine control surface already latent
+in a seeded slot --- two different representational situations, one method, and easier the second
+time. No architectural change was required for either: each capability is a masked, frozen-core
+conditioning module, and (because the masks are disjoint) the modules \emph{compose}, assembling an
+aiming-capable model by addition rather than retraining. This is the first concrete evidence that the
+method generalizes \emph{across interaction types}, and it motivates the scaffold-removal program
+(unsupervised binding, discovered field structure, learned entity$\leftrightarrow$field interaction,
+physics-from-data) as the path from within-game to cross-domain generality.
+
+\section{Methodological through-line}
+Measure per-entity against a baseline, never pooled; read every negative result as a
+\emph{localization}; gate long runs behind cheap controlled prechecks (oracle / coverage-confound /
+counterfactual); and judge distributions, not means --- the failures here were repeatedly hidden by
+an aggregate that an oracle-vs-model or a per-case split exposed.
+
+\end{document}

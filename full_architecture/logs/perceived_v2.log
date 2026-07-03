@@ -1,0 +1,34 @@
+
+===== pong (PERCEIVED, no oracle) =====
+  reward nonzero 0.013; horizon Hp=8 Ht=4  (76s data)
+  SCOREBOARD  PERCEIVED WIN 0/24 (0%)  vs random 0%  (723s)
+
+===== breakout (PERCEIVED, no oracle) =====
+  reward nonzero 0.018; horizon Hp=18 Ht=6  (75s data)
+  SCOREBOARD  PERCEIVED WIN 0/24 (0%)  vs random 0%  (434s)
+
+===== combat (PERCEIVED, no oracle) =====
+  reward nonzero 0.001; horizon Hp=17 Ht=5  (46s data)
+  SCOREBOARD  PERCEIVED WIN 2/24 (8%)  vs random 25%  (449s)
+
+===== space_invaders (PERCEIVED, no oracle) =====
+  reward nonzero 0.019; horizon Hp=13 Ht=4  (151s data)
+  SCOREBOARD  PERCEIVED WIN 24/24 (100%)  vs random 100%  (535s)
+
+# FA.2.5 NON-REGRESSION — PERCEIVED controller, NO ORACLE (end-to-end)
+
+State = proposer detections → agency effector → mover salience → velocity (NO g.info on the deployed path;
+g.info only in the eval-only win() scorer). Same value+AWR code as the oracle non-reg. Play capped at
+1500 steps (perception is per-frame). Honest gap vs the oracle-state controller is expected.
+
+| game | PERCEIVED WIN% (n) | random | oracle-state baseline |
+|---|---|---|---|
+| pong | **0%** (0/24) | 0% | 100% |
+| breakout | **0%** (0/24) | 0% | 100% |
+| combat | **8%** (2/24) | 25% | 58% |
+| space_invaders | **100%** (24/24) | 100% | 75% |
+
+PASS = every game beats its random floor with the PERCEIVED controller (no oracle). The gap to the
+oracle baseline is the honest cost of perception.
+
+saved NONREG_PERCEIVED.md
