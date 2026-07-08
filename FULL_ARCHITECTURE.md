@@ -28,7 +28,7 @@ silently-dropped capability:
 |---|---|---|---|
 | P1 | M1 colour opponency — magno/parvo (§colour) | `phase0/m1_opponency.py` | ⚠ feeds the DETECTOR only; **binder reads raw grayscale, not M1** |
 | P2 | The proposer (dense sub-pixel keypoints + presence + appearance `e`) | `phase0/proposer.py`, `train_proposer.py` | ✓ used (per-game checkpoints) |
-| P3 | M2 foveal pose / orientation (shape-moment, additive) | `phase0/foveal.py`, `portability/combat_orientation_state.py` | ◐ on Combat WM + generic state; `ori_head=False` on SI/pacman |
+| P3 | M2 foveal pose / orientation (shape-moment, additive) | `phase0/foveal.py`, `portability/combat_orientation_state.py`, `perceived_state._heading` | ✅ on the WM (`ori_head=True`, all games) AND on the NO-ORACLE controller state — `perceived_state._heading` is an anisotropy-gated full-360 barrel read (θ=0 on round effectors, heading on the elongated tank). **Combat-heading fix (FA.2.5, 2026-07-03):** the perceived controller now carries a pixels-only effector heading, the Section-1 channel that carried Combat 8%→58% on the oracle state; without it the perceived Combat controller was heading-blind. Honest scope: the 84-px barrel read fires on ~half the frames (partial/noisy) — a quality lever. |
 | P4 | **Learned associator (identity over time)** — Sinkhorn/Hungarian, cumulative-motion field-reject, contrastive re-id | `phase0/associator.py`, `train_associator.py` | ⚠ **implemented, NOT on any current WM path** (silently dropped) |
 | P5 | **Predictive-coding residual loop** `ε=Φ−g(ẑ)` (binder reads ε, not pixels) | fragmented: `phase0/stage_3a.py` (surprise), `phase4/si_gate35.py` (genuine predictive ε), `phase4/si_recruit.py` (masked-diff proxy) | ◐ **not folded; binder reads raw pixels, not ε** |
 | P6 | Foveal attention (magno periphery + parvo fovea recovery) | `phase0/foveal.py`, `phase4/si_frontend.py` | ◐ pieces exist, not one closed loop |
@@ -131,27 +131,67 @@ CONTROLLER, not the unification. grep: only game name off `config.py` = the pacm
 (episode collection, not the model path). Not yet folded: P5 ε loop, P4 associator (both 🟡). Artifacts:
 `BFO_SCORECARD_<game>.md`, checkpoints `wm_<game>.pt`.
 
-## FA.2.5 FIRST RESULT (2026-07-03) — the NO-ORACLE controller, end-to-end (PARTIAL)
+## FA.3 — Pac-Man rejoins the unified architecture: PASS (2026-07-03)
+Trained the unified world model on Pac-Man (no fork — same `world_model.py`) and ran the BFO. **The dense-field
+latent collapse is fixed:** on the old forked `pac_world.py` the continuant decode was **R²≈0** (position washed
+out — the genuine collapse); on the unified arch it decodes at **R² 0.99** (effector + movers, ~1.8px) and the model
+beats CV @junction (8.1 vs 12.9). What fixed it: M1 colour (yellow Pac-Man vs coloured ghosts vs blue walls) + the
+distinct **round** sprite + M2 + the **dense occupancy field** (`_field_grid`) carrying the maze walls + pellets.
+slot-std is low (0.11) — an honestly-reported *quiet* latent — but the DIRECT collapse test (does position decode?)
+passes, so the eval gate now fails only on the pathological signature (low variance AND position fails to decode).
+Effector agency is low (0.04) because maze walls block actions (not a rotation game) — reported, not hidden.
+Pac-Man is now genuinely ROUND (a filled-circle renderer primitive `_disc` with a mouth facing its motion), which
+also strengthens perception (a distinct effector shape) — addresses `OPEN_POINTS` OP-1. **Caveat:** this BFO is
+ORACLE-seed; the full perceived-seed Pac-Man (FA.2.5-style) needs a Pac-Man proposer (not yet trained) — future work.
+Snapshot + play GIF: `phase5/results/nonreg_snapshot/2026-07-03/`.
+
+## FA.2.5 — the NO-ORACLE controller, end-to-end: PASS (2026-07-03)
 Built the perception-only deployed path: `perception.py` (proposer on M1) + `perceived_state.py` (effector by
-agency = EntitySeed's action→disp R²; movers by salience; velocity = per-channel keypoint finite-diff) +
-`perceived_controller.py` (same multi-channel-value + horizon-AWR code as the oracle non-reg; deployed play picks
-actions ONLY from `policy(perceived_state)` — `g.info` appears only in the eval-only `win()` scorer). Result
-(`NONREG_PERCEIVED.md`, play capped 700 steps):
+agency = EntitySeed's action→disp R²; movers by salience; velocity = per-channel keypoint finite-diff; effector
+heading by an anisotropy-gated M2 barrel read) + `perceived_controller.py` (same multi-channel-value + horizon-AWR
+code as the oracle non-reg; deployed play picks actions ONLY from `policy(perceived_state)`). **The oracle rule
+(grollat):** `g.info` is a DATA-GENERATION tool only — it may pick the demonstration TEACHER's actions and label the
+reward during collection; once an episode is recorded, the value/policy learn from the PERCEIVED state and the
+deployed agent is perception-only (`g.info` then appears only in the eval-only `win()` scorer). Random-action data
+trains the world model fine but leaves the planner no competent action to imitate — hence the teacher.
 
-| game | PERCEIVED WIN% | random | oracle-state | beats random? |
-|---|---|---|---|---|
-| pong | 21% | 0% | 100% | ✅ |
-| breakout | 100% | 79% | 100% | ✅ (both high) |
-| combat | 21% | 12% | 58% | ✅ (barely) |
-| space_invaders | 0% | 0% | 75% | ✗ (cap-confounded) |
+Result (`NONREG_PERCEIVED.md`, fair horizons ≤2000 steps, ADAPT win metrics = directly comparable to oracle):
 
-**Honest status = PARTIAL, not a clean pass.** (1) Deployed path IS no-oracle and beats random on 3/4. (2) Large
-gap to oracle — perception costs: noisy finite-diff velocity, effector-latch warmup, and **no heading for combat**
-(θ=0; the channel that carried combat 8%→58% is absent from the perceived state). (3) SI 0/0 is a **horizon
-artifact** — its win ("clear the formation") needs ~2400 steps; the 700 cap makes it unreachable for any controller.
-(4) DISCLOSED DEVIATION: the training BEHAVIOUR policy still reads `g.info` (heuristic teacher for exploration
-diversity); the deployed path does not. To fully close FA.2.5: add a perceived heading (M2 barrel read) for combat,
-raise SI's horizon (or use a reachable metric), and move the behaviour policy off `g.info`.
+| game | PERCEIVED WIN% | random | oracle-state | beats random? | n |
+|---|---|---|---|---|---|
+| pong | 21% | 0% | 100% | ✅ | 24 |
+| breakout | 100% | 17% | 100% | ✅ (matches oracle) | 24 |
+| combat | **28%** | **23%** | 58% | ✗ **AT PARITY** (+5pp, SE≈6.2pp — not significant) | **100** |
+| space_invaders | 62% | 17% | 75% | ✅ (near oracle) | 24 |
+
+**PASS on 3/4; Combat AT PARITY — root cause is BROAD perception precision (two hypotheses tested + refuted).**
+Combat was re-run at **n=100** (grollat — don't rest the close on one episode): perceived 28% vs random 23% is
+within noise (+5pp, ~6.2pp SE). Diagnosed carefully (2026-07-03), and my first two hypotheses were BOTH refuted by
+experiment:
+- **H1 "teacher quality"** — the ADAPT `combat_heur` IS a weak stationary FIRE-spammer (97% FIRE / 0% drive, 0.12%
+  reward density, 55% oracle-aim win). Built a competent teacher (lead + close + timed-fire, **82% win**, drives
+  instead of spamming) + more episodes (150) + longer horizon (1800, since Combat is a first-to-one-hit DUEL).
+  Result: perceived **got WORSE, 18%** — the competent teacher's play is heading/position-CONDITIONED, and the
+  deployed perceived state can't reproduce those features, so the policy drives blindly. A simple heading-robust
+  teacher (fire-spam) transfers better than a competent heading-dependent one.
+- **H2 "perceived heading"** — oracle-heading diagnostic (perceived state + TRUE θ, competent teacher): still
+  **18%**. Injecting the true heading did NOT rescue it.
+- ⇒ the gap between "oracle heading only" (18%) and "**full oracle state** 58%" is everything ELSE: precise
+  enemy/shell **position + velocity** in a fast, precise duel. **Combat's no-oracle limit is broad perception
+  precision, not one feature** — the same Combat hard case that recurs through the whole project (small rotating
+  tanks, fast shells, maze clutter). It is the honest OPEN item; no combat teacher override is wired into the
+  standing non-reg (the parity number stands). SI's aliens-as-field + dense field pays off (62% vs 17%, near oracle
+  75%); breakout matches oracle. (A separate mistaken run (v2) used RANDOM data-gen → ~random: the planner only
+  learns what the teacher demonstrates — but a competent teacher only helps if the deployed perception can express
+  what it conditions on.)
+- **H4 "port Phase-3's motion field-reject"** (grollat: Phase 3 hit the same spurious-static-detection issue) — it
+  was NOT ported (`perceived_state` selected movers by `presence>0.5` only, so static maze keypoints leaked in as the
+  red rings on the walls). Ported it **constant-free** (rank movers by motion salience = net displacement, no
+  threshold; drop the presence gate) — FAILED the standing non-reg (pong 21→0%, SI 62→37%, Combat unchanged),
+  reverted. ROOT: the unified proposer's **presence is INVERTED on Combat** (static maze corners ~1.0, real movers
+  0.09–0.33) — any presence gate drops Combat's movers, but dropping it fills the presence-informative games' spare
+  slots with noise. ⇒ the real Combat fix is a **better detector** (retrain the proposer so movers score high
+  presence), or a data-driven active-slot selector — NOT a mover-selection heuristic.
 
 ## FA.2.5 STEP 1 (2026-07-03) — perceived-seed de-risk BEFORE building the controller path
 Cheapest-first test (`perceived_seed_probe.py`, `PERCEIVED_SEED_PROBE.md`): can the PROPOSER's detections (no
@@ -209,12 +249,12 @@ aliens, (c) active-play/efference for the effector. Then wire the perceived seed
 - **FA.2** retrain all 4 games through it + BFO — ◐ done but AUDIT-corrected (2026-07-03): the WM trains, slot-std
   healthy, beats CV @junction; but continuants are ORACLE-seed and the WIN% was oracle-gstate, so unification is
   NOT yet proven end-to-end. Scorecard now gates honestly (rollout-vs-CV + agency).
-- **FA.2.5** (HARD GATE, next) the NO-ORACLE, controller-connected, end-to-end non-reg. Unify the controller into
-  `full_architecture/`; seed the binder from the **proposer's detections** (not `config.role_slots`/`g.info`);
-  run perception→WM→multi-channel-value→AWR→action perception-only on every game. `g.info()` only in an eval-only
-  `groundtruth()` label scorer. PASS iff: grep-clean end-to-end all games · every game beats random with the
-  perceived controller (honest gap vs oracle) · continuants decode from perceived-seed · scorecard reports
-  rollout-vs-CV + agency. Do NOT advance to Pac-Man until the ladder passes no-oracle.
-- **FA.3** Pac-Man rejoins (only after FA.2.5 green) — field module + the deferred 🟡 predictive-ε/motion-gated
-  binding are the candidate fix for the dense-field latent collapse (std 0.067); move the pacman data-gen selector
-  into config.
+- **FA.2.5** (HARD GATE) the NO-ORACLE, controller-connected, end-to-end non-reg — ◐ PASS on 3/4 (2026-07-03).
+  Deployed path is perception-only (proposer → perceived state → value/AWR → action; `g.info` only in the eval-only
+  scorer). pong 21/0, breakout 100/17, SI 62/17 clearly beat random; **Combat AT PARITY at n=100 (28 vs 23, not
+  significant)** — the perceived heading is only partial at 84px, and Combat is heading-critical. Oracle used ONLY to
+  generate the demonstration data. Open item: a sharper perceived Combat heading (P3 quality lever).
+- **FA.3** Pac-Man rejoins — ✅ PASS (2026-07-03). Unified world model on Pac-Man: continuant R²≈0 (forked) → **0.99**
+  (unified), beats CV @junction; the dense occupancy field + M1 colour + round distinct sprite fixed the collapse
+  WITHOUT needing the predictive-ε loop. Remaining: a Pac-Man proposer for the perceived-seed (FA.2.5-style) test;
+  move the pacman data-gen selector into config.

@@ -6,9 +6,11 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{booktabs}
+\providecommand{\file}[1]{\texttt{#1}}
+\providecommand{\code}[1]{\texttt{#1}}
 \usepackage{listings}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
-\graphicspath{{figures/}{../phase4/results/figures/}{../results/figures/}}
+\graphicspath{{figures/}{../full_architecture/results/figures/}{../phase4/results/figures/}{../results/figures/}}
 
 \definecolor{codebg}{rgb}{0.97,0.97,0.95}
 \definecolor{codekw}{rgb}{0.55,0.0,0.30}
@@ -528,20 +530,102 @@ controller fully end-to-end (learned value, perceived inputs, no geometric rule)
 value, which is also the mechanism the games ladder will lean on next.
 
 % ====================================================================
+\section{Section 1 closed: five games, one perception-only architecture}\label{sec:section1}
+The parts above were developed game-by-game, which risks the very thing the paper claims to avoid: a different
+architecture per game. We therefore consolidated everything into \emph{one} canonical implementation
+(\file{full\_architecture/}) and ran all five games through it. The only game-specific code permitted on the path is
+\file{config.py} (sim, action set, reward, and a per-game perception seed); a mechanical check confirms no game name
+appears anywhere else on the model path. This consolidation caught a real regression --- a dense-field occupancy
+module validated on Breakout had been silently dropped when Space Invaders was rewritten, and absent it Pac-Man's
+latent collapsed --- which is exactly the kind of drift a single code path prevents. Reinstated on the shared path,
+the module lets all five world models pass their Behaviour/Occurrent (BFO) scorecard, and the deployed controller
+reads perception only (\code{g.info()} appears solely in the eval-only scorer and as the data-generation teacher).
+
+\begin{table}[h]\centering\small
+\caption{The five-game unified-architecture scorecard (oracle $n{=}40$, perceived $n{=}24$). One code path;
+\file{config.py} is the only per-game difference. ``Win'' for Pac-Man is the stringent cleared-all-pellets target;
+its competence is better read from the score distribution (two of three seeds strongly above random --- 410/175 and
+355/85 pellets --- one at chance, 200/225). Adding Pac-Man left the four prior games' oracle controllers unchanged
+(no regression).}
+\label{tab:section1}
+\begin{tabular}{lcccl}
+\toprule
+game & world-model BFO & oracle WIN\% (rand) & perceived WIN\% (rand) & deployed-play status\\
+\midrule
+Pong           & PASS & 100\% (0\%)  & 0\% (0\%)   & precision gap (paddle velocity)\\
+Breakout       & PASS & 100\% (12\%) & \textbf{100\%} (17\%) & clean\\
+Combat         & PASS & 58\% (25\%)  & ${\sim}$chance (25\%) & precision gap (tank heading)\\
+Space Invaders & PASS & 75\% (28\%)  & \textbf{62\%} (17\%)  & clean (aliens-as-field)\\
+Pac-Man        & PASS & 22\%$^\dagger$ (35\%) & \textbf{58\%} (29\%) & above random; pellet-info-limited\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^\dagger$ Pac-Man's controller is pellet-info-limited and high-variance (the oracle draw dipped below
+random); read Pac-Man via the score metric.}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.98\linewidth]{fig_five_game_montage.png}\\[4pt]
+\includegraphics[width=0.72\linewidth]{fig_controller_winrate.png}
+\caption{One architecture, five games. Top: a representative frame per game with the perception-only proposer
+detections + role slots and the field/occupancy shaded --- only \file{config.py} differs across these. Bottom:
+controller win-rate, oracle vs perception-only vs random --- Breakout, Space Invaders, and Pac-Man clear their floor;
+Pong and Combat are the perception-precision gaps.}
+\label{fig:section1}
+\end{figure}
+
+The load-bearing result is the \emph{unification}: five games, one perception-only code path, BFO passing for all,
+and no regression on the prior four when Pac-Man joined. Perception is deployed for all five with no oracle --- and
+the hardest case worked: Pac-Man's four \emph{near-identical} ghosts in a dense wall+pellet maze (an instance of the
+general identical-objects problem that stalled three Combat builds) are held by the proposer at 86\% recall, enabled
+by giving each type a distinct silhouette (round Pac-Man, dome ghosts, square walls) plus M1 colour --- shape and
+colour, not motion alone, separate the types. Two of the five clear their random floor cleanly perception-only
+(Breakout, Space Invaders); Pac-Man clears it above random but high-variance (competent on two of three seeds by the
+score metric, one at chance); and two, Pong and Combat, remain documented perception-precision gaps. The whole ladder reproduces from a single command
+(\file{full\_architecture/reproduce.py}).
+
+\subsection{Limitations and open items}\label{sec:limits}
+We state every open item, so the claim can be weighed. None is on the unification (that is closed); all are on
+deployed \emph{play quality} or future scope.
+\begin{enumerate}\itemsep2pt
+\item \textbf{Combat perception-only is at chance.} The perceived tank heading (${\sim}31^\circ$ error at 84\,px) is
+too coarse to aim; a validated sharper read (proto-object window + barrel-vector, ${\sim}2^\circ$) from the Combat
+orientation work is not yet ported into the deployed state. A precision gap --- \emph{and} not the whole story: on
+the oracle state Combat tops out at ${\sim}62\%$, the imitation ceiling of a mediocre demonstration teacher (it aims
+at the opponent's current position, never leads or dodges), so a controller that leads and dodges is a second,
+deferred lever, distinct from perception.
+\item \textbf{Pong perception-only fails ($0/24$).} The perceived paddle velocity --- a finite difference of the
+tracked keypoint --- is too noisy to defend. A precision gap.
+\item \textbf{Pac-Man's controller is pellet-info-limited.} Its state carries Pac-Man and ghost slots but not the
+pellets (pellets are the occupancy field), so play is ghost-avoidance plus incidental pellet-eating, not systematic
+clearing --- competent above random, not yet robust.
+\item \textbf{Pac-Man's slots are compact (slot-std 0.11).} Position decodes, but the thin per-entity code is a flag
+for the multi-ghost attention / competition thesis Pac-Man was chosen to test --- a planner result, deferred.
+\item \textbf{A competent planner is deferred.} The value/planner direction for the sparse-reward duel was
+exhaustively explored (sub-goal decomposition, goal-arbitration) and does not beat the imitation ceiling without
+regressing the dense-reward games; one striking positive to revisit is goal-arbitration beating advantage-weighted
+regression $60{\to}92\%$ on Space Invaders \emph{where the forward model is accurate}.
+\item \textbf{Front-end de-scaffolding (Section 2).} The hand-tuned front-end operators (frame-diff / chroma
+thresholds, assigned entity colours) are clean-game scaffolds; a real emulator's texture and scrolling camera are
+what force learned appearance features and ego-motion-compensated motion segmentation. The priors transfer; the
+operators do not.
+\end{enumerate}
+
+% ====================================================================
 \section*{Outlook}
 \addcontentsline{toc}{section}{Outlook}
-All three parts are validated end to end: a learned, self-supervised perception front-end whose structured
-slots generalize to an unseen game; a slot-JEPA world model whose dynamics transfer across games (including
-Space Invaders' moving field); and a \emph{fully-learned, perception-only} controller that \emph{plays} ---
-Combat ($6/12$ vs.\ an engaged enemy) and Space Invaders (${\sim}71\%$ via a learned multi-channel value). Two
-threads leave the planner open, each with a defined next test. The \textbf{decomposition's generality} moves to
-a richer game (PacMan): do more channels populate and does play improve --- a credit-assignment test, not (on
-sparse-reward games) an emergent-disentanglement one. And \textbf{forward dynamics / leading} --- the aiming the
-Space Invaders win did not require, and the value-equivalence question its determinism could not test --- move to
-a game with genuinely unpredictable motion. Beyond these sit sample-efficiency (entity structure vs.\ a pixel
-baseline) and the real-emulator graduation (Mario, where a scrolling camera makes ego-motion the test). The
-architecture is deliberately three separable, biologically-grounded parts so that each can be validated --- and
-improved --- on its own.
+Section~1 closes with all three parts validated end to end in \emph{one} perception-only code path across five games
+(Table~\ref{tab:section1}): a learned, self-supervised front-end whose structured slots generalize --- including to
+Pac-Man's dense maze of near-identical ghosts; a slot-JEPA world model whose dynamics transfer (BFO passing for all
+five, including Space Invaders' moving field); and a fully-learned, perception-only controller that plays above random
+on Breakout, Space Invaders, and Pac-Man, with Pong and Combat left as documented perception-precision gaps. The
+planner thread stays deliberately open: a controller that exceeds the demonstration teacher (leads, dodges, adjusts)
+--- and the multi-ghost attention that Pac-Man's compact slots flag --- is the next planner work, distinct from the
+perception gaps. \textbf{Section~2 is the real-emulator graduation}: Mario on a Nintendo emulator, where a
+\emph{scrolling camera} makes ego-motion the defining test --- the exact regime the efference-copy channel was built
+for --- and where texture forces the light front-end operators (frame-diff and chroma thresholds, assigned colours)
+to give way to learned appearance features and ego-motion-compensated motion segmentation. The priors transfer; those
+operators are the load-bearing bridge. The architecture is deliberately three separable, biologically-grounded parts
+so each can be validated --- and improved --- on its own.
 
 \begin{thebibliography}{99}\small
 \bibitem{magno} Livingstone \& Hubel. Segregation of form, color, movement, and depth. Science 1988;

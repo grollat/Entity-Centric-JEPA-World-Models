@@ -1,0 +1,12 @@
+=== space_invaders ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  wrote gif_space_invaders_win0.gif (seed 92000, 500 frames)
+  wrote gif_space_invaders_win1.gif (seed 92001, 500 frames)
+  wrote gif_space_invaders_loss2.gif (seed 92005, 500 frames)
+  wrote gif_space_invaders_loss3.gif (seed 92007, 500 frames)
+GIFS_DONE

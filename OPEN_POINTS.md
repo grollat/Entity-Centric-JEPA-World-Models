@@ -35,3 +35,10 @@ so identical objects get stable identities from motion+context rather than shape
 deferred "learned variable-count tracker with re-ID."
 
 **Status:** deferred. Not blocking Pac-Man once types have distinct shapes + role-based ghost binding.
+
+**Update (2026-07-03, FA.3).** The distinct-silhouette mitigation is now concrete and validated on the world model:
+Pac-Man is a genuinely ROUND filled circle (`simulator/render.py` `_disc`, mouth facing motion) vs the dome ghosts
+vs the square walls; combined with M1 colour + the dense occupancy field, the unified world model FIXED Pac-Man's
+binding (continuant decode R²≈0 forked → **0.99** unified). So "distinct types by shape+colour + role-based binding"
+suffices for the WORLD MODEL. The re-ID embedding remains deferred; the still-open piece is a Pac-Man PROPOSER for
+the perceived-seed controller (the ghosts are still the 4-identical case for a per-frame detector).

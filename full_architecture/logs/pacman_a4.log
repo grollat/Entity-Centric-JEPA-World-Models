@@ -1,0 +1,6 @@
+
+===== pacman (PERCEIVED, no oracle) =====
+  reward nonzero 0.103; horizon Hp=8 Ht=4  (25s data)
+  SCOREBOARD  PERCEIVED WIN 22/24 (92%)  vs random 83%  (117s)
+PACMAN PERCEIVED (no oracle): 22/24 = 92% vs random 83%
+PACMAN_A4_DONE

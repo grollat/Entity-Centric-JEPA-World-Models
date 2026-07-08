@@ -1,0 +1,1275 @@
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+  pong: flatAWR 60/60 · subAWR 0/60 · ARB 0/60 (eps 0.020)
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  breakout: flatAWR 60/60 · subAWR 60/60 · ARB 0/60 (eps 0.063)
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  combat: flatAWR 31/60 · subAWR 32/60 · ARB 15/60 (eps 0.010)
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: divide by zero encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: overflow encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:237: RuntimeWarning: invalid value encountered in matmul
+  current_pot = closest_dist_sq @ sample_weight
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  space_invaders: flatAWR 36/60 · subAWR 35/60 · ARB 55/60 (eps 0.066)
+
+# STEP 3 — reachability recruitment + goal-arbitration (oracle, n=60)
+
+| game | recruited | flat AWR | sub-goal AWR | GOAL-ARBITRATION |
+|---|---|---|---|---|
+| pong | 2 | 100% | 0% | **0%** |
+| breakout | 4 | 100% | 100% | **0%** |
+| combat | 12 | 52% | 53% | **25%** |
+| space_invaders | 4 | 60% | 58% | **92%** |
+
+PASS iff arbitration is INERT on dense games (pong/breakout/SI ≈ flat AWR) AND FUNCTIONAL on Combat (≥ flat AWR, ideally ≥ sub-goal AWR). Arbitration acts by 1-step progress, not exponentiated advantage.

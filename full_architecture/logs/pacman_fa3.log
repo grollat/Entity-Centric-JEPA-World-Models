@@ -1,0 +1,54 @@
+[pacman] WM dataset: 12426 windows / 60 eps | mean movers 5.0/5
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/autograd/graph.py:829: UserWarning: The operator 'aten::grid_sampler_2d_backward' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:15.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/world_model.py:208: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "std": float(pool.std(0).mean()) if pool.shape[0] > 1 else 0.0}
+  [pacman] step 0 loss 230.0 align 1.80 recon 3.242 ori 0.053 slot-std 0.10 (2s)
+  [pacman] step 200 loss 121.8 align 3.01 recon 0.462 ori 0.049 slot-std 0.07 (82s)
+  [pacman] step 400 loss 123.1 align 3.19 recon 0.407 ori 0.035 slot-std 0.08 (160s)
+  [pacman] step 600 loss 112.9 align 2.81 recon 0.394 ori 0.042 slot-std 0.09 (238s)
+  [pacman] step 800 loss 106.1 align 2.57 recon 0.382 ori 0.041 slot-std 0.10 (316s)
+  [pacman] step 1000 loss 89.8 align 1.98 recon 0.347 ori 0.044 slot-std 0.10 (394s)
+  [pacman] step 1200 loss 89.3 align 2.04 recon 0.312 ori 0.054 slot-std 0.10 (472s)
+  [pacman] step 1400 loss 90.1 align 2.06 recon 0.321 ori 0.041 slot-std 0.11 (549s)
+  [pacman] step 1600 loss 88.6 align 2.01 recon 0.313 ori 0.043 slot-std 0.10 (628s)
+  [pacman] step 1800 loss 92.9 align 2.13 recon 0.335 ori 0.052 slot-std 0.10 (705s)
+  [pacman] step 2000 loss 90.7 align 1.96 recon 0.379 ori 0.050 slot-std 0.10 (783s)
+  [pacman] step 2200 loss 87.6 align 2.07 recon 0.266 ori 0.041 slot-std 0.11 (861s)
+  [pacman] step 2400 loss 83.4 align 1.91 recon 0.262 ori 0.044 slot-std 0.10 (938s)
+  [pacman] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/wm_pacman.pt (977s)
+done
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — pacman  (FA unified world model wm_pacman.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.11 (COLLAPSED ✗ — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 1.9px | R² 0.99  (n=5159)  ✓ ENCODED
+- **movers** — decode err 1.8px | R² 0.99  (n=20636)  ✓ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 8.0 / CV 6.7  (m/CV 1.20) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model 8.1 / CV 12.9  (n=3170)  ✓ model beats CV**
+## ROLE — effector action→disp R² 0.04  ✗  (LOW — rotation-dominated effector acts on Δθ, not Δposition; expected on Combat)
+
+GATE: continuants ✓ · slot-std ✗ · junction-beats-CV ✓ · agency ✗
+VERDICT: RED — a discriminating gate failed — see above.
+
+saved BFO_SCORECARD_pacman.md
+done
+PACMAN_DONE

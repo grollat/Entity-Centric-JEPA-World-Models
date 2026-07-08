@@ -1,0 +1,16 @@
+archived previous version 'unified-v1-base' → results/archive/unified-v1-base/ (results + checkpoints)
+version = unified-motiondecorr
+
+======================================================================
+=== [1/3] proposer K=16 (all games) + motion-decorrelation ===
+======================================================================
+proposer dataset: 6930 (src,tgt) pairs over 90 eps (5 games)
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/autograd/graph.py:829: UserWarning: The operator 'aten::grid_sampler_2d_backward' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:15.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/train_proposer.py:193: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"  step {it} recon {rl.item():.4f} presΣ {pres.mean().item():.2f} mdec {float(mdec):.3f} ({time.time()-t0:.0f}s)", flush=True)
+  step 0 recon 0.4708 presΣ 0.21 mdec 0.063 (1s)
+  step 250 recon 0.0158 presΣ 0.56 mdec 0.056 (72s)
+  step 500 recon 0.0076 presΣ 0.56 mdec 0.024 (143s)
+  step 750 recon 0.0051 presΣ 0.68 mdec 0.050 (216s)

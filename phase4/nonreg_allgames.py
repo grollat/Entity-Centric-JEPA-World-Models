@@ -95,11 +95,19 @@ def si_heur(g, info, rng):
     return int(ctrl.optimistic_action(g))
 
 
+def pac_heur(g, info, rng):
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "phase5"))
+    from pac_world import pac_heur as _ph                          # phase-5 Pac-Man teacher (data-gen only)
+    return int(_ph(g, rng))
+
+
 ADAPT = {
     "pong":           dict(acts=[NOOP, UP, DOWN], heur=pong_heur, win=lambda g, i: i["score"] >= 0, maxstep=3000),          # didn't lose on points
     "breakout":       dict(acts=[NOOP, FIRE, DOWN, UP], heur=bo_heur, win=lambda g, i: i["lives"] > 0, maxstep=1500),       # FIRE serves the ball; win = kept a ball alive
     "combat":         dict(acts=[NOOP, FIRE, UP, DOWN, LEFT, RIGHT], heur=combat_heur, win=lambda g, i: i["score"] > 0, maxstep=1200),  # landed the hit
     "space_invaders": dict(acts=[NOOP, FIRE, LEFT, RIGHT], heur=si_heur, win=lambda g, i: int(g.alive.sum()) == 0, maxstep=2400),      # cleared
+    "pacman":         dict(acts=[NOOP, UP, DOWN, LEFT, RIGHT], heur=pac_heur, win=lambda g, i: i["score"] >= 300, maxstep=2400),       # ate ≳30 pellets w/o being wiped out (competent progress; full clear is the deferred hard goal)
 }
 
 

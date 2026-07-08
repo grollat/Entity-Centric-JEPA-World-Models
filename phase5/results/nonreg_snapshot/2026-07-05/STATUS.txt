@@ -1,0 +1,1 @@
+PERCEPTION-ONLY (proposer_pacman ghost-recall 86%, perceived 50% vs random 30%)

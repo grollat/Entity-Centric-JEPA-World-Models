@@ -21,7 +21,7 @@ from proposer import Proposer
 
 HERE = os.path.dirname(os.path.abspath(__file__)); CKPT = os.path.join(HERE, "proposer.pt")
 GAP = 3; ACTS = {"combat": [UP, UP, LEFT, RIGHT, FIRE, NOOP], "pong": [UP, DOWN, NOOP], "breakout": [LEFT, RIGHT, FIRE, NOOP],
-                 "space_invaders": [LEFT, RIGHT, FIRE, NOOP]}
+                 "space_invaders": [LEFT, RIGHT, FIRE, NOOP], "pacman": [UP, DOWN, LEFT, RIGHT, NOOP]}
 
 
 def _chan(rgb, Lprev):

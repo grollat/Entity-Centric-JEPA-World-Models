@@ -1,0 +1,6 @@
+
+===== combat (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=19 Ht=6  (91s data)
+  SCOREBOARD  PERCEIVED WIN 18/100 (18%)  vs random 25%  (1088s)
+COMBAT n=100 (better teacher, 150 eps, maxstep 1800): perceived 18=18% vs random 25=25%  diff -7.0% (SE 5.8%)
+COMBAT_V2_DONE

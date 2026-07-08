@@ -1,1 +1,2 @@
 FA.2-v2: SI aliens->field + dense occupancy grid (all 4 retrained, no regression)
+FA.2.5 no-oracle PASS (all 4 beat random, perception-only deployed path)

@@ -1,0 +1,268 @@
+cleaned results/ (/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/results)
+
+======================================================================
+=== TRAIN pong (self-supervised / channel-stable perceived seed) ===
+======================================================================
+[pong] WM dataset: 34800 windows / 60 eps | mean movers 3.0/3
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/autograd/graph.py:829: UserWarning: The operator 'aten::grid_sampler_2d_backward' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:15.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/world_model.py:276: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "std": float(pool.std(0).mean()) if pool.shape[0] > 1 else 0.0}
+  [pong] step 0 loss 99.7 align 1.26 recon 0.915 ori 0.338 slot-std 0.17 (1s)
+  [pong] step 200 loss 62.3 align 1.39 recon 0.182 ori 0.256 slot-std 0.33 (52s)
+  [pong] step 400 loss 52.1 align 1.17 recon 0.128 ori 0.210 slot-std 0.44 (102s)
+  [pong] step 600 loss 62.5 align 1.59 recon 0.121 ori 0.365 slot-std 0.48 (151s)
+  [pong] step 800 loss 45.9 align 0.99 recon 0.109 ori 0.209 slot-std 0.51 (201s)
+  [pong] step 1000 loss 47.3 align 1.06 recon 0.111 ori 0.158 slot-std 0.51 (250s)
+  [pong] step 1200 loss 52.5 align 1.26 recon 0.109 ori 0.256 slot-std 0.52 (299s)
+  [pong] step 1400 loss 42.9 align 0.90 recon 0.095 ori 0.252 slot-std 0.51 (349s)
+  [pong] step 1600 loss 55.4 align 1.41 recon 0.107 ori 0.122 slot-std 0.52 (398s)
+  [pong] step 1800 loss 52.8 align 1.35 recon 0.081 ori 0.165 slot-std 0.55 (447s)
+  [pong] step 2000 loss 49.9 align 1.20 recon 0.099 ori 0.209 slot-std 0.54 (497s)
+  [pong] step 2200 loss 48.2 align 1.16 recon 0.086 ori 0.186 slot-std 0.54 (549s)
+  [pong] step 2400 loss 49.1 align 1.21 recon 0.081 ori 0.167 slot-std 0.56 (602s)
+  [pong] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/checkpoints/wm_pong.pt (628s)
+
+=== EVAL pong (666s train+eval) ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — pong  (FA unified world model wm_pong.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.55 (HEALTHY — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 0.5px | R² nan  (n=14304)  ✗ ENCODED
+- **movers** — decode err 2.5px | R² 0.94  (n=28429)  ✓ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 16.8 / CV 9.9  (m/CV 1.70) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model 25.4 / CV 14.8  (n=1936)  ✗ model beats CV**
+## ROLE — effector action→disp R² 0.18  ✗  (LOW — effector agency is masked where the action often produces no Δposition: Combat rotates in place; Pac-Man is wall-blocked in the maze)
+
+GATE: continuants ✗ · collapse ✓ (slot-std 0.55) · junction-beats-CV ✗ · agency ✗
+VERDICT: RED — the pathological collapse or the dynamics gate failed — see above.
+
+saved BFO_SCORECARD_pong.md
+
+======================================================================
+=== TRAIN breakout (self-supervised / channel-stable perceived seed) ===
+======================================================================
+[breakout] WM dataset: 34445 windows / 60 eps | mean movers 2.0/2
+  [breakout] step 0 loss 94.3 align 2.03 recon 0.482 ori 0.105 slot-std 0.25 (0s)
+  [breakout] step 200 loss 71.1 align 1.82 recon 0.179 ori 0.093 slot-std 0.40 (39s)
+  [breakout] step 400 loss 59.6 align 1.39 recon 0.182 ori 0.017 slot-std 0.45 (78s)
+  [breakout] step 600 loss 54.7 align 1.26 recon 0.155 ori 0.062 slot-std 0.48 (115s)
+  [breakout] step 800 loss 62.6 align 1.52 recon 0.180 ori 0.081 slot-std 0.48 (153s)
+  [breakout] step 1000 loss 55.4 align 1.32 recon 0.143 ori 0.072 slot-std 0.48 (191s)
+  [breakout] step 1200 loss 54.7 align 1.27 recon 0.157 ori 0.009 slot-std 0.48 (229s)
+  [breakout] step 1400 loss 52.8 align 1.19 recon 0.143 ori 0.191 slot-std 0.47 (267s)
+  [breakout] step 1600 loss 54.5 align 1.26 recon 0.152 ori 0.024 slot-std 0.45 (306s)
+  [breakout] step 1800 loss 59.1 align 1.42 recon 0.166 ori 0.067 slot-std 0.49 (344s)
+  [breakout] step 2000 loss 57.7 align 1.37 recon 0.172 ori 0.059 slot-std 0.50 (383s)
+  [breakout] step 2200 loss 54.0 align 1.29 recon 0.134 ori 0.014 slot-std 0.47 (420s)
+  [breakout] step 2400 loss 55.3 align 1.31 recon 0.146 ori 0.071 slot-std 0.48 (457s)
+  [breakout] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/checkpoints/wm_breakout.pt (475s)
+
+=== EVAL breakout (531s train+eval) ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — breakout  (FA unified world model wm_breakout.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.47 (HEALTHY — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 0.0px | R² nan  (n=14216)  ✗ ENCODED
+- **movers** — decode err 0.0px | R² nan  (n=14216)  ✗ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 49.5 / CV 0.0  (m/CV 4951.74) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model nan / CV nan  (n=0)  ✗ model beats CV**
+## ROLE — effector action→disp R² 0.22  ✗  (LOW — effector agency is masked where the action often produces no Δposition: Combat rotates in place; Pac-Man is wall-blocked in the maze)
+
+GATE: continuants ✗ · collapse ✓ (slot-std 0.47) · junction-beats-CV ✗ · agency ✗
+VERDICT: RED — the pathological collapse or the dynamics gate failed — see above.
+
+saved BFO_SCORECARD_breakout.md
+
+======================================================================
+=== TRAIN combat (self-supervised / channel-stable perceived seed) ===
+======================================================================
+[combat] WM dataset: 24406 windows / 60 eps | mean movers 4.3/5
+  [combat] step 0 loss 116.2 align 1.76 recon 0.937 ori 0.901 slot-std 0.16 (1s)
+  [combat] step 200 loss 65.0 align 1.14 recon 0.224 ori 0.752 slot-std 0.14 (79s)
+  [combat] step 400 loss 73.9 align 1.65 recon 0.197 ori 0.816 slot-std 0.26 (157s)
+  [combat] step 600 loss 70.8 align 1.71 recon 0.158 ori 0.660 slot-std 0.34 (235s)
+  [combat] step 800 loss 85.6 align 2.37 recon 0.140 ori 0.439 slot-std 0.33 (314s)
+  [combat] step 1000 loss 67.8 align 1.73 recon 0.122 ori 0.362 slot-std 0.35 (393s)
+  [combat] step 1200 loss 78.2 align 2.21 recon 0.098 ori 0.240 slot-std 0.34 (471s)
+  [combat] step 1400 loss 69.4 align 1.81 recon 0.118 ori 0.440 slot-std 0.39 (550s)
+  [combat] step 1600 loss 69.7 align 1.85 recon 0.114 ori 0.373 slot-std 0.40 (629s)
+  [combat] step 1800 loss 78.0 align 2.20 recon 0.114 ori 0.306 slot-std 0.41 (709s)
+  [combat] step 2000 loss 81.4 align 2.31 recon 0.116 ori 0.397 slot-std 0.40 (789s)
+  [combat] step 2200 loss 65.8 align 1.64 recon 0.116 ori 0.528 slot-std 0.37 (871s)
+  [combat] step 2400 loss 62.4 align 1.52 recon 0.100 ori 0.569 slot-std 0.37 (951s)
+  [combat] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/checkpoints/wm_combat.pt (990s)
+
+=== EVAL combat (1025s train+eval) ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — combat  (FA unified world model wm_combat.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.41 (HEALTHY — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 21.3px | R² 0.32  (n=9734)  ✓ ENCODED
+- **movers** — decode err 23.0px | R² -0.20  (n=30449)  ✗ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 44.1 / CV 3.8  (m/CV 11.51) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model 41.0 / CV 15.1  (n=1723)  ✗ model beats CV**
+## ROLE — effector action→disp R² 0.00  ✗  (LOW — effector agency is masked where the action often produces no Δposition: Combat rotates in place; Pac-Man is wall-blocked in the maze)
+
+GATE: continuants ✗ · collapse ✓ (slot-std 0.41) · junction-beats-CV ✗ · agency ✗
+VERDICT: RED — the pathological collapse or the dynamics gate failed — see above.
+
+saved BFO_SCORECARD_combat.md
+
+======================================================================
+=== TRAIN space_invaders (self-supervised / channel-stable perceived seed) ===
+======================================================================
+[space_invaders] WM dataset: 32415 windows / 60 eps | mean movers 3.0/3
+  [space_invaders] step 0 loss 195.0 align 1.10 recon 2.732 ori 3.149 slot-std 0.44 (0s)
+  [space_invaders] step 200 loss 63.1 align 0.76 recon 0.393 ori 2.094 slot-std 0.56 (51s)
+  [space_invaders] step 400 loss 62.3 align 0.76 recon 0.385 ori 2.140 slot-std 0.56 (101s)
+  [space_invaders] step 600 loss 56.6 align 0.64 recon 0.367 ori 1.980 slot-std 0.65 (151s)
+  [space_invaders] step 800 loss 56.4 align 0.59 recon 0.336 ori 2.633 slot-std 0.67 (201s)
+  [space_invaders] step 1000 loss 53.4 align 0.61 recon 0.349 ori 1.876 slot-std 0.69 (251s)
+  [space_invaders] step 1200 loss 53.4 align 0.61 recon 0.316 ori 2.224 slot-std 0.70 (302s)
+  [space_invaders] step 1400 loss 52.4 align 0.56 recon 0.315 ori 2.349 slot-std 0.71 (353s)
+  [space_invaders] step 1600 loss 53.3 align 0.62 recon 0.342 ori 2.020 slot-std 0.76 (404s)
+  [space_invaders] step 1800 loss 56.4 align 0.59 recon 0.316 ori 2.956 slot-std 0.68 (454s)
+  [space_invaders] step 2000 loss 48.9 align 0.56 recon 0.285 ori 2.046 slot-std 0.75 (503s)
+  [space_invaders] step 2200 loss 53.6 align 0.53 recon 0.309 ori 2.987 slot-std 0.77 (553s)
+  [space_invaders] step 2400 loss 54.9 align 0.58 recon 0.300 ori 3.068 slot-std 0.74 (602s)
+  [space_invaders] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/checkpoints/wm_space_invaders.pt (626s)
+
+=== EVAL space_invaders (735s train+eval) ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — space_invaders  (FA unified world model wm_space_invaders.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.65 (HEALTHY — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 0.0px | R² nan  (n=13327)  ✗ ENCODED
+- **movers** — decode err nanpx | R² nan  (n=0)  ✗ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 30.8 / CV 16.5  (m/CV 1.87) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model 43.3 / CV 60.6  (n=2187)  ✓ model beats CV**
+## ROLE — effector action→disp R² 0.01  ✗  (LOW — effector agency is masked where the action often produces no Δposition: Combat rotates in place; Pac-Man is wall-blocked in the maze)
+
+GATE: continuants ✗ · collapse ✓ (slot-std 0.65) · junction-beats-CV ✓ · agency ✗
+VERDICT: RED — the pathological collapse or the dynamics gate failed — see above.
+
+saved BFO_SCORECARD_space_invaders.md
+
+======================================================================
+=== TRAIN pacman (self-supervised / channel-stable perceived seed) ===
+======================================================================
+[pacman] WM dataset: 10744 windows / 60 eps | mean movers 5.0/5
+  [pacman] step 0 loss 220.1 align 1.06 recon 3.340 ori 1.001 slot-std 0.13 (1s)
+  [pacman] step 200 loss 74.6 align 1.03 recon 0.438 ori 0.843 slot-std 0.09 (79s)
+  [pacman] step 400 loss 71.8 align 0.94 recon 0.468 ori 0.470 slot-std 0.10 (156s)
+  [pacman] step 600 loss 72.4 align 0.98 recon 0.432 ori 0.811 slot-std 0.11 (234s)
+  [pacman] step 800 loss 72.7 align 1.00 recon 0.427 ori 0.817 slot-std 0.11 (312s)
+  [pacman] step 1000 loss 73.9 align 1.20 recon 0.394 ori 0.427 slot-std 0.12 (390s)
+  [pacman] step 1200 loss 73.0 align 1.12 recon 0.411 ori 0.478 slot-std 0.12 (467s)
+  [pacman] step 1400 loss 70.4 align 1.10 recon 0.351 ori 0.680 slot-std 0.12 (544s)
+  [pacman] step 1600 loss 67.7 align 0.85 recon 0.448 ori 0.443 slot-std 0.13 (622s)
+  [pacman] step 1800 loss 65.3 align 0.92 recon 0.370 ori 0.427 slot-std 0.13 (699s)
+  [pacman] step 2000 loss 64.0 align 0.84 recon 0.382 ori 0.447 slot-std 0.14 (776s)
+  [pacman] step 2200 loss 63.0 align 0.86 recon 0.365 ori 0.305 slot-std 0.14 (853s)
+  [pacman] step 2400 loss 74.2 align 1.12 recon 0.391 ori 1.023 slot-std 0.14 (931s)
+  [pacman] saved /Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/src/model/checkpoints/wm_pacman.pt (969s)
+
+=== EVAL pacman (999s train+eval) ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: divide by zero encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: overflow encountered in matmul
+  return X @ coef_.T + self.intercept_
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/linear_model/_base.py:281: RuntimeWarning: invalid value encountered in matmul
+  return X @ coef_.T + self.intercept_
+
+# BFO SCORECARD — pacman  (FA unified world model wm_pacman.pt · M1+M2+field, magno-weighted recon)
+
+slot-std 0.14 (COLLAPSED — was 0.067 on the forked model)
+
+## CONTINUANTS — position from the bound latent (readout R², 84-px). ⚠ ORACLE-seed (config.role_slots); a
+clean-background CEILING — the *same* binder gives R²≈0 on Pac-Man's dense field. FA.2.5 re-runs perceived-seed.
+- **effector** — decode err 4.0px | R² nan  (n=4370)  ✗ ENCODED
+- **movers** — decode err 3.8px | R² 0.63  (n=17226)  ✓ ENCODED
+
+## DYNAMICS — rollout (4×3=12f) vs CV (median px, lower=better):
+- overall: model 22.5 / CV 22.5  (m/CV 1.00) — CV near-oracle on smooth coasting frames
+- **@junction (direction changes, the discriminating test): model 19.7 / CV 30.7  (n=2825)  ✓ model beats CV**
+## ROLE — effector action→disp R² 0.00  ✗  (LOW — effector agency is masked where the action often produces no Δposition: Combat rotates in place; Pac-Man is wall-blocked in the maze)
+
+GATE: continuants ✗ · collapse ✗ (slot-std 0.14) · junction-beats-CV ✓ · agency ✗
+VERDICT: RED — the pathological collapse or the dynamics gate failed — see above.
+
+saved BFO_SCORECARD_pacman.md
+
+ALL DONE (4555s total)

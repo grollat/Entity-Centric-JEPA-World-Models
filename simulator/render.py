@@ -29,15 +29,14 @@ ALIEN_PARTS = [(0, 0, 0.62, 0.50, 1.0), (0, -0.26, 0.40, 0.30, 1.0),            
                (-0.26, 0.42, 0.16, 0.30, 1.0), (0.26, 0.42, 0.16, 0.30, 1.0),      # legs
                (-0.15, -0.04, 0.12, 0.18, 0.45), (0.15, -0.04, 0.12, 0.18, 0.45)]  # eyes (shaded)
 SHIP_PARTS = [(0, 0.28, 1.00, 0.45, 1.0), (0, -0.05, 0.50, 0.50, 1.0), (0, -0.55, 0.14, 0.60, 1.0)]  # hull, body, cannon
-# Pac-Man: a ROUND body (octagon of boxes) with a right-facing wedge mouth (open gap on the right) — clearly not a square.
-PACMAN_PARTS = [(0, 0, 0.62, 0.86, 1.0), (0, 0, 0.86, 0.40, 1.0),                   # tall + wide cross = round core
-                (-0.30, -0.24, 0.30, 0.30, 1.0), (-0.30, 0.24, 0.30, 0.30, 1.0),   # rounded LEFT corners
-                (0.26, -0.34, 0.34, 0.20, 1.0), (0.26, 0.34, 0.34, 0.20, 1.0)]      # top/bottom-right only → wedge mouth open right
+# Pac-Man: a genuinely ROUND filled disc with a wedge mouth that faces its movement direction. The "DISC" sentinel
+# tells the renderer to use the circle primitive (`_disc`) instead of the box-silhouette path — clearly a circle.
+PACMAN_DISC = "DISC"
 # Ghost: rounded dome head + body + three little feet + two eyes (shaded) — a distinct silhouette, not a square.
 GHOST_PARTS = [(0, -0.32, 0.50, 0.28, 1.0), (0, -0.06, 0.78, 0.56, 1.0),            # dome head, body
                (-0.28, 0.36, 0.18, 0.24, 1.0), (0.0, 0.36, 0.18, 0.24, 1.0), (0.28, 0.36, 0.18, 0.24, 1.0),  # 3 feet
                (-0.17, -0.10, 0.14, 0.20, 0.40), (0.17, -0.10, 0.14, 0.20, 0.40)]  # eyes (shaded, coloured views)
-SPRITES = {"alien": ALIEN_PARTS, "ship": SHIP_PARTS, "pacman": PACMAN_PARTS, "ghost": GHOST_PARTS}
+SPRITES = {"alien": ALIEN_PARTS, "ship": SHIP_PARTS, "pacman": PACMAN_DISC, "ghost": GHOST_PARTS}
 
 
 class Renderer:
@@ -63,6 +62,27 @@ class Renderer:
         if x1 > x0 and y1 > y0:
             img[y0:y1, x0:x1] = val if self.grayscale else rgb           # rgb resolved by the colour policy
 
+    def _disc(self, img, cx, cy, r, val, rgb, mouth_dir=None, mouth_half=0.0):
+        """Fill a true circle of sim-radius `r` at (cx,cy). If `mouth_dir` is given, cut a wedge of half-angle
+        `mouth_half` (radians) centred on that direction → Pac-Man's open mouth facing where it moves. Anti-aliased
+        at the rim for a smoother round edge. Same val/rgb convention as `_box` (grayscale writes `val`)."""
+        px, py = cx * self.sx, cy * self.sy; pr = r * min(self.sx, self.sy)
+        x0 = max(0, int(np.floor(px - pr - 1))); x1 = min(self.out_w, int(np.ceil(px + pr + 1)))
+        y0 = max(0, int(np.floor(py - pr - 1))); y1 = min(self.out_h, int(np.ceil(py + pr + 1)))
+        if x1 <= x0 or y1 <= y0:
+            return
+        ys, xs = np.mgrid[y0:y1, x0:x1]; dist = np.hypot(xs - px, ys - py)
+        cover = np.clip(pr + 0.5 - dist, 0.0, 1.0)                        # 1 inside, ramps to 0 at the rim (soft edge)
+        if mouth_dir is not None and mouth_half > 0:
+            ang = np.arctan2(ys - py, xs - px)
+            da = np.abs(((ang - mouth_dir + np.pi) % (2 * np.pi)) - np.pi)
+            cover = np.where(da < mouth_half, 0.0, cover)                 # carve the mouth wedge
+        region = img[y0:y1, x0:x1]; fill = np.array(val if self.grayscale else rgb)
+        blended = (region * (1 - cover[..., None] if not self.grayscale else 1 - cover)
+                   + fill * (cover[..., None] if not self.grayscale else cover))
+        img[y0:y1, x0:x1] = np.where((cover > 0)[..., None] if not self.grayscale else cover > 0,
+                                     blended.astype(img.dtype), region)
+
     def render(self) -> np.ndarray:
         info = self.game.info()
         shape = (self.out_h, self.out_w) if self.grayscale else (self.out_h, self.out_w, 3)
@@ -81,6 +101,11 @@ class Renderer:
             self._box(img, dx, dy, dw, dh, int(dv), None if self.grayscale else (min(int(dv) + 130, 255), min(int(dv) + 120, 255), 70))
         for ei, e in enumerate(info["entities"]):
             parts = SPRITES.get(e.name) or SPRITES.get(e.name.rstrip("0123456789"))   # ghost0..3 → ghost sprite
+            if parts == "DISC":                      # Pac-Man: a real filled circle with a mouth facing its motion
+                rgb = None if self.grayscale else self.colorize(e, ei, 1.0)
+                mouth = np.arctan2(e.vy, e.vx) if (abs(e.vx) + abs(e.vy)) > 1e-6 else 0.0
+                self._disc(img, e.x, e.y, 0.5 * max(e.w, e.h), e.val, rgb, mouth_dir=mouth, mouth_half=0.45)
+                continue
             if parts is not None:                    # recognizable silhouette (same shape in every view)
                 for dx, dy, fw, fh, shade in parts:
                     rgb = None if self.grayscale else self.colorize(e, ei, shade)

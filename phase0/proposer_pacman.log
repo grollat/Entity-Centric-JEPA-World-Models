@@ -1,0 +1,15 @@
+proposer dataset: 1386 (src,tgt) pairs over 18 eps (3 games)
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/autograd/graph.py:829: UserWarning: The operator 'aten::grid_sampler_2d_backward' is not currently supported on the MPS backend and will fall back to run on the CPU. This may have performance implications. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/aten/src/ATen/mps/MPSFallback.mm:15.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  step 0 recon 0.4893 presΣ 0.11 (1s)
+  step 250 recon 0.0217 presΣ 0.47 (64s)
+  step 500 recon 0.0128 presΣ 0.78 (127s)
+  step 750 recon 0.0066 presΣ 0.83 (190s)
+  step 1000 recon 0.0045 presΣ 0.83 (256s)
+  step 1250 recon 0.0044 presΣ 0.86 (320s)
+  step 1500 recon 0.0028 presΣ 0.92 (384s)
+  step 1750 recon 0.0035 presΣ 0.86 (449s)
+  step 2000 recon 0.0026 presΣ 0.90 (513s)
+  step 2250 recon 0.0019 presΣ 0.91 (576s)
+saved phase0/proposer_pacman.pt (638s)
+PROPOSER_DONE

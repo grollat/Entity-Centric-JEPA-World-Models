@@ -1,0 +1,5 @@
+  seed 0: perceived median 410 vs random 175
+  seed 1: perceived median 200 vs random 225
+  seed 2: perceived median 355 vs random 85
+wrote fig_pacman_score.png + appended per-seed medians to MEASUREMENTS.csv
+PACMAN_SCORE_DONE

@@ -1,0 +1,51 @@
+===GIF breakout===
+=== breakout ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  wrote gif_breakout_win0.gif (seed 92000, 500 frames)
+  wrote gif_breakout_win1.gif (seed 92001, 500 frames)
+  wrote gif_breakout_win2.gif (seed 92002, 500 frames)
+  wrote gif_breakout_win3.gif (seed 92003, 500 frames)
+GIFS_DONE
+===GIF pong===
+=== pong ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  wrote gif_pong_win0.gif (seed 92003, 500 frames)
+  wrote gif_pong_win1.gif (seed 92005, 500 frames)
+  wrote gif_pong_loss2.gif (seed 92000, 500 frames)
+  wrote gif_pong_loss3.gif (seed 92001, 500 frames)
+GIFS_DONE
+===GIF space_invaders===
+=== space_invaders ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  wrote gif_space_invaders_loss0.gif (seed 92000, 500 frames)
+  wrote gif_space_invaders_loss1.gif (seed 92001, 500 frames)
+GIFS_DONE
+===GIF pacman===
+=== pacman ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+  wrote gif_pacman_win0.gif (seed 92000, 411 frames)
+  wrote gif_pacman_win1.gif (seed 92001, 232 frames)
+  wrote gif_pacman_loss2.gif (seed 92002, 281 frames)
+  wrote gif_pacman_loss3.gif (seed 92005, 245 frames)
+GIFS_DONE
+ALLGIFS_DONE

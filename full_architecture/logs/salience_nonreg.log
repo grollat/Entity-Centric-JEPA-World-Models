@@ -1,0 +1,21 @@
+
+===== pong (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=8 Ht=4  (100s data)
+  SCOREBOARD  PERCEIVED WIN 0/30 (0%)  vs random 0%  (1169s)
+RESULT pong: perceived 0/30=0% vs random 0%
+
+===== breakout (PERCEIVED, no oracle) =====
+  reward nonzero 0.013; horizon Hp=19 Ht=6  (105s data)
+  SCOREBOARD  PERCEIVED WIN 30/30 (100%)  vs random 13%  (645s)
+RESULT breakout: perceived 30/30=100% vs random 13%
+
+===== space_invaders (PERCEIVED, no oracle) =====
+  reward nonzero 0.025; horizon Hp=14 Ht=4  (133s data)
+  SCOREBOARD  PERCEIVED WIN 11/30 (37%)  vs random 23%  (707s)
+RESULT space_invaders: perceived 11/30=37% vs random 23%
+
+===== combat (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=19 Ht=6  (35s data)
+  SCOREBOARD  PERCEIVED WIN 24/100 (24%)  vs random 23%  (1040s)
+RESULT combat: perceived 24/100=24% vs random 23%
+SALIENCE_NONREG_DONE

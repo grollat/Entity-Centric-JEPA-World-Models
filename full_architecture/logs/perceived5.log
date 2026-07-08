@@ -1,0 +1,41 @@
+
+===== pong (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=8 Ht=4  (106s data)
+  SCOREBOARD  PERCEIVED WIN 0/24 (0%)  vs random 0%  (644s)
+
+===== breakout (PERCEIVED, no oracle) =====
+  reward nonzero 0.013; horizon Hp=19 Ht=6  (106s data)
+  SCOREBOARD  PERCEIVED WIN 24/24 (100%)  vs random 17%  (557s)
+
+===== combat (PERCEIVED, no oracle) =====
+  reward nonzero 0.002; horizon Hp=19 Ht=6  (34s data)
+  SCOREBOARD  PERCEIVED WIN 7/24 (29%)  vs random 25%  (357s)
+
+===== space_invaders (PERCEIVED, no oracle) =====
+  reward nonzero 0.025; horizon Hp=14 Ht=4  (136s data)
+  SCOREBOARD  PERCEIVED WIN 15/24 (62%)  vs random 17%  (674s)
+
+===== pacman (PERCEIVED, no oracle) =====
+  reward nonzero 0.103; horizon Hp=8 Ht=4  (27s data)
+  SCOREBOARD  PERCEIVED WIN 14/24 (58%)  vs random 29%  (114s)
+
+# FA.2.5 NON-REGRESSION — PERCEIVED deployed controller (no oracle on the deployed path)
+
+DEPLOYED path = proposer detections → agency effector → mover salience → velocity → M2 heading → learned
+value/AWR → action. g.info is NOT read for any action (only the eval-only ADAPT win() scorer). Data-gen uses
+the ADAPT heuristic as a demonstration TEACHER (may read g.info — it is the data source, not the deployed
+agent; random-action data trains the world model but gives the planner no competent action to imitate).
+
+| game | PERCEIVED WIN% (n) | random | oracle-state baseline |
+|---|---|---|---|
+| pong | **0%** (0/24) | 0% | 100% |
+| breakout | **100%** (24/24) | 17% | 100% |
+| combat | **29%** (7/24) | 25% | 58% |
+| space_invaders | **62%** (15/24) | 17% | 75% |
+| pacman | **58%** (14/24) | 29% | —% |
+
+PASS = every game beats its random floor with the PERCEIVED controller (no oracle). The gap to the
+oracle baseline is the honest cost of perception.
+
+saved NONREG_PERCEIVED.md
+PERCEIVED5_DONE

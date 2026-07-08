@@ -1,0 +1,6 @@
+=== training PERCEIVED combat policy ===
+perceived value std(V per channel) = [0.014999999664723873, 0.004000000189989805, 0.012000000104308128, 0.014000000432133675]  (near 0 ⇒ collapsed value ⇒ flat policy)
+[PERCEIVED policy deployed] 12052 actions | mix {NOOP:17%, FIRE:27%, DOWN:10%, UP:12%, LEFT:18%, RIGHT:15%} | MOVES 55% of the time
+=== training ORACLE-state combat policy ===
+[ORACLE policy deployed] 11135 actions | mix {NOOP:11%, FIRE:50%, DOWN:21%, UP:10%, LEFT:4%, RIGHT:4%} | MOVES 40% of the time
+PLANNER_DONE

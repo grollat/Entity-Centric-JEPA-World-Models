@@ -1,0 +1,27 @@
+=== combat ===
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: divide by zero encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: overflow encountered in matmul
+  ret = a @ b
+/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/sklearn/utils/extmath.py:203: RuntimeWarning: invalid value encountered in matmul
+  ret = a @ b
+Traceback (most recent call last):
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/results/make_gifs.py", line 133, in <module>
+    main()
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/results/make_gifs.py", line 98, in main
+    data = rollout(seed)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/results/make_gifs.py", line 87, in rollout
+    traj = wm_rollout(game, wm, readout, m1, posn, gpr, ori, pi)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/full_architecture/results/make_gifs.py", line 62, in wm_rollout
+    out = wm.predictor(torch.stack(win, 1), torch.tensor([act]).to(dev), present=prm)[0]; zn = win[-1] + out
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/.venv/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/Users/geoffroyrollat/Documents/Claude/Projects/Hypertrail World Model/phase1/jepa/models.py", line 271, in forward
+    B, W, K, d = slots.shape
+ValueError: not enough values to unpack (expected 4, got 3)

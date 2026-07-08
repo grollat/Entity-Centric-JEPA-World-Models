@@ -1,0 +1,5 @@
+gen + train pacman perceived controller...
+PACMAN PERCEIVED (no oracle, bar score>=300): 15/30 = 50% vs random 9/30 = 30%
+  median score: perceived 290 vs random 185
+saved pacman_perceived.gif (seed 91000, score 780, 386 frames)
+PACMAN_PLAY_DONE
