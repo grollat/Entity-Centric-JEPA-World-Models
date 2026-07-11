@@ -147,102 +147,116 @@ def _coverage(m, games, dev, n_eps=3, steps=120, base=90000):
     return {k: h / n for k, (h, n) in per.items() if n >= 20}
 
 
-def train(steps=2500, games=("combat", "pong", "breakout"), ckpt=CKPT, K=8,
-          seed=0, eval_every=500, target=0.85):
-    """self-supervised proposer training loop (motion-weighted transport recon + anti-collapse + coverage + spur).
-    SEEDED + coverage-gated: instead of running to a fixed step count and blindly saving the last weights, this seeds
-    init+shuffle (reproducible), evaluates held-out per-object coverage every `eval_every` steps, keeps the BEST
-    checkpoint by WORST-object coverage (so ghosts/shells can't be silently dropped), and early-stops once the worst
-    object clears `target`.
-    steps : int — max optimizer steps (upper bound; may early-stop when the coverage bar is met).
-    games : tuple[str] — games to build the ClipSet from (one shared backbone/objective).
-    ckpt : str | None — output path for the best {"model": state_dict}; None ⇒ don't write (caller keeps best_state).
-    K : int — number of proposer keypoint heads (unified cross-game proposer uses 16).
-    seed : int — seeds torch (init) + the DataLoader generator (shuffle) → reproducible run (was UNSEEDED = a lottery).
-    eval_every : int — steps between held-out coverage evaluations.
-    target : float — worst-object coverage that triggers early-stop (a healthy run; e.g. all ghosts covered).
-    returns : (best_score, best_cov, best_state) — best worst-object coverage, its per-type dict, and the state_dict."""
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    torch.manual_seed(seed); np.random.seed(seed)                 # SEED init + numpy; DataLoader shuffle seeded below
-    gen = torch.Generator().manual_seed(seed)
-    dl = DataLoader(ClipSet(games=games), batch_size=32, shuffle=True, drop_last=True, generator=gen)
-    m = Proposer(K=K, C=128, in_ch=4).to(dev); opt = torch.optim.Adam(m.parameters(), lr=1e-3)
-    best_score, best_cov, best_state = -1.0, None, None
-    def _mover_min(cov):                                          # worst MOVER coverage (effector is agency-latched → excluded)
-        mv = [v for k, v in cov.items() if not k.endswith("/effector")]
+def train(steps=5000, games=GAMES5, ckpt=CKPT, K=16,
+          seed=0, eval_every=500, target=0.6):
+    """Train the proposer — a self-supervised keypoint detector that learns, with NO labels, to place K keypoints on
+    the moving/coloured objects in a frame. It is trained by TRANSPORT RECONSTRUCTION: warp features from a source
+    frame into the keypoint regions of a target frame a few steps later and reconstruct the target's luminance. That
+    only succeeds if the keypoints sit on the things that actually move, so they migrate onto objects. Four extra
+    terms stop degenerate solutions (all keypoints identical / piled up / floating on blank background).
+
+    Rather than run a fixed number of steps and save the final (random-quality) weights, this run is SEEDED (weight
+    init + data shuffle → reproducible) and COVERAGE-GATED: every `eval_every` steps it measures held-out per-object
+    detection coverage and keeps the BEST checkpoint by the worst-covered object, so a hard object (e.g. a ghost)
+    can't be silently dropped. It early-stops once the worst object clears `target`.
+
+    steps      : int      — max optimizer steps (may stop earlier once the coverage bar is met).
+    games      : tuple    — games whose frames build the training set (defaults to all 5, one shared detector over them).
+    ckpt       : str|None — path to write the best {"model": state_dict}; None ⇒ don't write (caller keeps best_state).
+    K          : int      — number of keypoint heads (default 16, the unified cross-game proposer).
+    seed       : int      — seeds weight init + data shuffle for a reproducible run.
+    eval_every : int      — steps between held-out coverage evaluations.
+    target     : float    — worst-object coverage that triggers early-stop.
+    returns    : (best_score, best_cov, best_state) — best worst-mover coverage, its per-object dict, and the weights.
+    """
+    # ---- setup: device, reproducibility, data, model, optimizer ----
+    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")   # Apple-GPU if available, else CPU
+    torch.manual_seed(seed); np.random.seed(seed)                # fix the RNGs so the weight init is identical run-to-run
+    gen = torch.Generator().manual_seed(seed)                    # a separate seeded RNG for the DataLoader's shuffle order
+    dl = DataLoader(ClipSet(games=games), batch_size=32, shuffle=True, drop_last=True, generator=gen)  # batches of (source, target) frame pairs
+    m = Proposer(K=K, C=128, in_ch=4).to(dev)                    # the detector: K keypoint heads, 128-wide trunk, 4-channel M1 input
+    opt = torch.optim.Adam(m.parameters(), lr=1e-3)              # optimizer over the detector's weights
+
+    # ---- best-checkpoint bookkeeping: keep the weights with the highest WORST-object coverage seen so far ----
+    best_score, best_cov, best_state = -1.0, None, None          # best score, its per-object dict, and a CPU copy of the weights
+    def _mover_min(cov):                                         # score a checkpoint by the coverage of its worst-detected MOVER
+        mv = [v for k, v in cov.items() if not k.endswith("/effector")]   # ignore the effector: it's found by agency downstream, not the detector
         return min(mv) if mv else 0.0
-    def _evaluate():                                              # eval → keep the best STEP by worst-mover; return early-stop
+    def _evaluate():                                             # measure held-out coverage, update the best snapshot, return early-stop flag
         nonlocal best_score, best_cov, best_state
-        cov = _coverage(m, games, dev); score = _mover_min(cov)
-        worst = min((k for k in cov if not k.endswith("/effector")), key=cov.get, default="-")
+        cov = _coverage(m, games, dev)                          # per-object detection rate on fresh (held-out) episodes
+        score = _mover_min(cov)                                 # this checkpoint's score = its worst mover
+        worst = min((k for k in cov if not k.endswith("/effector")), key=cov.get, default="-")   # name of that worst object (for the log)
         print(f"    [eval it={it}] worst-mover cov {score:.2f} ({worst})  best-so-far {max(best_score,score):.2f}", flush=True)
-        for k in sorted(cov): print(f"        {k:26s} {cov[k]:.2f}", flush=True)
-        if score > best_score:
+        for k in sorted(cov): print(f"        {k:26s} {cov[k]:.2f}", flush=True)   # full per-object breakdown
+        if score > best_score:                                 # improved on the best worst-object → snapshot these weights
             best_score = score; best_cov = cov
             best_state = {k: v.detach().cpu().clone() for k, v in m.state_dict().items()}
-        return best_score >= target
+        return best_score >= target                            # True ⇒ good enough, caller may stop
+
+    # ---- training loop ----
     m.train(); it = 0; t0 = time.time(); stop = False
     while it < steps and not stop:
-        for xs, xt, lum_t, mw, static in dl:
-            xs, xt, lum_t, mw, static = xs.to(dev), xt.to(dev), lum_t.to(dev), mw.to(dev), static.to(dev)
-            recon, kt = m(xs, xt)
-            rl = (mw * (recon - lum_t) ** 2).sum() / mw.sum()             # motion-weighted transport recon
-            _, pres, _, _ = m.detect(xt)
-            anti = F.relu(0.05 - pres.std(0)).mean()                      # presence anti-collapse (slots differ)
-            # keypoint SEPARATION (anti-collapse) — reduced now that coverage pulls keypoints to evidence (high
-            # separation also forces keypoints onto background = spurious, the diagnosed pong/breakout problem).
-            D = torch.cdist(kt, kt)
-            off = D + torch.eye(kt.shape[1], device=kt.device)[None] * 9.0
-            sep = F.relu(0.25 - off).mean()
-            # EVIDENCE per 21×21 cell = MOTION (magno, movers) OR CHROMA (parvo, STILL entities). The diagnostic:
-            # 100% of misses were STILL → motion-coverage alone can't cover them; the appearance/chroma term does.
-            mwd = F.avg_pool2d(mw, 4).flatten(2).squeeze(1)               # (B,441) motion (1+30·|ΔL|)
-            # NOTE: static-field (temporal-median) chroma subtraction was tried + REVERTED — it removed STILL
-            # ENTITIES (opponent/paddle that barely move over an episode) along with the field, dropping Pong/
-            # Breakout coverage 99→67% / 100→64%. The still-entity-vs-static-field split has no clean label-free
-            # resolution (phase-2 finding). Keep raw chroma; breakout brick-spurious is left for Stage-2 association.
-            chroma = (xt[:, 1:3] - 0.5).abs().sum(1, keepdim=True)        # (B,1,84,84) chroma magnitude (RG,BY)
-            chd = F.avg_pool2d(chroma, 4).flatten(2).squeeze(1)          # (B,441) chroma per cell
-            ev = F.relu(mwd - 1.5) + 8.0 * F.relu(chd - 0.05)            # FULL motion ∪ chroma evidence (for spur)
-            evn = ev / (ev.amax(1, keepdim=True) + 1e-6)                 # per-sample normalized [0,1] (spur uses this)
-            # R5 PER-REGION NORMALIZATION via MOTION-DOMINANT coverage. Plain magnitude-weighting let a dense FIELD
-            # (24-alien block / brick wall) dominate the coverage gradient by cell COUNT and pull every keypoint onto
-            # it, starving the isolated continuants. Fix: gate coverage on MOTION-DOMINANT evidence (chroma ×2 not
-            # ×8) — the continuants are motion-salient (ship/bullet/bomb 27-34% of max-motion vs the field's 13%),
-            # the field is chroma-salient — then a soft gate at the continuant/field gap (chroma keeps full weight in
-            # `spur` for still-entity validation). Cost (banked): demotes SLOW chroma-only continuants in field-light
-            # games (breakout paddle 100→70, pong opponent 84→74) — the "still entity needs chroma" finding; hence
-            # proposer.pt (validated games) is kept SEPARATE from this SI-tuned proposer_si.pt.
-            # DENSITY-NORMALIZED unification (÷ local density) was TRIED + REVERTED: it rewards ANY isolated evidence
-            # incl. background-noise specks → keypoints chase noise (spurious 70%, SI ship/bullet collapse). Negative.
-            ev_cov = F.relu(mwd - 1.5) + 2.0 * F.relu(chd - 0.05)        # motion-dominant evidence for COVERAGE
-            evcn = ev_cov / (ev_cov.amax(1, keepdim=True) + 1e-6)
-            evw = torch.sigmoid((evcn - 0.5) / 0.06)                     # gate: motion-salient continuant > slow field
-            gy, gx = torch.meshgrid(torch.linspace(-1, 1, 21, device=dev), torch.linspace(-1, 1, 21, device=dev), indexing="ij")
-            cells = torch.stack([gx.reshape(-1), gy.reshape(-1)], -1)[None].expand(kt.shape[0], -1, -1)  # (B,441,2)
-            mind = torch.cdist(cells, kt).min(-1).values                 # (B,441) nearest keypoint per cell
-            cover = (evw * mind).sum() / (evw.sum() + 1e-6)             # spatial covering of every significant cell
-            # SPURIOUS (item 3): a present keypoint must be backed by EVIDENCE — penalize presence where the
-            # keypoint sits on no motion-or-chroma (the K≫entities extras firing on background).
-            ev_at_kp = F.grid_sample(evn.reshape(-1, 1, 21, 21), kt[:, :, None, :], align_corners=True).squeeze(-1).squeeze(1)  # (B,K)
-            spur = (pres * F.relu(0.15 - ev_at_kp)).mean()
-            # PRE-DEDUPE loss: core objective only — motion-weighted transport recon + presence anti-collapse (anti) +
-            # keypoint separation (sep) + evidence coverage (cover) + spurious-presence penalty (spur). The sparsity/
-            # redundancy/floor dedup terms were removed (see EVAL_WARMUP note): duplicate slots are accepted.
+        for xs, xt, lum_t, mw, static in dl:                    # xs=source frame, xt=target frame; lum_t=target luminance; mw=motion weight; static=unused
+            xs, xt, lum_t, mw, static = xs.to(dev), xt.to(dev), lum_t.to(dev), mw.to(dev), static.to(dev)   # move the batch to the device
+
+            # (1) transport reconstruction — the core self-supervised signal
+            recon, kt = m(xs, xt)                               # recon = predicted target luminance; kt = the K keypoints found in the target
+            rl = (mw * (recon - lum_t) ** 2).sum() / mw.sum()   # reconstruction error, weighted UP where the frame moved → keypoints must chase movers
+
+            _, pres, _, _ = m.detect(xt)                        # pres = per-keypoint presence/objectness in [0,1] (used by the regularizers below)
+
+            # (2) anti-collapse — presences must VARY across the batch, else every head degenerates to the same constant
+            anti = F.relu(0.05 - pres.std(0)).mean()            # penalize any head whose presence has near-zero spread across samples
+
+            # (3) separation — keypoints must not pile on top of one another
+            D = torch.cdist(kt, kt)                             # (B,K,K) pairwise distances between the K keypoints
+            off = D + torch.eye(kt.shape[1], device=kt.device)[None] * 9.0   # inflate the diagonal so a keypoint's zero self-distance is ignored
+            sep = F.relu(0.25 - off).mean()                    # penalize any two keypoints closer than 0.25 (normalized coords)
+
+            # build an "evidence" map: which of the 21×21 coarse cells contain an object cue — MOTION or COLOUR
+            mwd = F.avg_pool2d(mw, 4).flatten(2).squeeze(1)     # (B,441) motion evidence per cell (downsample the 84×84 motion weight 4× → 21×21)
+            chroma = (xt[:, 1:3] - 0.5).abs().sum(1, keepdim=True)   # (B,1,84,84) colour magnitude from the two chroma channels (RG, BY)
+            chd = F.avg_pool2d(chroma, 4).flatten(2).squeeze(1) # (B,441) colour evidence per cell
+
+            # evidence used by the SPUR term (colour weighted heavily so still, coloured objects count)
+            ev = F.relu(mwd - 1.5) + 8.0 * F.relu(chd - 0.05)   # thresholded motion + colour
+            evn = ev / (ev.amax(1, keepdim=True) + 1e-6)        # normalize per sample to [0,1]
+
+            # (4) coverage — every strong-evidence cell should have a keypoint near it, so no object goes undetected
+            ev_cov = F.relu(mwd - 1.5) + 2.0 * F.relu(chd - 0.05)   # coverage weights MOTION more, so a dense static field can't hog all the keypoints
+            evcn = ev_cov / (ev_cov.amax(1, keepdim=True) + 1e-6)   # normalize per sample to [0,1]
+            evw = torch.sigmoid((evcn - 0.5) / 0.06)            # soft mask ≈1 on object cells, ≈0 on background/field cells
+            gy, gx = torch.meshgrid(torch.linspace(-1, 1, 21, device=dev), torch.linspace(-1, 1, 21, device=dev), indexing="ij")  # coords of the 21×21 cell centres
+            cells = torch.stack([gx.reshape(-1), gy.reshape(-1)], -1)[None].expand(kt.shape[0], -1, -1)   # (B,441,2) cell coordinates
+            mind = torch.cdist(cells, kt).min(-1).values        # (B,441) distance from each cell to its NEAREST keypoint
+            cover = (evw * mind).sum() / (evw.sum() + 1e-6)     # penalize evidence cells whose nearest keypoint is far away
+
+            # (5) spurious — a keypoint that IS present must sit on real evidence, not float on blank background
+            ev_at_kp = F.grid_sample(evn.reshape(-1, 1, 21, 21), kt[:, :, None, :], align_corners=True).squeeze(-1).squeeze(1)   # (B,K) evidence sampled at each keypoint
+            spur = (pres * F.relu(0.15 - ev_at_kp)).mean()      # penalize a present keypoint whose location has little/no evidence
+
+            # total loss = reconstruction + weighted regularizers, then one optimizer step
             loss = rl + 0.1 * anti + 0.2 * sep + 2.0 * cover + 1.0 * spur
-            opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(), 10.0); opt.step()
-            if it % 250 == 0:
+            opt.zero_grad(); loss.backward()                    # backpropagate the loss
+            torch.nn.utils.clip_grad_norm_(m.parameters(), 10.0)  # clip gradients for numerical stability
+            opt.step()                                          # update the detector's weights
+
+            if it % 250 == 0:                                   # periodic progress line
                 print(f"  step {it} recon {rl.item():.4f} presΣ {pres.mean().item():.2f} ({time.time()-t0:.0f}s)", flush=True)
             it += 1
-            if it % eval_every == 0 and it > EVAL_WARMUP:         # gate only AFTER warmup (heads have found movers)
+
+            if it % eval_every == 0 and it > EVAL_WARMUP:       # after warmup, run the coverage eval and maybe early-stop
                 if _evaluate():
                     print(f"    target {target:.2f} met at it={it} — early stop", flush=True); stop = True; break
-            if it >= steps:
+            if it >= steps:                                     # reached the step budget → stop
                 break
-    if best_state is None:                                        # steps < first eval — evaluate the final weights
+
+    if best_state is None:                                      # ran fewer steps than the first eval → score the final weights once
         _evaluate()
-    if ckpt is not None:
-        torch.save({"model": best_state}, ckpt); print(f"saved {ckpt}  worst-object cov {best_score:.2f} ({time.time()-t0:.0f}s)", flush=True)
+    if ckpt is not None:                                        # persist the BEST checkpoint (by coverage), not the last one
+        torch.save({"model": best_state}, ckpt)
+        print(f"saved {ckpt}  worst-object cov {best_score:.2f} ({time.time()-t0:.0f}s)", flush=True)
     return best_score, best_cov, best_state
 
 
