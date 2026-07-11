@@ -1,0 +1,30 @@
+
+===== pong (LATENT controller — plans on world-model latent) =====
+  latent state dim 384; reward nonzero 0.002; Hp=8 Ht=4 (106s data)
+  SCOREBOARD  LATENT WIN 14/24 (58%)  vs random 0%  (892s)
+
+===== breakout (LATENT controller — plans on world-model latent) =====
+  latent state dim 384; reward nonzero 0.013; Hp=19 Ht=6 (107s data)
+  SCOREBOARD  LATENT WIN 24/24 (100%)  vs random 17%  (659s)
+
+===== combat (LATENT controller — plans on world-model latent) =====
+  latent state dim 384; reward nonzero 0.002; Hp=19 Ht=6 (33s data)
+  SCOREBOARD  LATENT WIN 4/24 (17%)  vs random 25%  (303s)
+
+===== space_invaders (LATENT controller — plans on world-model latent) =====
+  latent state dim 384; reward nonzero 0.025; Hp=14 Ht=4 (132s data)
+  SCOREBOARD  LATENT WIN 0/24 (0%)  vs random 17%  (1129s)
+
+===== pacman (LATENT controller — plans on world-model latent) =====
+  latent state dim 384; reward nonzero 0.103; Hp=8 Ht=4 (26s data)
+  SCOREBOARD  LATENT WIN 18/24 (75%)  vs random 29%  (163s)
+
+# LATENT controller — value/policy plan on the world-model bound slot latents (not the perceived vector)
+
+| game | LATENT win% | random win% | n |
+|---|---|---|---|
+| pong | 58% | 0% | 24 |
+| breakout | 100% | 17% | 24 |
+| combat | 17% | 25% | 24 |
+| space_invaders | 0% | 17% | 24 |
+| pacman | 75% | 29% | 24 |

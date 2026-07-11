@@ -1,0 +1,4 @@
+# generated datasets — one folder per game, timestamped runs inside
+*/
+!__pycache__/
+__pycache__/
