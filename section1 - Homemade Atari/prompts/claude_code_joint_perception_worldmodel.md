@@ -26,20 +26,43 @@ learns *where the world model needs it to look* — and measure whether that bea
   assignment **indices with `.detach()`**, then *gather* the live keypoints at those channel indices → differentiable
   slot positions. Do NOT make identity/association differentiable (identity among exchangeables is non-corrigible;
   prediction entrenches swaps).
-- **Anti-collapse anchor (mandatory).** Prediction alone collapses the detector (detect nothing / only slow things →
-  trivially predictable). Keep the transport-reconstruction + coverage + parsimony/dedup as a perceptual anchor:
-  `L = L_predict + λ_rec·L_recon-anchor + λ_vic·VICReg + presence-floor`. λ_rec is the key knob; the recon term keeps
-  keypoints on real structure while prediction sharpens *which* structure and *how precisely*.
-- **No oracle.** `g.info()` only in the eval-only BFO scorer. **No hand constants** (λ_rec, LRs swept/measured).
+- **Regularizers — keep the collapse-preventers, soften the task-proxies (the crux).** In separate training the
+  proposer's regularizers were hand PROXIES for the downstream signal ("detect the entities / how many / where
+  precisely"). Joint training supplies that signal directly, so a strong proxy now actively \emph{fights} the
+  prediction gradient. Current code (`model/perceptor/train.py`) = recon (motion-weighted 30×) + coverage
+  (evidence-gated, held-out) + anti-collapse (presence-variance) + separation; the dedup / sparsity-ℓ1 /
+  spurious-presence terms were already **REMOVED (2026-07-09)** because they destabilised training — leave them out,
+  duplicates are accepted and the world model down-weights them.
+  - **KEEP strong (collapse-preventers):** the transport-recon anchor + the anti-collapse (presence-variance) term +
+    a presence floor. Joint training makes collapse *more* likely (a degenerate detector is trivially predictable),
+    so these are load-bearing: `L = L_predict + λ_rec·L_recon + λ_ac·anti-collapse + presence-floor`.
+  - **SOFTEN / sweep down (task-proxies):** the recon **motion-weight** (30× → sweep toward ≈uniform; prediction
+    supplies "focus on movers," and a hard weight biases perception away from predictively-relevant \emph{static}
+    structure — a wall the ball bounces off, a static threat); **coverage** (especially its hand-tuned chroma
+    evidence-gate — prediction supplies "which entities"); and **separation** (it forces keypoints onto background,
+    the diagnosed pong/breakout spurious bug). Demote each to a weak floor and let prediction decide which/where/how
+    precise. Do NOT re-introduce the removed dedup.
+- **Train the softmax you deploy (REVERSE the train/infer split).** `proposer.forward` trains on the GLOBAL softmax
+  while `detect` deploys the LOCAL windowed `local_spatial_softmax` — so the prediction gradient would sharpen a
+  position the deployment never uses. For the joint fine-tune, use `local_spatial_softmax` at **training** too (you
+  warm-start, so no long-range migration is needed), so prediction directly sharpens the deployed sub-pixel read.
+- **Shield the appearance embedding.** Identity is non-corrigible: keep `e_head` trained feedforward
+  (recon/contrastive) only and **block the prediction gradient into it** — prediction must never reshape identity.
+- **No oracle.** `g.info()` only in the eval-only BFO scorer. **No hand constants** (λ_rec, λ_ac, motion-weight, LRs
+  swept/measured).
 - **Re-run the all-5 non-reg** after any shipped change.
 
 ## Gated experiment — cheapest-first, this is a real ceiling test.
 
-### S0 — make the path differentiable + verify no collapse.
-Wire the proposer in-graph → live positions → binder; add the recon anchor. Run a few hundred steps on one game.
+### S0 — make the path differentiable + apply the regularizer changes + verify no collapse.
+Implement together: **(i)** proposer in-graph → live positions → binder (the differentiable path); **(ii)** switch
+`proposer.forward` to `local_spatial_softmax` so training matches deployment; **(iii)** block the prediction gradient
+into `e_head` (detach before anything identity-related); **(iv)** demote the task-proxies — motion-weight 30×→sweep,
+coverage-gate, separation — to weak floors, keep recon + anti-collapse + presence-floor strong. Run a few hundred
+steps on one game.
 **Collapse diagnostics (report all):** proposer detection recall vs eval-only groundtruth (must not fall), slot-std
 (healthy, not →0), mean presence + floor holding, recon-anchor loss bounded, keypoints staying on objects (a GIF).
-If it collapses, raise λ_rec / lower the proposer LR before proceeding. *Gate:* stable, no collapse.
+If it collapses, raise λ_rec / λ_ac or lower the proposer LR before proceeding. *Gate:* stable, no collapse.
 
 ### S1 — THE CEILING TEST (one clean game).
 Warm-start (separate `proposer_unified.pt` + separate world-model ckpt). Joint-fine-tune on **one** clean game
@@ -47,6 +70,9 @@ Warm-start (separate `proposer_unified.pt` + separate world-model ckpt). Joint-f
 the **separate-training baseline** for that game:
 - **junction rollout** (model vs CV @ direction-changes), **effector agency**, **continuant R²**, slot-std.
 - also confirm the proposer's **detection recall did not degrade** (perception must not be sacrificed to prediction).
+- **Model selection by the downstream BFO** (junction + agency), NOT the current worst-object coverage
+  (`train._mover_min` / `_coverage`) — coverage was a proxy for "don't drop an entity"; the objective is now prediction
+  quality. (The coverage eval stays as a *diagnostic*, just not the selection criterion.)
 *PASS* = joint beats separate on junction + agency (prediction-shaped perception improves the dynamics) with recall
 held. *If no gain* → the ceiling is world-model capacity or the seed is not the bottleneck — a real, reportable result.
 
